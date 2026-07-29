@@ -1,11 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { ShieldCheck, BellRing, Webhook } from "lucide-react";
+import { ShieldCheck, BellRing, Webhook, Upload, Image as ImageIcon } from "lucide-react";
+import { toast } from "sonner";
+import { ACCEPT_ATTR, uploadImage } from "@/lib/image-upload";
 
 export interface ProfileFormData {
   full_name: string;
