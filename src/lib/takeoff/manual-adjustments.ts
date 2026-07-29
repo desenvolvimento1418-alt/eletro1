@@ -17,7 +17,14 @@ export interface ManualItem {
   unitPrice: number;
   category?: string;
   supplied_by?: SupplyResponsibility;
+  /** Observação livre do usuário sobre o item. */
+  notes?: string;
+  /** Informações adicionais vindas do cadastro (descrição do catálogo). */
+  details?: string;
+  /** Id do item do catálogo do sistema quando selecionado da lista. */
+  catalogId?: string;
 }
+
 
 export interface ManualOverride {
   quantity?: number;
@@ -117,6 +124,10 @@ export function sanitizeManualAdjustments(raw: any): ManualAdjustments {
           unitPrice: Math.max(0, num(i.unitPrice, 0)),
           category: typeof i.category === "string" ? i.category : undefined,
           supplied_by: i.supplied_by === "client" ? "client" : "electrician",
+          notes: typeof i.notes === "string" ? i.notes : undefined,
+          details: typeof i.details === "string" ? i.details : undefined,
+          catalogId: typeof i.catalogId === "string" ? i.catalogId : undefined,
+
         }))
         .filter((i: ManualItem) => i.description.length > 0)
     : [];
@@ -204,7 +215,16 @@ export function applyManualAdjustments(
       unitPrice: entry.unitPrice,
       totalPrice: Math.round(entry.quantity * entry.unitPrice * 100) / 100,
       category: entry.category || (entry.kind === "service" ? "Mão de obra" : "Diversos"),
-      calculationMemory: "Item incluído manualmente pelo usuário",
+      calculationMemory: [
+        entry.catalogId
+          ? "Serviço do cadastro adicionado manualmente"
+          : "Item incluído manualmente pelo usuário",
+        entry.details?.trim() || null,
+        entry.notes?.trim() ? `Obs.: ${entry.notes.trim()}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+
       supplied_by: entry.kind === "service" ? "electrician" : entry.supplied_by ?? "electrician",
       origin: "manual",
       manualId: entry.id,

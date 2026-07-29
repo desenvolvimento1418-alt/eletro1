@@ -36,8 +36,18 @@ export const DEFAULT_SERVICES = [
   { name: "Troca ou Instalação de Disjuntor / DR / DPS", unit: "un", price: 30.00, category: "Manutenção" },
   { name: "Troca de Conjunto Tomada/Interruptor (Substituição)", unit: "un", price: 20.00, category: "Manutenção" },
   { name: "Passagem de Fiação por Metro (Infraestrutura Pronta)", unit: "m", price: 3.50, category: "Infraestrutura" },
+  { name: "Instalação de Interruptor (Simples / Paralelo)", unit: "un", price: 35.00, category: "Pontos Elétricos" },
+  { name: "Troca de Tomada / Interruptor", unit: "un", price: 20.00, category: "Manutenção" },
+  { name: "Troca de Chuveiro Elétrico", unit: "un", price: 80.00, category: "Manutenção" },
+  { name: "Instalação de Ar-Condicionado (Ponto Elétrico Dedicado)", unit: "un", price: 250.00, category: "Equipamentos" },
+  { name: "Troca de Disjuntor", unit: "un", price: 30.00, category: "Manutenção" },
+  { name: "Instalação de DR (Diferencial Residual)", unit: "un", price: 60.00, category: "Proteção" },
+  { name: "Instalação de DPS (Protetor de Surtos)", unit: "un", price: 55.00, category: "Proteção" },
+  { name: "Troca de Quadro Elétrico", unit: "un", price: 450.00, category: "Quadros" },
+  { name: "Criação de Circuito Novo", unit: "un", price: 180.00, category: "Infraestrutura" },
   { name: "Visita Técnica para Diagnóstico / Inspeção", unit: "un", price: 150.00, category: "Serviços Gerais" },
 ];
+
 
 export async function seedDefaultMaterials(userId: string) {
   const rows = DEFAULT_MATERIALS.map((m) => ({ ...m, user_id: userId, active: true }));

@@ -5,18 +5,20 @@ import { Input } from "@/components/ui/input";
 import { Plus, Trash2, Wrench, Package, History, RotateCcw, Pencil } from "lucide-react";
 import { brl } from "@/lib/format";
 import { TakeoffItem } from "@/lib/takeoff/takeoff-types";
+import { CatalogItemPickerDialog } from "./CatalogItemPickerDialog";
 import {
   ManualAdjustments,
+  ManualItem,
   ManualItemKind,
   MANUAL_ACTION_LABELS,
   EMPTY_MANUAL,
   applyManualAdjustments,
   itemKey,
   makeHistoryEvent,
-  makeManualItem,
   pushHistory,
   sanitizeManualAdjustments,
 } from "@/lib/takeoff/manual-adjustments";
+
 
 interface Props {
   /** Itens automáticos, ANTES da aplicação dos ajustes manuais. */
@@ -35,6 +37,8 @@ export function ManualTakeoffEditor({
 }: Props) {
   const m = sanitizeManualAdjustments(manual ?? EMPTY_MANUAL);
   const [showHistory, setShowHistory] = useState(false);
+  const [pickerKind, setPickerKind] = useState<ManualItemKind | null>(null);
+
 
   const finalItems = applyManualAdjustments(autoItems, m);
   const services = finalItems.filter((i) => i.kind === "service");
@@ -83,15 +87,22 @@ export function ManualTakeoffEditor({
     });
   };
 
-  const addManual = (kind: ManualItemKind) => {
-    const item = makeManualItem(kind);
-    item.description = kind === "service" ? "Novo serviço" : "Novo material";
+  const addManual = (item: ManualItem) => {
     onChange({
       ...m,
       added: [...m.added, item],
-      history: pushHistory(m, makeHistoryEvent("added", kind, item.description)),
+      history: pushHistory(
+        m,
+        makeHistoryEvent(
+          "added",
+          item.kind,
+          item.description,
+          item.catalogId ? "Selecionado do cadastro do sistema" : "Item personalizado"
+        )
+      ),
     });
   };
+
 
   const removeManual = (id: string) => {
     const target = m.added.find((a) => a.id === id);
@@ -128,11 +139,22 @@ export function ManualTakeoffEditor({
               </>
             )}
             {isManual && (
-              <span className="mt-0.5 block text-[10px] font-bold uppercase text-primary">
-                Adicionado manualmente
-              </span>
+              <>
+                <span className="mt-0.5 block text-[10px] font-bold uppercase text-primary">
+                  {m.added.find((a) => a.id === it.manualId)?.catalogId
+                    ? "Do cadastro do sistema"
+                    : "Serviço personalizado"}
+                </span>
+                <Input
+                  value={m.added.find((a) => a.id === it.manualId)?.notes ?? ""}
+                  onChange={(e) => patchManual(it.manualId!, { notes: e.target.value })}
+                  placeholder="Observação"
+                  className="mt-1 h-7 text-[11px]"
+                />
+              </>
             )}
           </td>
+
           <td className="py-2 px-2 text-center">
             <Input
               type="number"
@@ -245,12 +267,13 @@ export function ManualTakeoffEditor({
       <Button
         type="button"
         variant="outline"
-        onClick={() => addManual(kind)}
-        className="w-full h-9 text-xs font-bold gap-2 border-dashed"
+        onClick={() => setPickerKind(kind)}
+        className="w-full h-10 text-xs font-bold gap-2 border-dashed"
       >
         <Plus className="h-3.5 w-3.5" />
-        {kind === "service" ? "Adicionar serviço manualmente" : "Adicionar material manualmente"}
+        {kind === "service" ? "Adicionar Serviço" : "Adicionar Material"}
       </Button>
+
     </div>
   );
 
@@ -349,7 +372,20 @@ export function ManualTakeoffEditor({
             </ul>
           )}
         </div>
+
+        <CatalogItemPickerDialog
+          key={pickerKind ?? "none"}
+          open={pickerKind !== null}
+
+          onOpenChange={(v) => !v && setPickerKind(null)}
+          kind={pickerKind ?? "service"}
+          onConfirm={(item) => {
+            addManual(item);
+            setPickerKind(null);
+          }}
+        />
       </CardContent>
     </Card>
   );
 }
+
