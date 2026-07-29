@@ -48,6 +48,7 @@ export const ROOM_PRESETS = [
   "Área externa",
   "Jardim",
   "Depósito",
+  "Quadro elétrico",
   "Outro",
 ];
 
