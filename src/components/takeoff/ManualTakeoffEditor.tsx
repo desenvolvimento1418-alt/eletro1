@@ -37,6 +37,8 @@ export function ManualTakeoffEditor({
 }: Props) {
   const m = sanitizeManualAdjustments(manual ?? EMPTY_MANUAL);
   const [showHistory, setShowHistory] = useState(false);
+  const [pickerKind, setPickerKind] = useState<ManualItemKind | null>(null);
+
 
   const finalItems = applyManualAdjustments(autoItems, m);
   const services = finalItems.filter((i) => i.kind === "service");
