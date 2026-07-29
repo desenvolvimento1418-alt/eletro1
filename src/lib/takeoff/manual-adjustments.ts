@@ -124,6 +124,10 @@ export function sanitizeManualAdjustments(raw: any): ManualAdjustments {
           unitPrice: Math.max(0, num(i.unitPrice, 0)),
           category: typeof i.category === "string" ? i.category : undefined,
           supplied_by: i.supplied_by === "client" ? "client" : "electrician",
+          notes: typeof i.notes === "string" ? i.notes : undefined,
+          details: typeof i.details === "string" ? i.details : undefined,
+          catalogId: typeof i.catalogId === "string" ? i.catalogId : undefined,
+
         }))
         .filter((i: ManualItem) => i.description.length > 0)
     : [];
