@@ -11,6 +11,8 @@ import { calculateCableTakeoff } from "./takeoff/takeoff-cables";
 import { calculateProtectionTakeoff } from "./takeoff/takeoff-protections";
 import { calculateFinishesTakeoff } from "./takeoff/takeoff-finishes";
 import { calculateLaborTakeoff } from "./takeoff/takeoff-labor";
+import { resolveServiceEntries, ServiceEntry } from "./takeoff/service-entries";
+import { calculateServiceEntryTakeoff } from "./takeoff/takeoff-extra-services";
 
 export type {
   SupplyResponsibility,
@@ -29,6 +31,17 @@ export function generateProjectTakeoff(
   catalogServices: any[] = [],
   config: TakeoffConfig = { defaultMode: "electrician" }
 ): TakeoffResult {
+  // 0. Resolver a lista de serviços do levantamento (um ou vários)
+  const baseChecklist: ChecklistInput =
+    config.checklist ?? (project?.checklist as ChecklistInput) ?? {};
+
+  const serviceEntries: ServiceEntry[] = resolveServiceEntries({
+    services: config.services,
+    checklist: baseChecklist,
+    serviceType: config.serviceType,
+    projectServiceType: project?.service_type,
+  });
+
   // 1. Filtrar exclusivamente pontos vinculados a cômodos ativos
   const validRoomIds = new Set((rooms || []).map((r) => r.id));
   const validPoints = (points || []).filter(
@@ -36,13 +49,40 @@ export function generateProjectTakeoff(
   );
 
   if (!rooms || rooms.length === 0 || validPoints.length === 0) {
+    // Mesmo sem pontos/cômodos os serviços cadastrados devem ser orçados
+    // (ex.: apenas troca de chuveiro ou manutenção pontual).
+    const supplyOnly = (desc: string): SupplyResponsibility =>
+      config.itemOverrides?.[desc] ?? config.defaultMode;
+
+    const onlyServiceItems: TakeoffItem[] = serviceEntries.flatMap((entry) =>
+      calculateServiceEntryTakeoff(
+        entry,
+        catalogServices,
+        catalogMaterials,
+        supplyOnly
+      )
+    );
+
+    const mTotal = onlyServiceItems
+      .filter((i) => i.kind === "material" && i.supplied_by === "electrician")
+      .reduce((s, i) => s + i.totalPrice, 0);
+    const rawM = onlyServiceItems
+      .filter((i) => i.kind === "material")
+      .reduce((s, i) => s + i.totalPrice, 0);
+    const sTotal = onlyServiceItems
+      .filter((i) => i.kind === "service")
+      .reduce((s, i) => s + i.totalPrice, 0);
+
     return {
-      items: [],
-      materialsTotal: 0,
-      rawMaterialsTotal: 0,
-      clientMaterialsCount: 0,
-      servicesTotal: 0,
-      grandTotal: 0,
+      items: onlyServiceItems,
+      services: serviceEntries,
+      materialsTotal: mTotal,
+      rawMaterialsTotal: rawM,
+      clientMaterialsCount: onlyServiceItems.filter(
+        (i) => i.kind === "material" && i.supplied_by === "client"
+      ).length,
+      servicesTotal: sTotal,
+      grandTotal: mTotal + sTotal,
       summary: {
         totalCableMeters: 0,
         cableByGauge: {},
@@ -53,6 +93,8 @@ export function generateProjectTakeoff(
       },
     };
   }
+
+
 
   const supplyType = project?.supply_type || "monofasico";
   const projVoltage = Number(project?.voltage === "127/220" ? 220 : project?.voltage || 220);
@@ -87,9 +129,13 @@ export function generateProjectTakeoff(
     return config.defaultMode;
   };
 
-  // 3. Executar cálculos dos submódulos
-  const checklist: ChecklistInput = config.checklist || {};
-  const serviceType: ServiceType = config.serviceType || "instalacao_nova";
+  // 3. Executar cálculos dos submódulos com base no serviço principal
+  const primary = serviceEntries[0];
+  const checklist: ChecklistInput = {
+    ...baseChecklist,
+    serviceSpec: primary.spec ?? baseChecklist.serviceSpec ?? {},
+  };
+  const serviceType: ServiceType = primary.serviceType;
 
   const cables = calculateCableTakeoff(
     circuits,
@@ -125,13 +171,42 @@ export function generateProjectTakeoff(
     serviceType
   );
 
+  // 3b. Serviços adicionais: cada um gera mão de obra e materiais próprios.
+  const extraItems: TakeoffItem[] = [];
+
+  // Repetições do serviço principal além da primeira execução
+  if (primary.quantity > 1) {
+    extraItems.push(
+      ...calculateServiceEntryTakeoff(
+        primary,
+        catalogServices,
+        catalogMaterials,
+        getItemSupply,
+        primary.quantity - 1
+      )
+    );
+  }
+
+  serviceEntries.slice(1).forEach((entry) => {
+    extraItems.push(
+      ...calculateServiceEntryTakeoff(
+        entry,
+        catalogServices,
+        catalogMaterials,
+        getItemSupply
+      )
+    );
+  });
+
   // 4. Consolidar lista final de itens
   const items: TakeoffItem[] = [
     ...cables.items,
     ...protections,
     ...finishes.items,
     ...labor,
+    ...extraItems,
   ];
+
 
   // 5. Agregação financeira
   const rawMaterialsTotal = items
@@ -154,6 +229,7 @@ export function generateProjectTakeoff(
 
   return {
     items,
+    services: serviceEntries,
     materialsTotal,
     rawMaterialsTotal,
     clientMaterialsCount,

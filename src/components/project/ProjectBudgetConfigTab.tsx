@@ -8,7 +8,8 @@ import { DollarSign, Save, Wrench, CheckCircle2, ShoppingBag, FileText, ArrowRig
 import { brl } from "@/lib/format";
 import { generateProjectTakeoff, SupplyResponsibility } from "@/lib/project-takeoff";
 import { generateDynamicScope } from "@/lib/supply-mode";
-import { ChecklistInput, ServiceType } from "@/lib/takeoff/takeoff-types";
+import { ChecklistInput } from "@/lib/takeoff/takeoff-types";
+import { ServiceEntry, resolveServiceEntries } from "@/lib/takeoff/service-entries";
 import { ProjectServiceChecklistCard } from "./ProjectServiceChecklistCard";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -23,7 +24,7 @@ interface ProjectBudgetConfigTabProps {
   onSaveAndGenerateBudget: (config: {
     defaultMode: SupplyResponsibility;
     itemOverrides: Record<string, SupplyResponsibility>;
-    serviceType: ServiceType;
+    services: ServiceEntry[];
     checklist: ChecklistInput;
   }) => void;
   onProceedToNextStep: () => void;
@@ -42,26 +43,34 @@ export function ProjectBudgetConfigTab({
   const [defaultMode, setDefaultMode] = useState<SupplyResponsibility>("electrician");
   const [itemOverrides, setItemOverrides] = useState<Record<string, SupplyResponsibility>>({});
   const [isSaved, setIsSaved] = useState(false);
-  const [serviceType, setServiceType] = useState<ServiceType>(
-    (project?.service_type as ServiceType) || "instalacao_nova"
-  );
   const [checklist, setChecklist] = useState<ChecklistInput>(
     (project?.checklist as ChecklistInput) || {}
   );
+  const [services, setServices] = useState<ServiceEntry[]>(() =>
+    resolveServiceEntries({
+      checklist: project?.checklist,
+      projectServiceType: project?.service_type,
+    })
+  );
 
   useEffect(() => {
-    setServiceType((project?.service_type as ServiceType) || "instalacao_nova");
     setChecklist((project?.checklist as ChecklistInput) || {});
+    setServices(
+      resolveServiceEntries({
+        checklist: project?.checklist,
+        projectServiceType: project?.service_type,
+      })
+    );
   }, [project?.id]);
 
-  // Compute live takeoff with overrides + checklist/serviceType
+  // Compute live takeoff with overrides + checklist/serviços
   const takeoff = generateProjectTakeoff(
     project,
     rooms,
     points,
     catalogMaterials,
     catalogServices,
-    { defaultMode, itemOverrides, serviceType, checklist }
+    { defaultMode, itemOverrides, services, checklist }
   );
 
   const dynamicScope = generateDynamicScope(takeoff.items, defaultMode);
@@ -78,16 +87,22 @@ export function ProjectBudgetConfigTab({
     setIsSaved(false);
   };
 
-  const persistProjectMeta = async (nextServiceType: ServiceType, nextChecklist: ChecklistInput) => {
+  const persistProjectMeta = async (
+    nextServices: ServiceEntry[],
+    nextChecklist: ChecklistInput
+  ) => {
     if (!project?.id) return;
     await supabase
       .from("projects")
-      .update({ service_type: nextServiceType, checklist: nextChecklist } as any)
+      .update({
+        service_type: nextServices[0]?.serviceType ?? "instalacao_nova",
+        checklist: { ...nextChecklist, services: nextServices },
+      } as any)
       .eq("id", project.id);
   };
 
-  const handleServiceTypeChange = (v: ServiceType) => {
-    setServiceType(v);
+  const handleServicesChange = (v: ServiceEntry[]) => {
+    setServices(v);
     setIsSaved(false);
     void persistProjectMeta(v, checklist);
   };
@@ -95,7 +110,7 @@ export function ProjectBudgetConfigTab({
   const handleChecklistChange = (v: ChecklistInput) => {
     setChecklist(v);
     setIsSaved(false);
-    void persistProjectMeta(serviceType, v);
+    void persistProjectMeta(services, v);
   };
 
   const handleSaveConfig = () => {
@@ -114,13 +129,14 @@ export function ProjectBudgetConfigTab({
         </p>
       </div>
 
-      {/* Diagnóstico do serviço e da instalação existente */}
+      {/* Diagnóstico dos serviços e da instalação existente */}
       <ProjectServiceChecklistCard
-        serviceType={serviceType}
+        services={services}
         checklist={checklist}
-        onServiceTypeChange={handleServiceTypeChange}
+        onServicesChange={handleServicesChange}
         onChecklistChange={handleChecklistChange}
       />
+
 
 
       {/* Regra Geral de Fornecimento */}
@@ -301,7 +317,7 @@ export function ProjectBudgetConfigTab({
             </Button>
 
             <Button
-              onClick={() => onSaveAndGenerateBudget({ defaultMode, itemOverrides, serviceType, checklist })}
+              onClick={() => onSaveAndGenerateBudget({ defaultMode, itemOverrides, services, checklist })}
               disabled={generating}
               className="flex-1 font-bold h-11 gap-1.5 bg-primary text-primary-foreground shadow-md"
             >
