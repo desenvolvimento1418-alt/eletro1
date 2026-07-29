@@ -1,24 +1,33 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { Zap } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  beforeLoad: async () => {
+    if (typeof window !== "undefined") {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data?.session) {
+          throw redirect({ to: "/mode-select" });
+        } else {
+          throw redirect({ to: "/auth" });
+        }
+      } catch (e) {
+        if (e && typeof e === "object" && "to" in e) throw e;
+        throw redirect({ to: "/auth" });
+      }
+    }
+  },
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex items-center gap-3 text-primary">
+        <Zap className="h-8 w-8 fill-accent text-accent" />
+        <span className="text-lg font-semibold">Ajuda Eletricista Pro</span>
+      </div>
     </div>
   );
 }

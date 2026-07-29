@@ -1,0 +1,1 @@
+ALTER TABLE public.budget_items ADD COLUMN IF NOT EXISTS supplied_by TEXT NOT NULL DEFAULT 'electrician' CHECK (supplied_by IN ('electrician','client'));
