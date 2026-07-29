@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, redirect, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Zap, LayoutDashboard, Users, FolderKanban, Package, Wrench, Layers3, FileText, Settings, LogOut, Menu, X, Calculator, Tag, Smartphone, Repeat, Camera } from "lucide-react";
+import { Zap, LayoutDashboard, Users, FolderKanban, Package, Wrench, Layers3, FileText, Settings, LogOut, Menu, X, Calculator, Tag, Smartphone, Repeat, Camera, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -30,6 +30,7 @@ const NAV_FULL = [
   { to: "/clients", label: "Clientes", icon: Users },
   { to: "/projects", label: "Projetos", icon: FolderKanban },
   { to: "/budgets", label: "Orçamentos", icon: FileText },
+  { to: "/notifications", label: "Notificações", icon: Bell },
   { to: "/price-tables", label: "Tabela de Preços", icon: Tag },
   { to: "/materials", label: "Materiais", icon: Package },
   { to: "/services", label: "Serviços", icon: Wrench },
