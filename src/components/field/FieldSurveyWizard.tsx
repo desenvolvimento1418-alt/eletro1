@@ -60,7 +60,8 @@ import { ALL_EQUIPMENT } from "@/components/project/RoomCardItem";
 import { FieldChecklistSection, ChecklistState } from "./FieldChecklistSection";
 import { ProjectPhotoGallery } from "@/components/project/ProjectPhotoGallery";
 import { FieldWorkLogSection } from "./FieldWorkLogSection";
-import { ServiceSpecQuestions } from "@/components/project/ServiceSpecQuestions";
+import { ServiceEntriesEditor } from "@/components/project/ServiceEntriesEditor";
+import { ServiceEntry, makeServiceEntry, serviceEntryLabel } from "@/lib/takeoff/service-entries";
 
 interface FieldRoomEquipment {
   type: string;
@@ -136,10 +137,10 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
   const [visitDate, setVisitDate] = useState(
     new Date().toISOString().split("T")[0]
   );
-  const [serviceType, setServiceType] = useState("instalacao_nova");
-  const [serviceSpec, setServiceSpec] = useState<any>({});
-  const currentServiceLabel =
-    SERVICE_TYPES.find((s) => s.key === serviceType)?.label || serviceType;
+  const [services, setServices] = useState<ServiceEntry[]>([makeServiceEntry()]);
+  const serviceType = services[0]?.serviceType ?? "instalacao_nova";
+  const serviceSpec = services[0]?.spec ?? {};
+  const currentServiceLabel = services.map(serviceEntryLabel).join(" + ");
 
   // Step 2: Ambientes
   const [rooms, setRooms] = useState<FieldRoom[]>([]);
@@ -447,6 +448,7 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
     {
       defaultMode: materialSupplyMode,
       serviceType: serviceType as any,
+      services,
       checklist: toChecklistInput(checklist, serviceSpec),
     }
   );
@@ -504,7 +506,7 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
           description: `Serviço: ${currentServiceLabel}. Obs: ${checklist.generalNotes || "Levantamento rápido via Modo Campo"}`,
           status: "orcamento",
           service_type: serviceType,
-          checklist: toChecklistInput(checklist, serviceSpec),
+          checklist: { ...toChecklistInput(checklist, serviceSpec), services },
         } as any)
         .select("id")
         .single();
@@ -576,7 +578,7 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
           user_id: user.id,
           budget_id: bData.id,
           item_kind: "service",
-          description: `Mão de obra para ${serviceType}`,
+          description: `Mão de obra — ${currentServiceLabel}`,
           unit: "serv",
           quantity: 1,
           unit_price: laborValue,
@@ -708,32 +710,16 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
             </div>
 
             <div>
-              <Label className="text-xs font-bold">Tipo de Serviço Elétrico</Label>
-              <div className="grid grid-cols-2 gap-1.5 mt-1.5">
-                {SERVICE_TYPES.map((st) => (
-                  <button
-                    key={st.key}
-                    type="button"
-                    onClick={() => {
-                      setServiceType(st.key);
-                      setServiceSpec({});
-                    }}
-                    className={`p-2.5 rounded-xl text-xs font-bold transition text-left border cursor-pointer ${
-                      serviceType === st.key
-                        ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                        : "bg-muted/40 hover:bg-muted text-foreground border-slate-200"
-                    }`}
-                  >
-                    {st.label}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-3">
-                <ServiceSpecQuestions
-                  serviceType={serviceType as any}
-                  spec={serviceSpec}
-                  onChange={setServiceSpec}
-                />
+              <Label className="text-xs font-bold">Serviços da Obra</Label>
+              <p className="text-[11px] text-muted-foreground mb-2">
+                Adicione todos os serviços deste levantamento. Cada um terá suas
+                próprias perguntas, materiais e mão de obra.
+              </p>
+              <ServiceEntriesEditor
+                services={services}
+                onChange={setServices}
+                compact
+              />
               </div>
             </div>
 
