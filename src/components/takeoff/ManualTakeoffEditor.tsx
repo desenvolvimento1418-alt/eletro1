@@ -363,7 +363,9 @@ export function ManualTakeoffEditor({
         </div>
 
         <CatalogItemPickerDialog
+          key={pickerKind ?? "none"}
           open={pickerKind !== null}
+
           onOpenChange={(v) => !v && setPickerKind(null)}
           kind={pickerKind ?? "service"}
           onConfirm={(item) => {
