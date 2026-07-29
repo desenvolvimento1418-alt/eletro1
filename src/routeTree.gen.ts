@@ -18,6 +18,7 @@ import { Route as OrcamentoTokenRouteImport } from './routes/orcamento.$token'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedServicesRouteImport } from './routes/_authenticated/services'
 import { Route as AuthenticatedPriceTablesRouteImport } from './routes/_authenticated/price-tables'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedMaterialsRouteImport } from './routes/_authenticated/materials'
 import { Route as AuthenticatedFieldModeRouteImport } from './routes/_authenticated/field-mode'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -73,6 +74,12 @@ const AuthenticatedPriceTablesRoute =
   AuthenticatedPriceTablesRouteImport.update({
     id: '/price-tables',
     path: '/price-tables',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMaterialsRoute = AuthenticatedMaterialsRouteImport.update({
@@ -145,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/field-mode': typeof AuthenticatedFieldModeRoute
   '/materials': typeof AuthenticatedMaterialsRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/price-tables': typeof AuthenticatedPriceTablesRoute
   '/services': typeof AuthenticatedServicesRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -166,6 +174,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/field-mode': typeof AuthenticatedFieldModeRoute
   '/materials': typeof AuthenticatedMaterialsRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/price-tables': typeof AuthenticatedPriceTablesRoute
   '/services': typeof AuthenticatedServicesRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -189,6 +198,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/field-mode': typeof AuthenticatedFieldModeRoute
   '/_authenticated/materials': typeof AuthenticatedMaterialsRoute
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/price-tables': typeof AuthenticatedPriceTablesRoute
   '/_authenticated/services': typeof AuthenticatedServicesRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/field-mode'
     | '/materials'
+    | '/notifications'
     | '/price-tables'
     | '/services'
     | '/settings'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/field-mode'
     | '/materials'
+    | '/notifications'
     | '/price-tables'
     | '/services'
     | '/settings'
@@ -255,6 +267,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/field-mode'
     | '/_authenticated/materials'
+    | '/_authenticated/notifications'
     | '/_authenticated/price-tables'
     | '/_authenticated/services'
     | '/_authenticated/settings'
@@ -339,6 +352,13 @@ declare module '@tanstack/react-router' {
       path: '/price-tables'
       fullPath: '/price-tables'
       preLoaderRoute: typeof AuthenticatedPriceTablesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/materials': {
@@ -428,6 +448,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFieldModeRoute: typeof AuthenticatedFieldModeRoute
   AuthenticatedMaterialsRoute: typeof AuthenticatedMaterialsRoute
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedPriceTablesRoute: typeof AuthenticatedPriceTablesRoute
   AuthenticatedServicesRoute: typeof AuthenticatedServicesRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -444,6 +465,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFieldModeRoute: AuthenticatedFieldModeRoute,
   AuthenticatedMaterialsRoute: AuthenticatedMaterialsRoute,
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedPriceTablesRoute: AuthenticatedPriceTablesRoute,
   AuthenticatedServicesRoute: AuthenticatedServicesRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
