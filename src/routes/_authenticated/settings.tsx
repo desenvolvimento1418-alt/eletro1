@@ -67,7 +67,6 @@ function SettingsPage() {
         );
       }
 
-      // Only send database columns that exist on the public.profiles schema
       const dbPayload = {
         id: user.id,
         full_name: formData.full_name || null,
@@ -75,8 +74,11 @@ function SettingsPage() {
         phone: formData.phone || null,
         email: formData.email || null,
         document: formData.document || null,
+        crea_cft: formData.crea_cft || null,
         address: formData.address || null,
         logo_url: formData.logo_url || null,
+        webhook_url: formData.webhook_url || null,
+        notify_whatsapp_enabled: formData.notify_whatsapp_enabled !== false,
         updated_at: new Date().toISOString(),
       };
 
