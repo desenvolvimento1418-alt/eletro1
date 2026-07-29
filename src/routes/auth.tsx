@@ -25,6 +25,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -41,6 +42,20 @@ function AuthPage() {
     toast.success("Bem-vindo!");
     navigate({ to: "/mode-select", replace: true });
   };
+
+  const sendReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return toast.error("Informe seu e-mail.");
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setLoading(false);
+    if (error) return toast.error(error.message);
+    toast.success("Enviamos um link de redefinição para o seu e-mail.");
+    setForgotMode(false);
+  };
+
 
   const signUp = async (e: React.FormEvent) => {
     e.preventDefault();
