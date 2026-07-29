@@ -62,6 +62,8 @@ import { ProjectPhotoGallery } from "@/components/project/ProjectPhotoGallery";
 import { FieldWorkLogSection } from "./FieldWorkLogSection";
 import { ServiceEntriesEditor } from "@/components/project/ServiceEntriesEditor";
 import { ServiceEntry, makeServiceEntry, serviceEntryLabel } from "@/lib/takeoff/service-entries";
+import { ManualTakeoffEditor } from "@/components/takeoff/ManualTakeoffEditor";
+import { ManualAdjustments, EMPTY_MANUAL } from "@/lib/takeoff/manual-adjustments";
 
 interface FieldRoomEquipment {
   type: string;
@@ -138,6 +140,7 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
     new Date().toISOString().split("T")[0]
   );
   const [services, setServices] = useState<ServiceEntry[]>([makeServiceEntry()]);
+  const [manual, setManual] = useState<ManualAdjustments>({ ...EMPTY_MANUAL });
   const serviceType = services[0]?.serviceType ?? "instalacao_nova";
   const serviceSpec = services[0]?.spec ?? {};
   const currentServiceLabel = services.map(serviceEntryLabel).join(" + ");
