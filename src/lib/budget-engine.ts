@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { generateProjectTakeoff, TakeoffConfig } from "@/lib/project-takeoff";
+import { resolveServiceEntries } from "@/lib/takeoff/service-entries";
 
 /**
  * Engine central: busca o estado ATUAL exato do projeto no banco de dados,
@@ -52,6 +53,12 @@ export async function generateBudgetFromProject(
     ...(supplyConfig || {}),
     serviceType: supplyConfig?.serviceType ?? (project as any).service_type ?? "instalacao_nova",
     checklist: supplyConfig?.checklist ?? (project as any).checklist ?? {},
+    services: resolveServiceEntries({
+      services: supplyConfig?.services,
+      checklist: supplyConfig?.checklist ?? (project as any).checklist,
+      serviceType: supplyConfig?.serviceType,
+      projectServiceType: (project as any).service_type,
+    }),
   };
 
   const takeoff = generateProjectTakeoff(

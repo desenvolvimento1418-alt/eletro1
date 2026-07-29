@@ -317,6 +317,7 @@ export function useProjectDetail(id: string) {
     defaultMode: SupplyResponsibility;
     itemOverrides: Record<string, SupplyResponsibility>;
     circuitSizingMap?: Record<string, CircuitSizingKey>;
+    services?: any;
     serviceType?: any;
     checklist?: any;
   }) => {
