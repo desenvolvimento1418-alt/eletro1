@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.15"
   }
   public: {
     Tables: {
@@ -464,38 +464,47 @@ export type Database = {
         Row: {
           address: string | null
           company_name: string | null
+          crea_cft: string | null
           created_at: string
           document: string | null
           email: string | null
           full_name: string | null
           id: string
           logo_url: string | null
+          notify_whatsapp_enabled: boolean
           phone: string | null
           updated_at: string
+          webhook_url: string | null
         }
         Insert: {
           address?: string | null
           company_name?: string | null
+          crea_cft?: string | null
           created_at?: string
           document?: string | null
           email?: string | null
           full_name?: string | null
           id: string
           logo_url?: string | null
+          notify_whatsapp_enabled?: boolean
           phone?: string | null
           updated_at?: string
+          webhook_url?: string | null
         }
         Update: {
           address?: string | null
           company_name?: string | null
+          crea_cft?: string | null
           created_at?: string
           document?: string | null
           email?: string | null
           full_name?: string | null
           id?: string
           logo_url?: string | null
+          notify_whatsapp_enabled?: boolean
           phone?: string | null
           updated_at?: string
+          webhook_url?: string | null
         }
         Relationships: []
       }
@@ -530,6 +539,60 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_photos: {
+        Row: {
+          caption: string | null
+          category: string
+          created_at: string
+          id: string
+          photo_url: string
+          project_id: string | null
+          room_id: string | null
+          step_key: string | null
+          storage_path: string | null
+          user_id: string
+        }
+        Insert: {
+          caption?: string | null
+          category?: string
+          created_at?: string
+          id?: string
+          photo_url: string
+          project_id?: string | null
+          room_id?: string | null
+          step_key?: string | null
+          storage_path?: string | null
+          user_id: string
+        }
+        Update: {
+          caption?: string | null
+          category?: string
+          created_at?: string
+          id?: string
+          photo_url?: string
+          project_id?: string | null
+          room_id?: string | null
+          step_key?: string | null
+          storage_path?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_photos_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_photos_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
             referencedColumns: ["id"]
           },
         ]

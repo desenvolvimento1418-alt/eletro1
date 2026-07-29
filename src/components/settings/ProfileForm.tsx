@@ -1,11 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { ShieldCheck, BellRing, Webhook } from "lucide-react";
+import { ShieldCheck, BellRing, Webhook, Upload, Image as ImageIcon } from "lucide-react";
+import { toast } from "sonner";
+import { ACCEPT_ATTR, uploadImage } from "@/lib/image-upload";
 
 export interface ProfileFormData {
   full_name: string;
@@ -56,6 +58,28 @@ export function ProfileForm({ initialData, onSave, isSaving }: ProfileFormProps)
       });
     }
   }, [initialData]);
+
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+
+  const handleLogoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setUploadingLogo(true);
+    try {
+      const { url } = await uploadImage("branding", file, "logo_");
+      const updated = { ...form, logo_url: url };
+      setForm(updated);
+      onSave(updated);
+      toast.success("Logomarca enviada e salva com sucesso!");
+    } catch (err: any) {
+      toast.error(`Erro ao enviar a logo: ${err.message}`);
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,12 +154,47 @@ export function ProfileForm({ initialData, onSave, isSaving }: ProfileFormProps)
             </div>
 
             <div>
-              <Label>URL da Logomarca (Link de imagem PNG/JPG)</Label>
-              <Input
-                placeholder="https://exemplo.com/minha-logo.png"
-                value={form.logo_url}
-                onChange={(e) => setForm({ ...form, logo_url: e.target.value })}
-              />
+              <Label>Logomarca da Empresa</Label>
+              <div className="mt-1 flex items-center gap-3 flex-wrap">
+                <div className="h-20 w-32 rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden bg-muted/30 shrink-0">
+                  {form.logo_url ? (
+                    <img src={form.logo_url} alt="Logomarca do profissional" className="h-full w-full object-contain" />
+                  ) : (
+                    <ImageIcon className="h-6 w-6 text-muted-foreground/60" />
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept={ACCEPT_ATTR}
+                    className="hidden"
+                    onChange={handleLogoFile}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={uploadingLogo}
+                    onClick={() => logoInputRef.current?.click()}
+                  >
+                    <Upload className="h-4 w-4 mr-1" />
+                    {uploadingLogo ? "Enviando…" : form.logo_url ? "Trocar Logo" : "Enviar Logo"}
+                  </Button>
+                  {form.logo_url && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setForm({ ...form, logo_url: "" })}
+                    >
+                      Remover
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Formatos aceitos: PNG, JPG, JPEG ou WEBP (máx. 10MB). A logo é usada nos orçamentos e PDFs.
+              </p>
             </div>
 
             <div>

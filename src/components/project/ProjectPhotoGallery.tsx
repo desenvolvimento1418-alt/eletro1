@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase as supabaseClient } from "@/integrations/supabase/client";
 const supabase = supabaseClient as any;
@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Camera, Image as ImageIcon, Trash2, Plus, Upload, Eye, Tag, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { dateBR } from "@/lib/format";
+import { ACCEPT_ATTR, uploadImage, validateImageFile } from "@/lib/image-upload";
 
 export interface ProjectPhoto {
   id: string;
@@ -57,6 +58,8 @@ export function ProjectPhotoGallery({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch photos
   const { data: photos = [], isLoading } = useQuery({
@@ -92,10 +95,12 @@ export function ProjectPhotoGallery({
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("A foto excede o tamanho máximo de 10MB.");
+    const invalid = validateImageFile(file);
+    if (invalid) {
+      toast.error(invalid);
       return;
     }
 
@@ -109,8 +114,8 @@ export function ProjectPhotoGallery({
 
   const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedFile && !filePreviewUrl) {
-      toast.error("Selecione uma imagem para anexar.");
+    if (!selectedFile) {
+      toast.error("Selecione ou tire uma foto para anexar.");
       return;
     }
 
@@ -119,33 +124,16 @@ export function ProjectPhotoGallery({
       const user = (await supabase.auth.getUser()).data.user;
       if (!user) throw new Error("Sessão expirada. Faça login novamente.");
 
-      let finalPhotoUrl = filePreviewUrl || "";
+      const { url, path } = await uploadImage("project-photos", selectedFile, "obra_");
 
-      // Try uploading to Supabase Storage bucket 'project-photos'
-      if (selectedFile) {
-        const fileExt = selectedFile.name.split(".").pop() || "jpg";
-        const filePath = `${user.id}/${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
-
-        const { data: uploadData, error: uploadErr } = await supabase.storage
-          .from("project-photos")
-          .upload(filePath, selectedFile, { cacheControl: "3600", upsert: true });
-
-        if (!uploadErr && uploadData) {
-          const { data: pubUrlData } = supabase.storage.from("project-photos").getPublicUrl(filePath);
-          if (pubUrlData?.publicUrl) {
-            finalPhotoUrl = pubUrlData.publicUrl;
-          }
-        }
-      }
-
-      // Save database record
       const { error: insertErr } = await supabase.from("project_photos").insert({
         user_id: user.id,
         project_id: projectId || null,
         room_id: roomId || null,
         step_key: stepKey || "general",
         category,
-        photo_url: finalPhotoUrl,
+        photo_url: url,
+        storage_path: path,
         caption: caption.trim() || null,
       });
 
@@ -303,27 +291,45 @@ export function ProjectPhotoGallery({
 
             <div>
               <Label className="text-xs font-bold">Selecione ou Tire a Foto</Label>
-              <div className="mt-1 flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-4 hover:bg-muted/30 transition cursor-pointer relative">
+              <div className="mt-1 flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-4">
                 {filePreviewUrl ? (
                   <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
-                    <img src={filePreviewUrl} alt="Preview" className="w-full h-full object-cover" />
+                    <img src={filePreviewUrl} alt="Pré-visualização da foto da obra" className="w-full h-full object-cover" />
                   </div>
                 ) : (
-                  <div className="text-center py-4 space-y-1">
+                  <div className="text-center py-2 space-y-1">
                     <Upload className="h-8 w-8 text-primary mx-auto mb-1" />
-                    <p className="text-xs font-semibold">Clique para enviar ou tirar foto</p>
-                    <p className="text-[10px] text-muted-foreground">Formatos JPG, PNG ou WEBP (Máx. 10MB)</p>
+                    <p className="text-[10px] text-muted-foreground">Formatos JPG, JPEG, PNG ou WEBP (Máx. 10MB)</p>
                   </div>
                 )}
+
                 <input
+                  ref={cameraInputRef}
                   type="file"
-                  accept="image/*"
+                  accept={ACCEPT_ATTR}
                   capture="environment"
                   onChange={handleFileSelect}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
+                  className="hidden"
                 />
+                <input
+                  ref={galleryInputRef}
+                  type="file"
+                  accept={ACCEPT_ATTR}
+                  onChange={handleFileSelect}
+                  className="hidden"
+                />
+
+                <div className="grid grid-cols-2 gap-2 w-full mt-3">
+                  <Button type="button" variant="outline" size="sm" onClick={() => cameraInputRef.current?.click()}>
+                    <Camera className="h-4 w-4 mr-1" /> Tirar Foto
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={() => galleryInputRef.current?.click()}>
+                    <Upload className="h-4 w-4 mr-1" /> Galeria / Arquivo
+                  </Button>
+                </div>
               </div>
             </div>
+
 
             <div>
               <Label className="text-xs font-bold">Legenda / Observação Técnica</Label>
