@@ -17,7 +17,14 @@ export interface ManualItem {
   unitPrice: number;
   category?: string;
   supplied_by?: SupplyResponsibility;
+  /** Observação livre do usuário sobre o item. */
+  notes?: string;
+  /** Informações adicionais vindas do cadastro (descrição do catálogo). */
+  details?: string;
+  /** Id do item do catálogo do sistema quando selecionado da lista. */
+  catalogId?: string;
 }
+
 
 export interface ManualOverride {
   quantity?: number;
