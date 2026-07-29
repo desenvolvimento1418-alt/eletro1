@@ -59,6 +59,28 @@ export function ProfileForm({ initialData, onSave, isSaving }: ProfileFormProps)
     }
   }, [initialData]);
 
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+
+  const handleLogoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setUploadingLogo(true);
+    try {
+      const { url } = await uploadImage("branding", file, "logo_");
+      const updated = { ...form, logo_url: url };
+      setForm(updated);
+      onSave(updated);
+      toast.success("Logomarca enviada e salva com sucesso!");
+    } catch (err: any) {
+      toast.error(`Erro ao enviar a logo: ${err.message}`);
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSave(form);
