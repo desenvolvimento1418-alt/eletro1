@@ -102,9 +102,13 @@ export function generateProjectTakeoff(
     return config.defaultMode;
   };
 
-  // 3. Executar cálculos dos submódulos
-  const checklist: ChecklistInput = config.checklist || {};
-  const serviceType: ServiceType = config.serviceType || "instalacao_nova";
+  // 3. Executar cálculos dos submódulos com base no serviço principal
+  const primary = serviceEntries[0];
+  const checklist: ChecklistInput = {
+    ...baseChecklist,
+    serviceSpec: primary.spec ?? baseChecklist.serviceSpec ?? {},
+  };
+  const serviceType: ServiceType = primary.serviceType;
 
   const cables = calculateCableTakeoff(
     circuits,
@@ -140,13 +144,42 @@ export function generateProjectTakeoff(
     serviceType
   );
 
+  // 3b. Serviços adicionais: cada um gera mão de obra e materiais próprios.
+  const extraItems: TakeoffItem[] = [];
+
+  // Repetições do serviço principal além da primeira execução
+  if (primary.quantity > 1) {
+    extraItems.push(
+      ...calculateServiceEntryTakeoff(
+        primary,
+        catalogServices,
+        catalogMaterials,
+        getItemSupply,
+        primary.quantity - 1
+      )
+    );
+  }
+
+  serviceEntries.slice(1).forEach((entry) => {
+    extraItems.push(
+      ...calculateServiceEntryTakeoff(
+        entry,
+        catalogServices,
+        catalogMaterials,
+        getItemSupply
+      )
+    );
+  });
+
   // 4. Consolidar lista final de itens
   const items: TakeoffItem[] = [
     ...cables.items,
     ...protections,
     ...finishes.items,
     ...labor,
+    ...extraItems,
   ];
+
 
   // 5. Agregação financeira
   const rawMaterialsTotal = items
