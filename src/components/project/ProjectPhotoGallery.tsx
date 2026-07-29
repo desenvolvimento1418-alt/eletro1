@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Camera, Image as ImageIcon, Trash2, Plus, Upload, Eye, Tag, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { dateBR } from "@/lib/format";
+import { ACCEPT_ATTR, uploadImage, validateImageFile } from "@/lib/image-upload";
 
 export interface ProjectPhoto {
   id: string;
