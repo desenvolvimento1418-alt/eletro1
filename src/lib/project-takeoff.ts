@@ -11,6 +11,8 @@ import { calculateCableTakeoff } from "./takeoff/takeoff-cables";
 import { calculateProtectionTakeoff } from "./takeoff/takeoff-protections";
 import { calculateFinishesTakeoff } from "./takeoff/takeoff-finishes";
 import { calculateLaborTakeoff } from "./takeoff/takeoff-labor";
+import { resolveServiceEntries, ServiceEntry } from "./takeoff/service-entries";
+import { calculateServiceEntryTakeoff } from "./takeoff/takeoff-extra-services";
 
 export type {
   SupplyResponsibility,
@@ -29,6 +31,17 @@ export function generateProjectTakeoff(
   catalogServices: any[] = [],
   config: TakeoffConfig = { defaultMode: "electrician" }
 ): TakeoffResult {
+  // 0. Resolver a lista de serviços do levantamento (um ou vários)
+  const baseChecklist: ChecklistInput =
+    config.checklist ?? (project?.checklist as ChecklistInput) ?? {};
+
+  const serviceEntries: ServiceEntry[] = resolveServiceEntries({
+    services: config.services,
+    checklist: baseChecklist,
+    serviceType: config.serviceType,
+    projectServiceType: project?.service_type,
+  });
+
   // 1. Filtrar exclusivamente pontos vinculados a cômodos ativos
   const validRoomIds = new Set((rooms || []).map((r) => r.id));
   const validPoints = (points || []).filter(
@@ -38,6 +51,7 @@ export function generateProjectTakeoff(
   if (!rooms || rooms.length === 0 || validPoints.length === 0) {
     return {
       items: [],
+      services: serviceEntries,
       materialsTotal: 0,
       rawMaterialsTotal: 0,
       clientMaterialsCount: 0,
@@ -53,6 +67,7 @@ export function generateProjectTakeoff(
       },
     };
   }
+
 
   const supplyType = project?.supply_type || "monofasico";
   const projVoltage = Number(project?.voltage === "127/220" ? 220 : project?.voltage || 220);
