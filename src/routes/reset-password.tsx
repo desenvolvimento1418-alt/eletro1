@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
@@ -75,9 +76,9 @@ function ResetPasswordPage() {
             <form onSubmit={submit} className="space-y-4">
               <div>
                 <Label htmlFor="np">Nova senha</Label>
-                <Input
+                <PasswordInput
                   id="np"
-                  type="password"
+                 
                   required
                   minLength={6}
                   value={password}
@@ -87,9 +88,9 @@ function ResetPasswordPage() {
               </div>
               <div>
                 <Label htmlFor="cp">Confirmar nova senha</Label>
-                <Input
+                <PasswordInput
                   id="cp"
-                  type="password"
+                 
                   required
                   minLength={6}
                   value={confirm}
