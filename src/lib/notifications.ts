@@ -115,3 +115,33 @@ export async function fetchNotifications(): Promise<NotificationEvent[]> {
     };
   });
 }
+
+export type DispatchPayload = {
+  eventType: "viewed" | "approved" | "rejected";
+  budgetId: string;
+  budgetTitle: string;
+  clientName?: string | null;
+  clientPhone?: string | null;
+  grandTotal?: number;
+  reason?: string | null;
+};
+
+/**
+ * Best-effort: avisa o profissional (webhook configurado no perfil) que o
+ * cliente interagiu com o orçamento. Nunca lança erro para o cliente.
+ */
+export async function dispatchBudgetNotification(
+  userId: string,
+  payload: DispatchPayload
+) {
+  try {
+    await fetch("/api/public/budget-notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, ...payload }),
+      keepalive: true,
+    });
+  } catch {
+    // silencioso: notificação é secundária ao fluxo do cliente
+  }
+}
