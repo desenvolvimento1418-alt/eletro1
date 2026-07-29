@@ -92,10 +92,12 @@ export function ProjectPhotoGallery({
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("A foto excede o tamanho máximo de 10MB.");
+    const invalid = validateImageFile(file);
+    if (invalid) {
+      toast.error(invalid);
       return;
     }
 
@@ -109,8 +111,8 @@ export function ProjectPhotoGallery({
 
   const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedFile && !filePreviewUrl) {
-      toast.error("Selecione uma imagem para anexar.");
+    if (!selectedFile) {
+      toast.error("Selecione ou tire uma foto para anexar.");
       return;
     }
 
@@ -119,33 +121,16 @@ export function ProjectPhotoGallery({
       const user = (await supabase.auth.getUser()).data.user;
       if (!user) throw new Error("Sessão expirada. Faça login novamente.");
 
-      let finalPhotoUrl = filePreviewUrl || "";
+      const { url, path } = await uploadImage("project-photos", selectedFile, "obra_");
 
-      // Try uploading to Supabase Storage bucket 'project-photos'
-      if (selectedFile) {
-        const fileExt = selectedFile.name.split(".").pop() || "jpg";
-        const filePath = `${user.id}/${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
-
-        const { data: uploadData, error: uploadErr } = await supabase.storage
-          .from("project-photos")
-          .upload(filePath, selectedFile, { cacheControl: "3600", upsert: true });
-
-        if (!uploadErr && uploadData) {
-          const { data: pubUrlData } = supabase.storage.from("project-photos").getPublicUrl(filePath);
-          if (pubUrlData?.publicUrl) {
-            finalPhotoUrl = pubUrlData.publicUrl;
-          }
-        }
-      }
-
-      // Save database record
       const { error: insertErr } = await supabase.from("project_photos").insert({
         user_id: user.id,
         project_id: projectId || null,
         room_id: roomId || null,
         step_key: stepKey || "general",
         category,
-        photo_url: finalPhotoUrl,
+        photo_url: url,
+        storage_path: path,
         caption: caption.trim() || null,
       });
 
