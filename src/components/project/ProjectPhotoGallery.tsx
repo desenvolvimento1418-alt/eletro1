@@ -289,27 +289,45 @@ export function ProjectPhotoGallery({
 
             <div>
               <Label className="text-xs font-bold">Selecione ou Tire a Foto</Label>
-              <div className="mt-1 flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-4 hover:bg-muted/30 transition cursor-pointer relative">
+              <div className="mt-1 flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-4">
                 {filePreviewUrl ? (
                   <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
-                    <img src={filePreviewUrl} alt="Preview" className="w-full h-full object-cover" />
+                    <img src={filePreviewUrl} alt="Pré-visualização da foto da obra" className="w-full h-full object-cover" />
                   </div>
                 ) : (
-                  <div className="text-center py-4 space-y-1">
+                  <div className="text-center py-2 space-y-1">
                     <Upload className="h-8 w-8 text-primary mx-auto mb-1" />
-                    <p className="text-xs font-semibold">Clique para enviar ou tirar foto</p>
-                    <p className="text-[10px] text-muted-foreground">Formatos JPG, PNG ou WEBP (Máx. 10MB)</p>
+                    <p className="text-[10px] text-muted-foreground">Formatos JPG, JPEG, PNG ou WEBP (Máx. 10MB)</p>
                   </div>
                 )}
+
                 <input
+                  ref={cameraInputRef}
                   type="file"
-                  accept="image/*"
+                  accept={ACCEPT_ATTR}
                   capture="environment"
                   onChange={handleFileSelect}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
+                  className="hidden"
                 />
+                <input
+                  ref={galleryInputRef}
+                  type="file"
+                  accept={ACCEPT_ATTR}
+                  onChange={handleFileSelect}
+                  className="hidden"
+                />
+
+                <div className="grid grid-cols-2 gap-2 w-full mt-3">
+                  <Button type="button" variant="outline" size="sm" onClick={() => cameraInputRef.current?.click()}>
+                    <Camera className="h-4 w-4 mr-1" /> Tirar Foto
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={() => galleryInputRef.current?.click()}>
+                    <Upload className="h-4 w-4 mr-1" /> Galeria / Arquivo
+                  </Button>
+                </div>
               </div>
             </div>
+
 
             <div>
               <Label className="text-xs font-bold">Legenda / Observação Técnica</Label>
