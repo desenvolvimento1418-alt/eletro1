@@ -439,6 +439,20 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
     name: r.name,
     area: r.area && r.area > 0 ? r.area : 12,
   }));
+  const autoTakeoff = generateProjectTakeoff(
+    { supply_type: checklist.supplyType, voltage: "127/220" },
+    mockRooms,
+    generatedPoints,
+    [],
+    [],
+    {
+      defaultMode: materialSupplyMode,
+      serviceType: serviceType as any,
+      services,
+      checklist: toChecklistInput(checklist, serviceSpec),
+    }
+  );
+
   const takeoff = generateProjectTakeoff(
     { supply_type: checklist.supplyType, voltage: "127/220" },
     mockRooms,
@@ -450,6 +464,7 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
       serviceType: serviceType as any,
       services,
       checklist: toChecklistInput(checklist, serviceSpec),
+      manual,
     }
   );
 
@@ -506,7 +521,7 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
           description: `Serviço: ${currentServiceLabel}. Obs: ${checklist.generalNotes || "Levantamento rápido via Modo Campo"}`,
           status: "orcamento",
           service_type: serviceType,
-          checklist: { ...toChecklistInput(checklist, serviceSpec), services },
+          checklist: { ...toChecklistInput(checklist, serviceSpec), services, manual },
         } as any)
         .select("id")
         .single();
@@ -1022,93 +1037,11 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
 
           <CardContent className="p-4 space-y-4">
             {/* SEÇÃO 1: SERVIÇOS EXECUTADOS */}
-            <div className="space-y-2">
-              <div className="flex justify-between items-center px-1">
-                <span className="text-xs font-black uppercase flex items-center gap-1.5 text-primary">
-                  <Wrench className="h-3.5 w-3.5" /> Serviços Executados
-                </span>
-                <span className="text-[11px] font-bold text-muted-foreground">
-                  {brl(servicesTotal)}
-                </span>
-              </div>
-              <div className="overflow-x-auto border rounded-xl">
-                <table className="w-full text-xs text-left border-collapse">
-                  <thead>
-                    <tr className="bg-primary/10 text-muted-foreground font-bold uppercase border-b">
-                      <th className="py-2.5 px-3">Serviço</th>
-                      <th className="py-2.5 px-2 text-center">Qtd</th>
-                      <th className="py-2.5 px-2 text-center">Un.</th>
-                      <th className="py-2.5 px-2 text-right">Valor</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {serviceItems.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="py-3 px-3 text-center text-muted-foreground italic">
-                          Nenhum serviço identificado. Revise o tipo de serviço e as perguntas técnicas.
-                        </td>
-                      </tr>
-                    ) : (
-                      serviceItems.map((it, idx) => (
-                        <tr key={`s-${idx}`} className="hover:bg-muted/30">
-                          <td className="py-2 px-3 font-semibold text-foreground">{it.description}</td>
-                          <td className="py-2 px-2 text-center font-bold text-primary">{it.quantity}</td>
-                          <td className="py-2 px-2 text-center text-muted-foreground">{it.unit}</td>
-                          <td className="py-2 px-2 text-right font-bold">{brl(it.totalPrice)}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* SEÇÃO 2: MATERIAIS NECESSÁRIOS */}
-            <div className="space-y-2">
-              <div className="flex justify-between items-center px-1">
-                <span className="text-xs font-black uppercase flex items-center gap-1.5 text-amber-700">
-                  <Package className="h-3.5 w-3.5" /> Materiais Necessários
-                </span>
-                <span className="text-[11px] font-bold text-muted-foreground">
-                  {brl(takeoff.rawMaterialsTotal)}
-                </span>
-              </div>
-              <div className="overflow-x-auto border rounded-xl">
-                <table className="w-full text-xs text-left border-collapse">
-                  <thead>
-                    <tr className="bg-amber-500/10 text-muted-foreground font-bold uppercase border-b">
-                      <th className="py-2.5 px-3">Material / Insumo</th>
-                      <th className="py-2.5 px-2 text-center">Qtd</th>
-                      <th className="py-2.5 px-2 text-center">Un.</th>
-                      <th className="py-2.5 px-2 text-right">Valor</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {materialItems.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="py-3 px-3 text-center text-muted-foreground italic">
-                          Nenhum material necessário para este serviço.
-                        </td>
-                      </tr>
-                    ) : (
-                      materialItems.map((it, idx) => (
-                        <tr key={`m-${idx}`} className="hover:bg-muted/30">
-                          <td className="py-2 px-3 font-semibold text-foreground">
-                            {it.description}
-                            {it.supplied_by === "client" && (
-                              <span className="ml-1 text-[10px] font-bold text-amber-600">(cliente fornece)</span>
-                            )}
-                          </td>
-                          <td className="py-2 px-2 text-center font-bold text-primary">{it.quantity}</td>
-                          <td className="py-2 px-2 text-center text-muted-foreground">{it.unit}</td>
-                          <td className="py-2 px-2 text-right font-bold">{brl(it.totalPrice)}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <ManualTakeoffEditor
+              autoItems={autoTakeoff.items}
+              manual={manual}
+              onChange={setManual}
+            />
 
             {/* RESUMO DO CÁLCULO */}
             <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 space-y-1 text-xs">
