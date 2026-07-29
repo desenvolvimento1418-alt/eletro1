@@ -87,15 +87,22 @@ export function ManualTakeoffEditor({
     });
   };
 
-  const addManual = (kind: ManualItemKind) => {
-    const item = makeManualItem(kind);
-    item.description = kind === "service" ? "Novo serviço" : "Novo material";
+  const addManual = (item: ManualItem) => {
     onChange({
       ...m,
       added: [...m.added, item],
-      history: pushHistory(m, makeHistoryEvent("added", kind, item.description)),
+      history: pushHistory(
+        m,
+        makeHistoryEvent(
+          "added",
+          item.kind,
+          item.description,
+          item.catalogId ? "Selecionado do cadastro do sistema" : "Item personalizado"
+        )
+      ),
     });
   };
+
 
   const removeManual = (id: string) => {
     const target = m.added.find((a) => a.id === id);
