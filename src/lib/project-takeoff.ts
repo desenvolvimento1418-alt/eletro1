@@ -13,6 +13,7 @@ import { calculateFinishesTakeoff } from "./takeoff/takeoff-finishes";
 import { calculateLaborTakeoff } from "./takeoff/takeoff-labor";
 import { resolveServiceEntries, ServiceEntry } from "./takeoff/service-entries";
 import { calculateServiceEntryTakeoff } from "./takeoff/takeoff-extra-services";
+import { applyManualAdjustments } from "./takeoff/manual-adjustments";
 
 export type {
   SupplyResponsibility,
@@ -54,13 +55,16 @@ export function generateProjectTakeoff(
     const supplyOnly = (desc: string): SupplyResponsibility =>
       config.itemOverrides?.[desc] ?? config.defaultMode;
 
-    const onlyServiceItems: TakeoffItem[] = serviceEntries.flatMap((entry) =>
-      calculateServiceEntryTakeoff(
-        entry,
-        catalogServices,
-        catalogMaterials,
-        supplyOnly
-      )
+    const onlyServiceItems: TakeoffItem[] = applyManualAdjustments(
+      serviceEntries.flatMap((entry) =>
+        calculateServiceEntryTakeoff(
+          entry,
+          catalogServices,
+          catalogMaterials,
+          supplyOnly
+        )
+      ),
+      config.manual
     );
 
     const mTotal = onlyServiceItems
@@ -199,13 +203,16 @@ export function generateProjectTakeoff(
   });
 
   // 4. Consolidar lista final de itens
-  const items: TakeoffItem[] = [
-    ...cables.items,
-    ...protections,
-    ...finishes.items,
-    ...labor,
-    ...extraItems,
-  ];
+  const items: TakeoffItem[] = applyManualAdjustments(
+    [
+      ...cables.items,
+      ...protections,
+      ...finishes.items,
+      ...labor,
+      ...extraItems,
+    ],
+    config.manual
+  );
 
 
   // 5. Agregação financeira
