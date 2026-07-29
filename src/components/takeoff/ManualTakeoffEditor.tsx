@@ -256,12 +256,13 @@ export function ManualTakeoffEditor({
       <Button
         type="button"
         variant="outline"
-        onClick={() => addManual(kind)}
-        className="w-full h-9 text-xs font-bold gap-2 border-dashed"
+        onClick={() => setPickerKind(kind)}
+        className="w-full h-10 text-xs font-bold gap-2 border-dashed"
       >
         <Plus className="h-3.5 w-3.5" />
-        {kind === "service" ? "Adicionar serviço manualmente" : "Adicionar material manualmente"}
+        {kind === "service" ? "Adicionar Serviço" : "Adicionar Material"}
       </Button>
+
     </div>
   );
 
