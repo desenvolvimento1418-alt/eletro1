@@ -64,6 +64,7 @@ import { ServiceEntriesEditor } from "@/components/project/ServiceEntriesEditor"
 import { ServiceEntry, makeServiceEntry, serviceEntryLabel } from "@/lib/takeoff/service-entries";
 import { ManualTakeoffEditor } from "@/components/takeoff/ManualTakeoffEditor";
 import { ManualAdjustments, EMPTY_MANUAL } from "@/lib/takeoff/manual-adjustments";
+import { ROOM_PRESETS } from "@/components/project/ConfigureRoomDialog";
 
 interface FieldRoomEquipment {
   type: string;
@@ -148,6 +149,8 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
   // Step 2: Ambientes
   const [rooms, setRooms] = useState<FieldRoom[]>([]);
   const [newRoomName, setNewRoomName] = useState("");
+  const [roomPickerOpen, setRoomPickerOpen] = useState(false);
+  const [customRoomMode, setCustomRoomMode] = useState(false);
   const [addEquipmentRoomId, setAddEquipmentRoomId] = useState<string | null>(
     null
   );
@@ -231,18 +234,23 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
   };
 
   // Room handlers
-  const addRoom = () => {
-    if (!newRoomName.trim()) return toast.error("Informe o nome do ambiente.");
+  const createRoom = (name: string) => {
+    const clean = name.trim();
+    if (!clean) return toast.error("Informe o nome do ambiente.");
     const newRoom: FieldRoom = {
       id: `room-${Date.now()}`,
-      name: newRoomName.trim(),
+      name: clean,
       equipment: [],
       configOpen: true,
     };
-    setRooms([...rooms, newRoom]);
+    setRooms((prev) => [...prev, newRoom]);
     setNewRoomName("");
-    toast.success(`Ambiente "${newRoom.name}" adicionado.`);
+    setCustomRoomMode(false);
+    setRoomPickerOpen(false);
+    toast.success(`Ambiente "${clean}" adicionado.`);
   };
+
+  const addRoom = () => createRoom(newRoomName);
 
   const updateRoom = (id: string, patch: Partial<FieldRoom>) => {
     setRooms((prev) =>
@@ -963,16 +971,18 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
                 </div>
               ))}
 
-              {/* Add custom room form */}
-              <div className="pt-2 flex gap-2">
-                <Input
-                  value={newRoomName}
-                  onChange={(e) => setNewRoomName(e.target.value)}
-                  placeholder="Nome de novo ambiente (Ex: Varanda)"
-                  className="h-10 text-xs rounded-xl"
-                />
-                <Button type="button" onClick={addRoom} className="h-10 px-4 font-bold text-xs gap-1">
-                  <Plus className="h-4 w-4" /> Adicionar
+              {/* Add room from preset list */}
+              <div className="pt-2">
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setCustomRoomMode(false);
+                    setNewRoomName("");
+                    setRoomPickerOpen(true);
+                  }}
+                  className="w-full h-11 font-bold text-xs gap-1 rounded-xl"
+                >
+                  <Plus className="h-4 w-4" /> Adicionar Ambiente
                 </Button>
               </div>
 
@@ -1233,6 +1243,73 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
       )}
 
       {/* Add Equipment Modal */}
+      {/* Modal: escolher ambiente da pré-lista */}
+      <Dialog open={roomPickerOpen} onOpenChange={setRoomPickerOpen}>
+        <DialogContent className="max-w-md p-5 rounded-3xl max-h-[92vh] flex flex-col">
+          <DialogHeader className="shrink-0">
+            <DialogTitle className="text-lg font-bold">Adicionar Ambiente</DialogTitle>
+            <DialogDescription className="text-xs">
+              Escolha um ambiente da lista. Ele inicia sem pontos — você adiciona apenas os existentes.
+            </DialogDescription>
+          </DialogHeader>
+
+          {!customRoomMode ? (
+            <>
+              <div className="grid grid-cols-2 gap-2 overflow-y-auto py-1">
+                {ROOM_PRESETS.filter((p) => p !== "Outro").map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => createRoom(preset)}
+                    className="p-3 rounded-2xl border-2 border-slate-200 bg-card text-left text-xs font-bold hover:border-primary transition cursor-pointer"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCustomRoomMode(true)}
+                className="w-full h-11 rounded-xl font-bold text-xs gap-1 mt-2 shrink-0"
+              >
+                <Plus className="h-4 w-4" /> Criar ambiente personalizado
+              </Button>
+            </>
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <Label className="text-xs font-bold">Nome do ambiente</Label>
+                <Input
+                  autoFocus
+                  value={newRoomName}
+                  onChange={(e) => setNewRoomName(e.target.value)}
+                  placeholder="Ex.: Ateliê, Depósito externo"
+                  className="h-11 text-sm rounded-xl mt-1"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setCustomRoomMode(false)}
+                  className="flex-1 h-11 rounded-xl text-xs font-bold"
+                >
+                  Voltar à lista
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => createRoom(newRoomName)}
+                  className="flex-1 h-11 rounded-xl text-xs font-bold"
+                >
+                  Adicionar
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={addEquipmentModalOpen} onOpenChange={setAddEquipmentModalOpen}>
         <DialogContent className="max-w-md p-6 bg-slate-50/90 border-none rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
           <DialogHeader className="flex flex-row items-center justify-between pb-2 border-b-0 space-y-0 shrink-0">
