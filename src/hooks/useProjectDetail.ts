@@ -320,6 +320,7 @@ export function useProjectDetail(id: string) {
     services?: any;
     serviceType?: any;
     checklist?: any;
+    manual?: any;
   }) => {
     if (!points.data || points.data.length === 0) return toast.error("Adicione pontos elétricos antes.");
     setGenerating(true);
