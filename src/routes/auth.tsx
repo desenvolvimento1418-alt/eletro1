@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -127,7 +128,7 @@ function AuthPage() {
                   </div>
                   <div>
                     <Label htmlFor="p1">Senha</Label>
-                    <Input id="p1" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                    <PasswordInput id="p1" required value={password} onChange={(e) => setPassword(e.target.value)} />
                   </div>
                   <Button className="w-full" type="submit" disabled={loading}>
                     {loading ? "Entrando…" : "Entrar"}
@@ -155,7 +156,7 @@ function AuthPage() {
                   </div>
                   <div>
                     <Label htmlFor="p2">Senha</Label>
-                    <Input id="p2" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+                    <PasswordInput id="p2" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
                   </div>
                   <Button className="w-full" type="submit" disabled={loading}>
                     {loading ? "Criando…" : "Criar conta"}
