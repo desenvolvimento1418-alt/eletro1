@@ -202,6 +202,7 @@ export function generateProjectTakeoff(
 
   return {
     items,
+    services: serviceEntries,
     materialsTotal,
     rawMaterialsTotal,
     clientMaterialsCount,
