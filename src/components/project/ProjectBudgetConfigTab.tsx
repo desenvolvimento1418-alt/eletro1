@@ -8,7 +8,8 @@ import { DollarSign, Save, Wrench, CheckCircle2, ShoppingBag, FileText, ArrowRig
 import { brl } from "@/lib/format";
 import { generateProjectTakeoff, SupplyResponsibility } from "@/lib/project-takeoff";
 import { generateDynamicScope } from "@/lib/supply-mode";
-import { ChecklistInput, ServiceType } from "@/lib/takeoff/takeoff-types";
+import { ChecklistInput } from "@/lib/takeoff/takeoff-types";
+import { ServiceEntry, resolveServiceEntries } from "@/lib/takeoff/service-entries";
 import { ProjectServiceChecklistCard } from "./ProjectServiceChecklistCard";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -23,7 +24,7 @@ interface ProjectBudgetConfigTabProps {
   onSaveAndGenerateBudget: (config: {
     defaultMode: SupplyResponsibility;
     itemOverrides: Record<string, SupplyResponsibility>;
-    serviceType: ServiceType;
+    services: ServiceEntry[];
     checklist: ChecklistInput;
   }) => void;
   onProceedToNextStep: () => void;
@@ -316,7 +317,7 @@ export function ProjectBudgetConfigTab({
             </Button>
 
             <Button
-              onClick={() => onSaveAndGenerateBudget({ defaultMode, itemOverrides, serviceType, checklist })}
+              onClick={() => onSaveAndGenerateBudget({ defaultMode, itemOverrides, services, checklist })}
               disabled={generating}
               className="flex-1 font-bold h-11 gap-1.5 bg-primary text-primary-foreground shadow-md"
             >
