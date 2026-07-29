@@ -49,14 +49,40 @@ export function generateProjectTakeoff(
   );
 
   if (!rooms || rooms.length === 0 || validPoints.length === 0) {
+    // Mesmo sem pontos/cômodos os serviços cadastrados devem ser orçados
+    // (ex.: apenas troca de chuveiro ou manutenção pontual).
+    const supplyOnly = (desc: string): SupplyResponsibility =>
+      config.itemOverrides?.[desc] ?? config.defaultMode;
+
+    const onlyServiceItems: TakeoffItem[] = serviceEntries.flatMap((entry) =>
+      calculateServiceEntryTakeoff(
+        entry,
+        catalogServices,
+        catalogMaterials,
+        supplyOnly
+      )
+    );
+
+    const mTotal = onlyServiceItems
+      .filter((i) => i.kind === "material" && i.supplied_by === "electrician")
+      .reduce((s, i) => s + i.totalPrice, 0);
+    const rawM = onlyServiceItems
+      .filter((i) => i.kind === "material")
+      .reduce((s, i) => s + i.totalPrice, 0);
+    const sTotal = onlyServiceItems
+      .filter((i) => i.kind === "service")
+      .reduce((s, i) => s + i.totalPrice, 0);
+
     return {
-      items: [],
+      items: onlyServiceItems,
       services: serviceEntries,
-      materialsTotal: 0,
-      rawMaterialsTotal: 0,
-      clientMaterialsCount: 0,
-      servicesTotal: 0,
-      grandTotal: 0,
+      materialsTotal: mTotal,
+      rawMaterialsTotal: rawM,
+      clientMaterialsCount: onlyServiceItems.filter(
+        (i) => i.kind === "material" && i.supplied_by === "client"
+      ).length,
+      servicesTotal: sTotal,
+      grandTotal: mTotal + sTotal,
       summary: {
         totalCableMeters: 0,
         cableByGauge: {},
@@ -67,6 +93,7 @@ export function generateProjectTakeoff(
       },
     };
   }
+
 
 
   const supplyType = project?.supply_type || "monofasico";
