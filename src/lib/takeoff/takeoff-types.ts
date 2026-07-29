@@ -64,7 +64,10 @@ export interface TakeoffConfig {
   /** Lista de serviços do levantamento (vários serviços na mesma obra). */
   services?: import("./service-entries").ServiceEntry[];
   checklist?: ChecklistInput;
+  /** Ajustes manuais do usuário (itens adicionados, editados ou removidos). */
+  manual?: import("./manual-adjustments").ManualAdjustments | null;
 }
+
 
 
 export interface TakeoffResult {
