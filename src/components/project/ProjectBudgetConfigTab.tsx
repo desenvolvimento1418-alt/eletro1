@@ -42,26 +42,34 @@ export function ProjectBudgetConfigTab({
   const [defaultMode, setDefaultMode] = useState<SupplyResponsibility>("electrician");
   const [itemOverrides, setItemOverrides] = useState<Record<string, SupplyResponsibility>>({});
   const [isSaved, setIsSaved] = useState(false);
-  const [serviceType, setServiceType] = useState<ServiceType>(
-    (project?.service_type as ServiceType) || "instalacao_nova"
-  );
   const [checklist, setChecklist] = useState<ChecklistInput>(
     (project?.checklist as ChecklistInput) || {}
   );
+  const [services, setServices] = useState<ServiceEntry[]>(() =>
+    resolveServiceEntries({
+      checklist: project?.checklist,
+      projectServiceType: project?.service_type,
+    })
+  );
 
   useEffect(() => {
-    setServiceType((project?.service_type as ServiceType) || "instalacao_nova");
     setChecklist((project?.checklist as ChecklistInput) || {});
+    setServices(
+      resolveServiceEntries({
+        checklist: project?.checklist,
+        projectServiceType: project?.service_type,
+      })
+    );
   }, [project?.id]);
 
-  // Compute live takeoff with overrides + checklist/serviceType
+  // Compute live takeoff with overrides + checklist/serviços
   const takeoff = generateProjectTakeoff(
     project,
     rooms,
     points,
     catalogMaterials,
     catalogServices,
-    { defaultMode, itemOverrides, serviceType, checklist }
+    { defaultMode, itemOverrides, services, checklist }
   );
 
   const dynamicScope = generateDynamicScope(takeoff.items, defaultMode);
@@ -78,16 +86,22 @@ export function ProjectBudgetConfigTab({
     setIsSaved(false);
   };
 
-  const persistProjectMeta = async (nextServiceType: ServiceType, nextChecklist: ChecklistInput) => {
+  const persistProjectMeta = async (
+    nextServices: ServiceEntry[],
+    nextChecklist: ChecklistInput
+  ) => {
     if (!project?.id) return;
     await supabase
       .from("projects")
-      .update({ service_type: nextServiceType, checklist: nextChecklist } as any)
+      .update({
+        service_type: nextServices[0]?.serviceType ?? "instalacao_nova",
+        checklist: { ...nextChecklist, services: nextServices },
+      } as any)
       .eq("id", project.id);
   };
 
-  const handleServiceTypeChange = (v: ServiceType) => {
-    setServiceType(v);
+  const handleServicesChange = (v: ServiceEntry[]) => {
+    setServices(v);
     setIsSaved(false);
     void persistProjectMeta(v, checklist);
   };
@@ -95,7 +109,7 @@ export function ProjectBudgetConfigTab({
   const handleChecklistChange = (v: ChecklistInput) => {
     setChecklist(v);
     setIsSaved(false);
-    void persistProjectMeta(serviceType, v);
+    void persistProjectMeta(services, v);
   };
 
   const handleSaveConfig = () => {
@@ -114,13 +128,14 @@ export function ProjectBudgetConfigTab({
         </p>
       </div>
 
-      {/* Diagnóstico do serviço e da instalação existente */}
+      {/* Diagnóstico dos serviços e da instalação existente */}
       <ProjectServiceChecklistCard
-        serviceType={serviceType}
+        services={services}
         checklist={checklist}
-        onServiceTypeChange={handleServiceTypeChange}
+        onServicesChange={handleServicesChange}
         onChecklistChange={handleChecklistChange}
       />
+
 
 
       {/* Regra Geral de Fornecimento */}
