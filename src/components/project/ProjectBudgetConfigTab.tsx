@@ -165,6 +165,13 @@ export function ProjectBudgetConfigTab({
 
 
 
+      {/* Ajuste manual de serviços e materiais */}
+      <ManualTakeoffEditor
+        autoItems={autoTakeoff.items}
+        manual={manual}
+        onChange={handleManualChange}
+      />
+
       {/* Regra Geral de Fornecimento */}
       <Card>
         <CardHeader className="pb-3 bg-muted/20 border-b">
@@ -343,7 +350,7 @@ export function ProjectBudgetConfigTab({
             </Button>
 
             <Button
-              onClick={() => onSaveAndGenerateBudget({ defaultMode, itemOverrides, services, checklist })}
+              onClick={() => onSaveAndGenerateBudget({ defaultMode, itemOverrides, services, checklist, manual })}
               disabled={generating}
               className="flex-1 font-bold h-11 gap-1.5 bg-primary text-primary-foreground shadow-md"
             >
