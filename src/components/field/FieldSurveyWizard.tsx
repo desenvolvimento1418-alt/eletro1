@@ -717,11 +717,9 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
               </p>
               <ServiceEntriesEditor
                 services={services}
-                onChange={setServices}
-                compact
               />
-              </div>
             </div>
+
 
             <Button
               type="button"
