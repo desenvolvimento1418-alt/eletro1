@@ -28,9 +28,9 @@ const CHECKS: { key: keyof ChecklistInput; label: string; hint?: string }[] = [
 ];
 
 export function ProjectServiceChecklistCard({
-  serviceType,
+  services,
   checklist,
-  onServiceTypeChange,
+  onServicesChange,
   onChecklistChange,
 }: Props) {
   const set = (key: keyof ChecklistInput, val: ChecklistAnswer) => {
@@ -41,45 +41,20 @@ export function ProjectServiceChecklistCard({
     <Card>
       <CardHeader className="pb-3 bg-muted/20 border-b">
         <CardTitle className="text-base font-bold flex items-center gap-2">
-          <ClipboardCheck className="h-4 w-4 text-primary" /> Tipo de Serviço & Checklist da Obra
+          <ClipboardCheck className="h-4 w-4 text-primary" /> Serviços & Checklist da Obra
         </CardTitle>
         <CardDescription className="text-xs">
-          O tipo de serviço e as respostas abaixo definem o que entra automaticamente na lista de materiais e no orçamento (evitam duplicar DR, DPS, quadro etc. que já existem).
+          Adicione todos os serviços da obra. Cada serviço tem perguntas próprias e gera seus materiais e mão de obra; o checklist evita duplicar DR, DPS, quadro etc. que já existem.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-4 space-y-4">
         <div>
-          <Label className="text-xs font-bold flex items-center gap-1.5 mb-1">
-            <Wrench className="h-3.5 w-3.5 text-primary" /> Tipo de Serviço Elétrico
+          <Label className="text-xs font-bold flex items-center gap-1.5 mb-2">
+            <Wrench className="h-3.5 w-3.5 text-primary" /> Serviços do Levantamento
           </Label>
-          <Select
-            value={serviceType}
-            onValueChange={(v) => {
-              // Reseta serviceSpec ao trocar o tipo (perguntas mudam)
-              onChecklistChange({ ...checklist, serviceSpec: {} });
-              onServiceTypeChange(v as ServiceType);
-            }}
-          >
-            <SelectTrigger className="h-10 text-sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(SERVICE_TYPE_LABELS) as ServiceType[]).map((k) => (
-                <SelectItem key={k} value={k}>
-                  {SERVICE_TYPE_LABELS[k]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ServiceEntriesEditor services={services} onChange={onServicesChange} />
         </div>
 
-        <ServiceSpecQuestions
-          serviceType={serviceType}
-          spec={checklist.serviceSpec ?? {}}
-          onChange={(spec: ServiceSpec) =>
-            onChecklistChange({ ...checklist, serviceSpec: spec })
-          }
-        />
 
         <div className="space-y-2">
           {CHECKS.map((c) => {
