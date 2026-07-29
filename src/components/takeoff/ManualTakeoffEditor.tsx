@@ -361,7 +361,18 @@ export function ManualTakeoffEditor({
             </ul>
           )}
         </div>
+
+        <CatalogItemPickerDialog
+          open={pickerKind !== null}
+          onOpenChange={(v) => !v && setPickerKind(null)}
+          kind={pickerKind ?? "service"}
+          onConfirm={(item) => {
+            addManual(item);
+            setPickerKind(null);
+          }}
+        />
       </CardContent>
     </Card>
   );
 }
+
