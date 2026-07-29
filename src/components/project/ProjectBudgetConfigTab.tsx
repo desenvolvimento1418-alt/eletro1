@@ -11,6 +11,11 @@ import { generateDynamicScope } from "@/lib/supply-mode";
 import { ChecklistInput } from "@/lib/takeoff/takeoff-types";
 import { ServiceEntry, resolveServiceEntries } from "@/lib/takeoff/service-entries";
 import { ProjectServiceChecklistCard } from "./ProjectServiceChecklistCard";
+import { ManualTakeoffEditor } from "@/components/takeoff/ManualTakeoffEditor";
+import {
+  ManualAdjustments,
+  sanitizeManualAdjustments,
+} from "@/lib/takeoff/manual-adjustments";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -26,6 +31,7 @@ interface ProjectBudgetConfigTabProps {
     itemOverrides: Record<string, SupplyResponsibility>;
     services: ServiceEntry[];
     checklist: ChecklistInput;
+    manual: ManualAdjustments;
   }) => void;
   onProceedToNextStep: () => void;
 }
@@ -46,6 +52,9 @@ export function ProjectBudgetConfigTab({
   const [checklist, setChecklist] = useState<ChecklistInput>(
     (project?.checklist as ChecklistInput) || {}
   );
+  const [manual, setManual] = useState<ManualAdjustments>(() =>
+    sanitizeManualAdjustments((project?.checklist as any)?.manual)
+  );
   const [services, setServices] = useState<ServiceEntry[]>(() =>
     resolveServiceEntries({
       checklist: project?.checklist,
@@ -55,6 +64,7 @@ export function ProjectBudgetConfigTab({
 
   useEffect(() => {
     setChecklist((project?.checklist as ChecklistInput) || {});
+    setManual(sanitizeManualAdjustments((project?.checklist as any)?.manual));
     setServices(
       resolveServiceEntries({
         checklist: project?.checklist,
@@ -64,13 +74,22 @@ export function ProjectBudgetConfigTab({
   }, [project?.id]);
 
   // Compute live takeoff with overrides + checklist/serviços
-  const takeoff = generateProjectTakeoff(
+  const autoTakeoff = generateProjectTakeoff(
     project,
     rooms,
     points,
     catalogMaterials,
     catalogServices,
     { defaultMode, itemOverrides, services, checklist }
+  );
+
+  const takeoff = generateProjectTakeoff(
+    project,
+    rooms,
+    points,
+    catalogMaterials,
+    catalogServices,
+    { defaultMode, itemOverrides, services, checklist, manual }
   );
 
   const dynamicScope = generateDynamicScope(takeoff.items, defaultMode);
@@ -89,16 +108,23 @@ export function ProjectBudgetConfigTab({
 
   const persistProjectMeta = async (
     nextServices: ServiceEntry[],
-    nextChecklist: ChecklistInput
+    nextChecklist: ChecklistInput,
+    nextManual: ManualAdjustments = manual
   ) => {
     if (!project?.id) return;
     await supabase
       .from("projects")
       .update({
         service_type: nextServices[0]?.serviceType ?? "instalacao_nova",
-        checklist: { ...nextChecklist, services: nextServices },
+        checklist: { ...nextChecklist, services: nextServices, manual: nextManual },
       } as any)
       .eq("id", project.id);
+  };
+
+  const handleManualChange = (next: ManualAdjustments) => {
+    setManual(next);
+    setIsSaved(false);
+    void persistProjectMeta(services, checklist, next);
   };
 
   const handleServicesChange = (v: ServiceEntry[]) => {
@@ -138,6 +164,13 @@ export function ProjectBudgetConfigTab({
       />
 
 
+
+      {/* Ajuste manual de serviços e materiais */}
+      <ManualTakeoffEditor
+        autoItems={autoTakeoff.items}
+        manual={manual}
+        onChange={handleManualChange}
+      />
 
       {/* Regra Geral de Fornecimento */}
       <Card>
@@ -317,7 +350,7 @@ export function ProjectBudgetConfigTab({
             </Button>
 
             <Button
-              onClick={() => onSaveAndGenerateBudget({ defaultMode, itemOverrides, services, checklist })}
+              onClick={() => onSaveAndGenerateBudget({ defaultMode, itemOverrides, services, checklist, manual })}
               disabled={generating}
               className="flex-1 font-bold h-11 gap-1.5 bg-primary text-primary-foreground shadow-md"
             >

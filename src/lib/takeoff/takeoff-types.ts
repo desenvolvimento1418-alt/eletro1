@@ -46,7 +46,14 @@ export interface TakeoffItem {
   category: string;
   calculationMemory: string;
   supplied_by: SupplyResponsibility;
+  /** "auto" = gerado pelo levantamento; "manual" = incluído pelo usuário. */
+  origin?: "auto" | "manual";
+  /** Item automático alterado manualmente. */
+  edited?: boolean;
+  /** Id do item manual de origem. */
+  manualId?: string;
 }
+
 
 export interface TakeoffConfig {
   defaultMode: SupplyResponsibility;
@@ -57,7 +64,10 @@ export interface TakeoffConfig {
   /** Lista de serviços do levantamento (vários serviços na mesma obra). */
   services?: import("./service-entries").ServiceEntry[];
   checklist?: ChecklistInput;
+  /** Ajustes manuais do usuário (itens adicionados, editados ou removidos). */
+  manual?: import("./manual-adjustments").ManualAdjustments | null;
 }
+
 
 
 export interface TakeoffResult {

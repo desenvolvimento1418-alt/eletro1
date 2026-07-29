@@ -3,6 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Package, ArrowRight, ShieldCheck } from "lucide-react";
 import { generateProjectTakeoff } from "@/lib/project-takeoff";
 import { getSupplyLabel } from "@/lib/document-pricing-rules";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { ManualTakeoffEditor } from "@/components/takeoff/ManualTakeoffEditor";
+import {
+  ManualAdjustments,
+  sanitizeManualAdjustments,
+} from "@/lib/takeoff/manual-adjustments";
 
 interface ProjectMaterialsTabProps {
   project: any;
@@ -21,6 +28,25 @@ export function ProjectMaterialsTab({
   catalogServices,
   onProceedToNextStep,
 }: ProjectMaterialsTabProps) {
+  const [manual, setManual] = useState<ManualAdjustments>(() =>
+    sanitizeManualAdjustments((project?.checklist as any)?.manual)
+  );
+
+  useEffect(() => {
+    setManual(sanitizeManualAdjustments((project?.checklist as any)?.manual));
+  }, [project?.id]);
+
+  const handleManualChange = async (next: ManualAdjustments) => {
+    setManual(next);
+    if (!project?.id) return;
+    await supabase
+      .from("projects")
+      .update({
+        checklist: { ...((project?.checklist as any) ?? {}), manual: next },
+      } as any)
+      .eq("id", project.id);
+  };
+
   // Compute technical takeoff
   const takeoff = generateProjectTakeoff(
     project,
@@ -128,6 +154,13 @@ export function ProjectMaterialsTab({
           )}
         </CardContent>
       </Card>
+
+      {/* Ajuste manual de serviços e materiais */}
+      <ManualTakeoffEditor
+        autoItems={takeoff.items}
+        manual={manual}
+        onChange={handleManualChange}
+      />
 
       {/* Warning Box */}
       <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200 text-xs flex items-center gap-2">
