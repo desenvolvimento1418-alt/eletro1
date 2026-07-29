@@ -5,18 +5,20 @@ import { Input } from "@/components/ui/input";
 import { Plus, Trash2, Wrench, Package, History, RotateCcw, Pencil } from "lucide-react";
 import { brl } from "@/lib/format";
 import { TakeoffItem } from "@/lib/takeoff/takeoff-types";
+import { CatalogItemPickerDialog } from "./CatalogItemPickerDialog";
 import {
   ManualAdjustments,
+  ManualItem,
   ManualItemKind,
   MANUAL_ACTION_LABELS,
   EMPTY_MANUAL,
   applyManualAdjustments,
   itemKey,
   makeHistoryEvent,
-  makeManualItem,
   pushHistory,
   sanitizeManualAdjustments,
 } from "@/lib/takeoff/manual-adjustments";
+
 
 interface Props {
   /** Itens automáticos, ANTES da aplicação dos ajustes manuais. */
