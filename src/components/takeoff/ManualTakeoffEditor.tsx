@@ -139,11 +139,22 @@ export function ManualTakeoffEditor({
               </>
             )}
             {isManual && (
-              <span className="mt-0.5 block text-[10px] font-bold uppercase text-primary">
-                Adicionado manualmente
-              </span>
+              <>
+                <span className="mt-0.5 block text-[10px] font-bold uppercase text-primary">
+                  {m.added.find((a) => a.id === it.manualId)?.catalogId
+                    ? "Do cadastro do sistema"
+                    : "Serviço personalizado"}
+                </span>
+                <Input
+                  value={m.added.find((a) => a.id === it.manualId)?.notes ?? ""}
+                  onChange={(e) => patchManual(it.manualId!, { notes: e.target.value })}
+                  placeholder="Observação"
+                  className="mt-1 h-7 text-[11px]"
+                />
+              </>
             )}
           </td>
+
           <td className="py-2 px-2 text-center">
             <Input
               type="number"
