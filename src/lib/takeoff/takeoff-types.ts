@@ -52,9 +52,13 @@ export interface TakeoffConfig {
   defaultMode: SupplyResponsibility;
   itemOverrides?: Record<string, SupplyResponsibility>;
   circuitSizingMap?: Record<string, CircuitSizingKey>;
+  /** Compatibilidade: tipo do serviço principal (quando não há lista de serviços). */
   serviceType?: ServiceType;
+  /** Lista de serviços do levantamento (vários serviços na mesma obra). */
+  services?: import("./service-entries").ServiceEntry[];
   checklist?: ChecklistInput;
 }
+
 
 export interface TakeoffResult {
   items: TakeoffItem[];
