@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ModeSelectRouteImport } from './routes/mode-select'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
@@ -28,6 +29,11 @@ import { Route as AuthenticatedBudgetsIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedProjectsIdRouteImport } from './routes/_authenticated/projects.$id'
 import { Route as AuthenticatedBudgetsIdRouteImport } from './routes/_authenticated/budgets.$id'
 
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModeSelectRoute = ModeSelectRouteImport.update({
   id: '/mode-select',
   path: '/mode-select',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/mode-select': typeof ModeSelectRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/calculator': typeof AuthenticatedCalculatorRoute
   '/clients': typeof AuthenticatedClientsRoute
   '/compositions': typeof AuthenticatedCompositionsRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/mode-select': typeof ModeSelectRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/calculator': typeof AuthenticatedCalculatorRoute
   '/clients': typeof AuthenticatedClientsRoute
   '/compositions': typeof AuthenticatedCompositionsRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/mode-select': typeof ModeSelectRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/calculator': typeof AuthenticatedCalculatorRoute
   '/_authenticated/clients': typeof AuthenticatedClientsRoute
   '/_authenticated/compositions': typeof AuthenticatedCompositionsRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/mode-select'
+    | '/reset-password'
     | '/calculator'
     | '/clients'
     | '/compositions'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/mode-select'
+    | '/reset-password'
     | '/calculator'
     | '/clients'
     | '/compositions'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/mode-select'
+    | '/reset-password'
     | '/_authenticated/calculator'
     | '/_authenticated/clients'
     | '/_authenticated/compositions'
@@ -247,11 +259,19 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ModeSelectRoute: typeof ModeSelectRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   OrcamentoTokenRoute: typeof OrcamentoTokenRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mode-select': {
       id: '/mode-select'
       path: '/mode-select'
@@ -421,8 +441,19 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ModeSelectRoute: ModeSelectRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   OrcamentoTokenRoute: OrcamentoTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
