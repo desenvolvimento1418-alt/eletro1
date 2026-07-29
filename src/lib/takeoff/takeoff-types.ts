@@ -62,11 +62,14 @@ export interface TakeoffConfig {
 
 export interface TakeoffResult {
   items: TakeoffItem[];
+  /** Serviços considerados neste levantamento (para exibição). */
+  services: import("./service-entries").ServiceEntry[];
   materialsTotal: number;
   rawMaterialsTotal: number;
   clientMaterialsCount: number;
   servicesTotal: number;
   grandTotal: number;
+
   summary: {
     totalCableMeters: number;
     cableByGauge: Record<string, number>;
