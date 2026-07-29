@@ -25,6 +25,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -41,6 +42,20 @@ function AuthPage() {
     toast.success("Bem-vindo!");
     navigate({ to: "/mode-select", replace: true });
   };
+
+  const sendReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return toast.error("Informe seu e-mail.");
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setLoading(false);
+    if (error) return toast.error(error.message);
+    toast.success("Enviamos um link de redefinição para o seu e-mail.");
+    setForgotMode(false);
+  };
+
 
   const signUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,6 +85,28 @@ function AuthPage() {
           </div>
         </div>
 
+        {forgotMode ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Redefinir senha</CardTitle>
+              <CardDescription>Enviaremos um link de redefinição para o seu e-mail.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={sendReset} className="space-y-4">
+                <div>
+                  <Label htmlFor="er">E-mail</Label>
+                  <Input id="er" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <Button className="w-full" type="submit" disabled={loading}>
+                  {loading ? "Enviando…" : "Enviar link de redefinição"}
+                </Button>
+                <Button type="button" variant="ghost" className="w-full" onClick={() => setForgotMode(false)}>
+                  Voltar
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        ) : (
         <Card>
           <CardHeader>
             <CardTitle>Acesse sua conta</CardTitle>
@@ -95,8 +132,16 @@ function AuthPage() {
                   <Button className="w-full" type="submit" disabled={loading}>
                     {loading ? "Entrando…" : "Entrar"}
                   </Button>
+                  <button
+                    type="button"
+                    className="w-full text-xs text-muted-foreground underline underline-offset-4"
+                    onClick={() => setForgotMode(true)}
+                  >
+                    Esqueci minha senha
+                  </button>
                 </form>
               </TabsContent>
+
 
               <TabsContent value="signup">
                 <form onSubmit={signUp} className="space-y-4 pt-2">
@@ -120,6 +165,8 @@ function AuthPage() {
             </Tabs>
           </CardContent>
         </Card>
+        )}
+
       </div>
     </div>
   );
