@@ -215,7 +215,16 @@ export function applyManualAdjustments(
       unitPrice: entry.unitPrice,
       totalPrice: Math.round(entry.quantity * entry.unitPrice * 100) / 100,
       category: entry.category || (entry.kind === "service" ? "Mão de obra" : "Diversos"),
-      calculationMemory: "Item incluído manualmente pelo usuário",
+      calculationMemory: [
+        entry.catalogId
+          ? "Serviço do cadastro adicionado manualmente"
+          : "Item incluído manualmente pelo usuário",
+        entry.details?.trim() || null,
+        entry.notes?.trim() ? `Obs.: ${entry.notes.trim()}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+
       supplied_by: entry.kind === "service" ? "electrician" : entry.supplied_by ?? "electrician",
       origin: "manual",
       manualId: entry.id,
