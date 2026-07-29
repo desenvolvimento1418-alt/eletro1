@@ -1,22 +1,20 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ClipboardCheck, Wrench } from "lucide-react";
 import {
   ChecklistInput,
-  ServiceType,
-  SERVICE_TYPE_LABELS,
   ChecklistAnswer,
 } from "@/lib/takeoff/takeoff-types";
-import { ServiceSpec } from "@/lib/takeoff/service-spec-types";
-import { ServiceSpecQuestions } from "./ServiceSpecQuestions";
+import { ServiceEntry } from "@/lib/takeoff/service-entries";
+import { ServiceEntriesEditor } from "./ServiceEntriesEditor";
 
 interface Props {
-  serviceType: ServiceType;
+  services: ServiceEntry[];
   checklist: ChecklistInput;
-  onServiceTypeChange: (v: ServiceType) => void;
+  onServicesChange: (v: ServiceEntry[]) => void;
   onChecklistChange: (v: ChecklistInput) => void;
 }
+
 
 const CHECKS: { key: keyof ChecklistInput; label: string; hint?: string }[] = [
   { key: "hasDR", label: "Imóvel já possui DR (IDR) instalado e adequado?" },
