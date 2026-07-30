@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { FolderKanban, Home, Zap, ShieldCheck, Cpu, Package, DollarSign, FileCheck } from "lucide-react";
+import { FolderKanban, Home, Zap, ShieldCheck, Cpu, Package, DollarSign, FileCheck, Camera } from "lucide-react";
 import { useProjectDetail } from "@/hooks/useProjectDetail";
+import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
+
 
 import { ProjectHeader } from "@/components/project/ProjectHeader";
 import { EditProjectDialog } from "@/components/project/EditProjectDialog";
@@ -95,7 +97,11 @@ function ProjectDetail() {
           <TabsTrigger value="documentos" className="text-xs flex items-center gap-1.5">
             <FileCheck className="h-3.5 w-3.5" /> 8. Documentos
           </TabsTrigger>
+          <TabsTrigger value="fotos" className="text-xs flex items-center gap-1.5">
+            <Camera className="h-3.5 w-3.5" /> 📷 Fotos
+          </TabsTrigger>
         </TabsList>
+
 
         {/* 1. DADOS DO PROJETO */}
         <TabsContent value="dados" className="pt-2">
@@ -247,7 +253,20 @@ function ProjectDetail() {
             onNavigateToTab={(tab) => pData.setActiveStep(tab)}
           />
         </TabsContent>
+
+        {/* 9. FOTOS DA OBRA */}
+        <TabsContent value="fotos" className="pt-2">
+          <WorkPhotosSection
+            projectId={p.id}
+            clientId={p.client_id ?? undefined}
+            showAll
+            allowPdfSelection
+            title="Fotos da Obra"
+            description="Todas as fotos do levantamento, checklist e diário de campo — por categoria e ambiente."
+          />
+        </TabsContent>
       </Tabs>
+
 
       <EditProjectDialog
         open={pData.editOpen}

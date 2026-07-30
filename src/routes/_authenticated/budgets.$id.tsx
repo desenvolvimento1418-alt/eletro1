@@ -17,6 +17,9 @@ import { BudgetTermsAndNotes } from "@/components/budget/BudgetTermsAndNotes";
 import { BudgetDialogsGroup } from "@/components/budget/BudgetDialogsGroup";
 import { BudgetShareDialog } from "@/components/budget/BudgetShareDialog";
 import { BudgetHistoryPanel } from "@/components/budget/BudgetHistoryPanel";
+import { Button } from "@/components/ui/button";
+import { Camera } from "lucide-react";
+import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
 
 
 export const Route = createFileRoute("/_authenticated/budgets/$id")({
@@ -29,6 +32,8 @@ function BudgetDetail() {
   const bData = useBudgetDetail(id);
   const qc = useQueryClient();
   const [shareOpen, setShareOpen] = useState(false);
+  const [photosOpen, setPhotosOpen] = useState(false);
+
 
   // Realtime: refresh when budget row changes (client actions)
   useEffect(() => {
@@ -158,6 +163,26 @@ function BudgetDetail() {
           clientName={b.clients?.name}
         />
       </div>
+
+      {/* 📷 Fotos da vistoria */}
+      <div className="no-print space-y-2">
+        <Button variant="outline" size="sm" className="gap-2 text-xs" onClick={() => setPhotosOpen((v) => !v)}>
+          <Camera className="h-4 w-4" /> 📷 {photosOpen ? "Ocultar fotos da vistoria" : "Ver fotos da vistoria"}
+        </Button>
+        {photosOpen && (
+          <WorkPhotosSection
+            projectId={(b as any).project_id ?? undefined}
+            clientId={(b as any).client_id ?? undefined}
+            budgetId={b.id}
+            showAll
+            allowUpload={false}
+            allowPdfSelection
+            title="Fotos da Vistoria"
+            description="Imagens do levantamento vinculadas a este orçamento. Selecione fotos para gerar o anexo do PDF."
+          />
+        )}
+      </div>
+
 
       <BudgetDialogsGroup
         budget={b}
