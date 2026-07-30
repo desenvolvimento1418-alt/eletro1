@@ -97,7 +97,11 @@ function ProjectDetail() {
           <TabsTrigger value="documentos" className="text-xs flex items-center gap-1.5">
             <FileCheck className="h-3.5 w-3.5" /> 8. Documentos
           </TabsTrigger>
+          <TabsTrigger value="fotos" className="text-xs flex items-center gap-1.5">
+            <Camera className="h-3.5 w-3.5" /> 📷 Fotos
+          </TabsTrigger>
         </TabsList>
+
 
         {/* 1. DADOS DO PROJETO */}
         <TabsContent value="dados" className="pt-2">
