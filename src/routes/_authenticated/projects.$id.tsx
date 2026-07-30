@@ -247,7 +247,20 @@ function ProjectDetail() {
             onNavigateToTab={(tab) => pData.setActiveStep(tab)}
           />
         </TabsContent>
+
+        {/* 9. FOTOS DA OBRA */}
+        <TabsContent value="fotos" className="pt-2">
+          <WorkPhotosSection
+            projectId={p.id}
+            clientId={p.client_id ?? undefined}
+            showAll
+            allowPdfSelection
+            title="Fotos da Obra"
+            description="Todas as fotos do levantamento, checklist e diário de campo — por categoria e ambiente."
+          />
+        </TabsContent>
       </Tabs>
+
 
       <EditProjectDialog
         open={pData.editOpen}
