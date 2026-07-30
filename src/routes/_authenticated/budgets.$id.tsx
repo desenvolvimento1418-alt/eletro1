@@ -17,6 +17,9 @@ import { BudgetTermsAndNotes } from "@/components/budget/BudgetTermsAndNotes";
 import { BudgetDialogsGroup } from "@/components/budget/BudgetDialogsGroup";
 import { BudgetShareDialog } from "@/components/budget/BudgetShareDialog";
 import { BudgetHistoryPanel } from "@/components/budget/BudgetHistoryPanel";
+import { Button } from "@/components/ui/button";
+import { Camera } from "lucide-react";
+import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
 
 
 export const Route = createFileRoute("/_authenticated/budgets/$id")({
