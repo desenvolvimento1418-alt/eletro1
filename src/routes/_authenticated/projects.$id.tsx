@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { FolderKanban, Home, Zap, ShieldCheck, Cpu, Package, DollarSign, FileCheck } from "lucide-react";
+import { FolderKanban, Home, Zap, ShieldCheck, Cpu, Package, DollarSign, FileCheck, Camera } from "lucide-react";
 import { useProjectDetail } from "@/hooks/useProjectDetail";
+import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
+
 
 import { ProjectHeader } from "@/components/project/ProjectHeader";
 import { EditProjectDialog } from "@/components/project/EditProjectDialog";
