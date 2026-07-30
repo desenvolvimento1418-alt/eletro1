@@ -545,37 +545,46 @@ export type Database = {
       }
       project_photos: {
         Row: {
+          budget_id: string | null
           caption: string | null
           category: string
+          client_id: string | null
           created_at: string
           id: string
           photo_url: string
           project_id: string | null
           room_id: string | null
+          room_name: string | null
           step_key: string | null
           storage_path: string | null
           user_id: string
         }
         Insert: {
+          budget_id?: string | null
           caption?: string | null
           category?: string
+          client_id?: string | null
           created_at?: string
           id?: string
           photo_url: string
           project_id?: string | null
           room_id?: string | null
+          room_name?: string | null
           step_key?: string | null
           storage_path?: string | null
           user_id: string
         }
         Update: {
+          budget_id?: string | null
           caption?: string | null
           category?: string
+          client_id?: string | null
           created_at?: string
           id?: string
           photo_url?: string
           project_id?: string | null
           room_id?: string | null
+          room_name?: string | null
           step_key?: string | null
           storage_path?: string | null
           user_id?: string
