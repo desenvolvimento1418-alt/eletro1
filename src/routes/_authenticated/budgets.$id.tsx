@@ -159,6 +159,26 @@ function BudgetDetail() {
         />
       </div>
 
+      {/* 📷 Fotos da vistoria */}
+      <div className="no-print space-y-2">
+        <Button variant="outline" size="sm" className="gap-2 text-xs" onClick={() => setPhotosOpen((v) => !v)}>
+          <Camera className="h-4 w-4" /> 📷 {photosOpen ? "Ocultar fotos da vistoria" : "Ver fotos da vistoria"}
+        </Button>
+        {photosOpen && (
+          <WorkPhotosSection
+            projectId={(b as any).project_id ?? undefined}
+            clientId={(b as any).client_id ?? undefined}
+            budgetId={b.id}
+            showAll
+            allowUpload={false}
+            allowPdfSelection
+            title="Fotos da Vistoria"
+            description="Imagens do levantamento vinculadas a este orçamento. Selecione fotos para gerar o anexo do PDF."
+          />
+        )}
+      </div>
+
+
       <BudgetDialogsGroup
         budget={b}
         profile={bData.profile}
