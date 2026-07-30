@@ -378,8 +378,18 @@ function ClientsPage() {
                   </ul>
                 )}
               </div>
+
+              <WorkPhotosSection
+                clientId={selectedClientHistory.id}
+                showAll
+                allowUpload={false}
+                allowPdfSelection
+                title="Fotos da Obra"
+                description="Todas as fotos anexadas nos levantamentos deste cliente."
+              />
             </div>
           )}
+
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setSelectedClientHistory(null)}>Fechar</Button>
