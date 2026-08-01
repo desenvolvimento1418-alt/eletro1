@@ -58,7 +58,7 @@ function ProjectsPage() {
 
   // Photo thumbnails shown on each project row
   const { data: photos } = useQuery({
-    queryKey: ["projects-photos-strip"],
+    queryKey: ["project-photos", "strip"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("project_photos")
