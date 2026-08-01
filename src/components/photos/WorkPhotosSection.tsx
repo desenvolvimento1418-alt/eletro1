@@ -140,8 +140,11 @@ export function WorkPhotosSection({
   });
 
   const deletePhotoMutation = useMutation({
-    mutationFn: async (photoId: string) => {
-      const { error } = await supabase.from("project_photos").delete().eq("id", photoId);
+    mutationFn: async (photo: WorkPhoto) => {
+      if (photo.storage_path) {
+        await supabase.storage.from("project-photos").remove([photo.storage_path]);
+      }
+      const { error } = await supabase.from("project_photos").delete().eq("id", photo.id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -151,6 +154,40 @@ export function WorkPhotosSection({
     },
     onError: (e: any) => toast.error(`Erro ao remover foto: ${e.message}`),
   });
+
+  const updateCaptionMutation = useMutation({
+    mutationFn: async ({ id, value }: { id: string; value: string }) => {
+      const { error } = await supabase
+        .from("project_photos")
+        .update({ caption: value.trim() || null })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ["project-photos"] });
+      setPreviewPhoto((p) => (p ? { ...p, caption: vars.value.trim() || null } : p));
+      setEditingCaption(false);
+      toast.success("Descrição atualizada.");
+    },
+    onError: (e: any) => toast.error(`Erro ao atualizar descrição: ${e.message}`),
+  });
+
+  const downloadPhoto = async (photo: WorkPhoto) => {
+    try {
+      const res = await fetch(photo.photo_url);
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (photo.storage_path?.split("/").pop() || `foto-obra-${photo.id}`) as string;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    } catch {
+      window.open(photo.photo_url, "_blank");
+    }
+  };
+
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
