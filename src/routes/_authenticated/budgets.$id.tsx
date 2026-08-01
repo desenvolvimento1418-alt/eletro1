@@ -161,6 +161,11 @@ function BudgetDetail() {
         <BudgetSignatureBlock
           companyName={bData.profile?.company_name || bData.profile?.full_name}
           clientName={b.clients?.name}
+          signatureData={(b as any).signature_data}
+          signatureName={(b as any).signature_name}
+          signedAt={(b as any).signed_at}
+          signatureIp={(b as any).signature_ip}
+          status={b.status}
         />
       </div>
 
