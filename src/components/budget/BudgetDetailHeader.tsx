@@ -58,6 +58,7 @@ export function BudgetDetailHeader({
   isCreatingNewVersion,
 }: BudgetDetailHeaderProps) {
   const [downloadingPDF, setDownloadingPDF] = useState(false);
+  const signed = isSigned(budget.status);
 
   const handleDownloadPDF = async () => {
     const element = document.querySelector(".print-area");
