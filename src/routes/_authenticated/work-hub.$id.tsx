@@ -50,6 +50,7 @@ function WorkHubPage() {
   const navigate = useNavigate();
   const hub = useWorkHub(kind, id);
   const [notes, setNotes] = useState<string | null>(null);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
 
   const { summary: timer } = useWorkTimer(hub.work?.id);
 
