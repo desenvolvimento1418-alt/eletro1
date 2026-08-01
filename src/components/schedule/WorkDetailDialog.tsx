@@ -99,7 +99,12 @@ export function WorkDetailDialog({ work, onOpenChange, onEdit, onDelete, onPatch
           <div className="flex flex-wrap gap-2 items-center">
             <Select
               value={String(work.status)}
-              onValueChange={(v) => onPatch(work.id, statusPatch(v as WorkStatus))}
+              onValueChange={(v) => {
+                onPatch(work.id, statusPatch(v as WorkStatus));
+                void logWorkEvent(work.id, "status", {
+                  note: workStatusMeta(v).label,
+                });
+              }}
             >
               <SelectTrigger className="w-[200px]">
                 <SelectValue />
