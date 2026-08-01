@@ -134,6 +134,7 @@ function WorkHubPage() {
         </Button>
       </div>
 
+      {closeOpen && (
       <CloseWorkWizard
         open={closeOpen}
         onOpenChange={setCloseOpen}
@@ -157,6 +158,7 @@ function WorkHubPage() {
           photos: ids.length ? hub.photos.filter((p: any) => ids.includes(p.id)) : hub.photos,
         })}
       />
+      )}
 
       <Tabs defaultValue="resumo">
         <div className="-mx-1 overflow-x-auto pb-1">
