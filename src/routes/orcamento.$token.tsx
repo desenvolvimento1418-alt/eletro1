@@ -42,6 +42,11 @@ function ClientBudgetView() {
   const qc = useQueryClient();
   const [approveOpen, setApproveOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [changeOpen, setChangeOpen] = useState(false);
+  const [signOpen, setSignOpen] = useState(false);
+  const [changeMessage, setChangeMessage] = useState("");
+  const [signerName, setSignerName] = useState("");
+  const [signatureData, setSignatureData] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [customReason, setCustomReason] = useState("");
   const recordedViewRef = useRef(false);
