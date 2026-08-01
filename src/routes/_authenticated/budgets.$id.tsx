@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,9 +19,10 @@ import { BudgetShareDialog } from "@/components/budget/BudgetShareDialog";
 import { BudgetHistoryPanel } from "@/components/budget/BudgetHistoryPanel";
 import { BudgetVersionsPanel } from "@/components/budget/BudgetVersionsPanel";
 import { Button } from "@/components/ui/button";
-import { Camera, CalendarDays } from "lucide-react";
+import { Camera, CalendarDays, ClipboardList } from "lucide-react";
 import { ScheduleWorkDialog } from "@/components/schedule/ScheduleWorkDialog";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
+import { useCreateServiceOrder } from "@/hooks/useServiceOrders";
 
 
 export const Route = createFileRoute("/_authenticated/budgets/$id")({
@@ -36,6 +37,8 @@ function BudgetDetail() {
   const [shareOpen, setShareOpen] = useState(false);
   const [photosOpen, setPhotosOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const createOS = useCreateServiceOrder();
+  const navigate = useNavigate();
 
 
   // Realtime: refresh when budget row changes (client actions)
@@ -185,7 +188,28 @@ function BudgetDetail() {
             <CalendarDays className="h-4 w-4" /> Agendar Obra
           </Button>
         )}
+        {["aprovado", "assinado"].includes(String(b.status)) && (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="gap-2 text-xs"
+            disabled={createOS.isPending}
+            onClick={() =>
+              createOS.mutate(
+                {
+                  budgetId: b.id,
+                  projectId: (b as any).project_id ?? null,
+                  clientId: (b as any).client_id ?? null,
+                },
+                { onSuccess: (os: { id: string }) => navigate({ to: "/service-orders/$id", params: { id: os.id } }) }
+              )
+            }
+          >
+            <ClipboardList className="h-4 w-4" /> Gerar Ordem de Serviço
+          </Button>
+        )}
         </div>
+
         <ScheduleWorkDialog
           open={scheduleOpen}
           onOpenChange={setScheduleOpen}
