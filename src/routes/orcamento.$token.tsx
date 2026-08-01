@@ -357,26 +357,39 @@ function ClientBudgetView() {
         )}
 
         {/* Decisão */}
-        {!decided && (
+        {(!decided || approvedNotSigned) && !changeRequested && (
           <Card className="border-primary/40">
             <CardContent className="p-5 space-y-3">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <ShieldCheck className="h-4 w-4 text-primary" />
-                Sua decisão será registrada e enviada ao profissional.
+                Sua decisão será registrada, com data e hora, e enviada ao profissional.
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <Button size="lg" onClick={() => setApproveOpen(true)}>
-                  <CheckCircle2 className="h-5 w-5" /> Aprovar orçamento
+
+              {approvedNotSigned ? (
+                <Button size="lg" className="w-full" onClick={() => setSignOpen(true)}>
+                  <FileSignature className="h-5 w-5" /> Assinar digitalmente
                 </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="text-destructive hover:bg-destructive/10"
-                  onClick={() => setRejectOpen(true)}
-                >
-                  <XCircle className="h-5 w-5" /> Não aprovar
-                </Button>
-              </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <Button size="lg" onClick={() => setApproveOpen(true)}>
+                    <CheckCircle2 className="h-5 w-5" /> Aprovar orçamento
+                  </Button>
+                  <Button size="lg" variant="secondary" onClick={() => setSignOpen(true)}>
+                    <FileSignature className="h-5 w-5" /> Aprovar e assinar
+                  </Button>
+                  <Button size="lg" variant="outline" onClick={() => setChangeOpen(true)}>
+                    <PencilLine className="h-5 w-5" /> Solicitar alteração
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="text-destructive hover:bg-destructive/10"
+                    onClick={() => setRejectOpen(true)}
+                  >
+                    <XCircle className="h-5 w-5" /> Não aprovar
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
