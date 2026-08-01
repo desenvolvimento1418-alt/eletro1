@@ -787,6 +787,97 @@ export type Database = {
         }
         Relationships: []
       }
+      work_schedules: {
+        Row: {
+          address: string | null
+          assignee: string | null
+          budget_id: string | null
+          checklist: Json
+          client_id: string | null
+          created_at: string
+          end_time: string | null
+          finished_at: string | null
+          id: string
+          notes: string | null
+          priority: string
+          project_id: string | null
+          scheduled_date: string
+          service_type: string | null
+          start_time: string | null
+          started_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          assignee?: string | null
+          budget_id?: string | null
+          checklist?: Json
+          client_id?: string | null
+          created_at?: string
+          end_time?: string | null
+          finished_at?: string | null
+          id?: string
+          notes?: string | null
+          priority?: string
+          project_id?: string | null
+          scheduled_date: string
+          service_type?: string | null
+          start_time?: string | null
+          started_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          assignee?: string | null
+          budget_id?: string | null
+          checklist?: Json
+          client_id?: string | null
+          created_at?: string
+          end_time?: string | null
+          finished_at?: string | null
+          id?: string
+          notes?: string | null
+          priority?: string
+          project_id?: string | null
+          scheduled_date?: string
+          service_type?: string | null
+          start_time?: string | null
+          started_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_schedules_budget_id_fkey"
+            columns: ["budget_id"]
+            isOneToOne: false
+            referencedRelation: "budgets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_schedules_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_schedules_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
