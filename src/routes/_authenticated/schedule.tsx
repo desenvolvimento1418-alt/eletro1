@@ -9,6 +9,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Plus, User, Fil
 import { useWorkSchedules, statusPatch, type WorkScheduleRow } from "@/hooks/useWorkSchedules";
 import { ScheduleWorkDialog } from "@/components/schedule/ScheduleWorkDialog";
 import { WorkDetailDialog } from "@/components/schedule/WorkDetailDialog";
+import { ScheduleTimeDashboard } from "@/components/schedule/ScheduleTimeDashboard";
 import {
   WORK_STATUS,
   WEEKDAYS_SHORT,
