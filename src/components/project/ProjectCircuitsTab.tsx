@@ -117,7 +117,7 @@ export function ProjectCircuitsTab({
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </Button>
           <Button variant="outline" size="sm" onClick={() =>
-              downloadElementAsPDF("circuits-print-area", `circuitos-${project?.name || "projeto"}`, {
+              downloadElementAsPDF("circuits-print-area", `circuitos-${projectId}`, {
                 title: "Circuitos do Projeto",
                 css: ".no-print{display:none!important}",
               })
