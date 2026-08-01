@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import { Button } from "@/components/ui/button";
 import { Tag, Printer } from "lucide-react";
 import { Circuit } from "@/lib/circuit-calculator";
+import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
 
 interface BreakerLabelsDialogProps {
   open: boolean;
@@ -18,24 +19,11 @@ export function BreakerLabelsDialog({
   projectName,
   mainBreakerA = 50,
 }: BreakerLabelsDialogProps) {
-  const handlePrint = () => {
-    const content = document.getElementById("labels-print-area")?.innerHTML;
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.write(
-        `<html><head><title>Etiquetas do Quadro QDF</title><style>
-          body { font-family: system-ui, sans-serif; padding: 1rem; color: #000; }
-          .label-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-          .label-card { border: 2px solid #000; border-radius: 6px; padding: 6px; text-align: center; page-break-inside: avoid; }
-          .code { font-size: 16px; font-weight: 900; background: #000; color: #fff; padding: 2px 6px; border-radius: 4px; display: inline-block; }
-          .title { font-size: 11px; font-weight: bold; margin-top: 4px; }
-          .spec { font-size: 9px; color: #333; margin-top: 2px; }
-        </style></head><body>${content}</body></html>`
-      );
-      win.document.close();
-      win.print();
-    }
-  };
+  const handlePrint = () =>
+    downloadElementAsPDF("labels-print-area", `etiquetas-quadro-${projectName || "qdf"}`, {
+      title: "Etiquetas do Quadro QDF",
+      css: ".label-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.label-card{border:2px solid #000;border-radius:6px;padding:6px;text-align:center;page-break-inside:avoid}.code{font-size:16px;font-weight:900;background:#000;color:#fff;padding:2px 6px;border-radius:4px;display:inline-block}.title{font-size:11px;font-weight:bold;margin-top:4px}.spec{font-size:9px;color:#333;margin-top:2px}",
+    });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
