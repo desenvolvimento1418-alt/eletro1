@@ -111,6 +111,8 @@ export type Database = {
       budgets: {
         Row: {
           approved_at: string | null
+          change_request: string | null
+          change_requested_at: string | null
           client_id: string | null
           created_at: string
           decided_by: string | null
@@ -123,13 +125,20 @@ export type Database = {
           kind: string
           materials_total: number
           observations: string | null
+          parent_budget_id: string | null
           payment_terms: string | null
           project_id: string | null
           rejected_at: string | null
           rejection_reason: string | null
+          root_budget_id: string | null
           sent_at: string | null
           services_total: number
           share_token: string | null
+          signature_data: string | null
+          signature_ip: string | null
+          signature_name: string | null
+          signature_user_agent: string | null
+          signed_at: string | null
           status: string
           title: string
           token_expires_at: string | null
@@ -142,6 +151,8 @@ export type Database = {
         }
         Insert: {
           approved_at?: string | null
+          change_request?: string | null
+          change_requested_at?: string | null
           client_id?: string | null
           created_at?: string
           decided_by?: string | null
@@ -154,13 +165,20 @@ export type Database = {
           kind?: string
           materials_total?: number
           observations?: string | null
+          parent_budget_id?: string | null
           payment_terms?: string | null
           project_id?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
+          root_budget_id?: string | null
           sent_at?: string | null
           services_total?: number
           share_token?: string | null
+          signature_data?: string | null
+          signature_ip?: string | null
+          signature_name?: string | null
+          signature_user_agent?: string | null
+          signed_at?: string | null
           status?: string
           title: string
           token_expires_at?: string | null
@@ -173,6 +191,8 @@ export type Database = {
         }
         Update: {
           approved_at?: string | null
+          change_request?: string | null
+          change_requested_at?: string | null
           client_id?: string | null
           created_at?: string
           decided_by?: string | null
@@ -185,13 +205,20 @@ export type Database = {
           kind?: string
           materials_total?: number
           observations?: string | null
+          parent_budget_id?: string | null
           payment_terms?: string | null
           project_id?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
+          root_budget_id?: string | null
           sent_at?: string | null
           services_total?: number
           share_token?: string | null
+          signature_data?: string | null
+          signature_ip?: string | null
+          signature_name?: string | null
+          signature_user_agent?: string | null
+          signed_at?: string | null
           status?: string
           title?: string
           token_expires_at?: string | null
@@ -770,6 +797,20 @@ export type Database = {
       record_budget_view: { Args: { _token: string }; Returns: undefined }
       reject_budget_by_token: {
         Args: { _reason?: string; _token: string }
+        Returns: Json
+      }
+      request_change_by_token: {
+        Args: { _message: string; _token: string }
+        Returns: Json
+      }
+      sign_budget_by_token: {
+        Args: {
+          _ip?: string
+          _name: string
+          _signature: string
+          _token: string
+          _user_agent?: string
+        }
         Returns: Json
       }
     }
