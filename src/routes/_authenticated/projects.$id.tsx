@@ -100,6 +100,9 @@ function ProjectDetail() {
           <TabsTrigger value="fotos" className="text-xs flex items-center gap-1.5">
             <Camera className="h-3.5 w-3.5" /> 📷 Fotos
           </TabsTrigger>
+          <TabsTrigger value="execucao" className="text-xs flex items-center gap-1.5">
+            <Timer className="h-3.5 w-3.5" /> ⏱ Execução
+          </TabsTrigger>
         </TabsList>
 
 
