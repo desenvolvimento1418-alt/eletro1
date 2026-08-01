@@ -80,7 +80,7 @@ export function ProjectCircuitsTab({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" id="circuits-print-area">
       {/* Action Header */}
       <div className="flex justify-between items-center no-print flex-wrap gap-2">
         <div>
