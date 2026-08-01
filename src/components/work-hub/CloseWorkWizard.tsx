@@ -25,7 +25,7 @@ import {
 } from "@/lib/work-closure";
 import { buildFinalReportHTML, buildPhotoReportHTML, buildWarrantyHTML, type HubDocContext } from "@/lib/work-hub-pdf";
 import { buildServiceOrderHTML } from "@/lib/service-order-pdf";
-import { downloadNativePDF } from "@/lib/pdf-native-exporter";
+import { generatePdfBatch, pdfFileNames } from "@/lib/pdf/pdf-service";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
 import { SignaturePad } from "@/components/budget/SignaturePad";
 import type { HubItem, WorkClosurePayload } from "@/hooks/useWorkHub";
@@ -147,12 +147,12 @@ export function CloseWorkWizard(props: Props) {
   };
 
   const exportAll = async (ctx: HubDocContext) => {
-    const slug = (props.client?.name || props.project?.name || "obra").replace(/\s+/g, "-").toLowerCase();
+    const clientName = props.client?.name || props.project?.name || "obra";
     const docs: [string, string, string][] = [
-      [buildFinalReportHTML(ctx), `relatorio-final-${slug}`, "Relatório Final"],
-      [buildPhotoReportHTML(ctx), `relatorio-fotografico-${slug}`, "Relatório Fotográfico"],
-      [buildWarrantyHTML(ctx), `termo-garantia-${slug}`, "Termo de Garantia"],
-      [buildConsolidatedHTML(ctx), `dossie-obra-${slug}`, "Dossiê da Obra"],
+      [buildFinalReportHTML(ctx), pdfFileNames.report("Obra_Final", clientName), "Relatório Final"],
+      [buildPhotoReportHTML(ctx), pdfFileNames.report("Fotografico", clientName), "Relatório Fotográfico"],
+      [buildWarrantyHTML(ctx), pdfFileNames.warranty(clientName), "Termo de Garantia"],
+      [buildConsolidatedHTML(ctx), pdfFileNames.report("Dossie_Obra", clientName), "Dossiê da Obra"],
     ];
     if (props.order) {
       docs.splice(3, 0, [
@@ -164,13 +164,11 @@ export function CloseWorkWizard(props: Props) {
           points: [],
           photos: ctx.photos as any,
         }),
-        `os-finalizada-${slug}`,
+        pdfFileNames.serviceOrder(props.order?.os_number, clientName),
         "Ordem de Serviço Finalizada",
       ]);
     }
-    for (const [html, name, title] of docs) {
-      await downloadNativePDF({ htmlContent: html, fileName: name, title });
-    }
+    await generatePdfBatch(docs.map(([html, fileName, title]) => ({ html, fileName, title })));
   };
 
   const finish = async () => {

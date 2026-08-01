@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@tanstack/react-router";
 import { FileDown, FileText, Shield, Images, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
-import { downloadNativePDF } from "@/lib/pdf-native-exporter";
+import { generatePdfDocument, pdfFileNames } from "@/lib/pdf/pdf-service";
 import { buildFinalReportHTML, buildPhotoReportHTML, buildWarrantyHTML, type HubDocContext } from "@/lib/work-hub-pdf";
 
 type Props = {
@@ -24,7 +24,7 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
   const exportDoc = async (key: string, html: string, name: string, title: string) => {
     setBusy(key);
     try {
-      await downloadNativePDF({ htmlContent: html, fileName: name, title });
+      await generatePdfDocument({ html, fileName: name, title });
     } catch (e) {
       toast.error((e as Error).message || "Falha ao gerar o PDF");
     } finally {
@@ -32,7 +32,7 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
     }
   };
 
-  const slug = (ctx.client?.name || ctx.project?.name || "obra").replace(/\s+/g, "-").toLowerCase();
+  const clientName = ctx.client?.name || ctx.project?.name || "obra";
 
   return (
     <div className="space-y-4">
@@ -70,7 +70,7 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
             variant="outline"
             className="justify-start"
             disabled={busy !== null}
-            onClick={() => exportDoc("final", buildFinalReportHTML(ctx), `relatorio-final-${slug}`, "Relatório Final")}
+            onClick={() => exportDoc("final", buildFinalReportHTML(ctx), pdfFileNames.report("Obra_Final", clientName), "Relatório Final")}
           >
             <FileDown className="h-4 w-4" /> Relatório final
           </Button>
@@ -79,7 +79,7 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
             variant="outline"
             className="justify-start"
             disabled={busy !== null}
-            onClick={() => exportDoc("photos", buildPhotoReportHTML(ctx), `relatorio-fotografico-${slug}`, "Relatório Fotográfico")}
+            onClick={() => exportDoc("photos", buildPhotoReportHTML(ctx), pdfFileNames.report("Fotografico", clientName), "Relatório Fotográfico")}
           >
             <Images className="h-4 w-4" /> Relatório fotográfico ({ctx.photos.length})
           </Button>
@@ -88,7 +88,7 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
             variant="outline"
             className="justify-start"
             disabled={busy !== null}
-            onClick={() => exportDoc("warranty", buildWarrantyHTML(ctx), `garantia-${slug}`, "Garantia")}
+            onClick={() => exportDoc("warranty", buildWarrantyHTML(ctx), pdfFileNames.warranty(clientName), "Garantia")}
           >
             <Shield className="h-4 w-4" /> Termo de garantia
           </Button>

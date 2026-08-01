@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { statusMeta, isSigned } from "@/lib/budget-lifecycle";
-import { downloadNativePDF } from "@/lib/pdf-native-exporter";
+import { generatePdfDocument, pdfFileNames } from "@/lib/pdf/pdf-service";
 
 interface BudgetDetailHeaderProps {
   budget: any;
@@ -87,12 +87,13 @@ export function BudgetDetailHeader({
         </html>
       `;
 
-      const cleanTitle = (budget.title || "orcamento").toLowerCase().replace(/[^a-z0-9]/g, "_");
-      await downloadNativePDF({
-        htmlContent,
-        fileName: `orcamento_${cleanTitle}_v${budget.version}.pdf`,
+      await generatePdfDocument({
+        html: htmlContent,
+        fileName: pdfFileNames.budget(budget.client?.name, `${budget.title}_v${budget.version}`),
         title: budget.title,
       });
+    } catch {
+      // erro já reportado pelo serviço de PDF
     } finally {
       setDownloadingPDF(false);
     }
