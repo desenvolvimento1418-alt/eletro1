@@ -41,13 +41,17 @@ export const BUDGET_STATUS_LABELS: Record<string, string> = {
 export type NotificationFilter =
   | "todos"
   | "aprovados"
+  | "assinados"
   | "reprovados"
+  | "alteracoes"
   | "visualizados"
   | "pendentes";
 
 export function eventCategory(ev: NotificationEvent): NotificationFilter {
   if (ev.eventType === "approved") return "aprovados";
+  if (ev.eventType === "signed") return "assinados";
   if (ev.eventType === "rejected") return "reprovados";
+  if (ev.eventType === "change_requested") return "alteracoes";
   if (ev.eventType === "viewed") return "visualizados";
   return "pendentes";
 }
