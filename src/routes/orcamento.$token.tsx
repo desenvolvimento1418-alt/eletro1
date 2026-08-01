@@ -547,6 +547,77 @@ function ClientBudgetView() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Solicitar alteração */}
+      <Dialog open={changeOpen} onOpenChange={setChangeOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Solicitar alteração</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">
+              Descreva o que precisa ser ajustado. O profissional receberá seu pedido e poderá enviar uma nova versão.
+            </p>
+            <Label>O que deseja alterar?</Label>
+            <Textarea
+              value={changeMessage}
+              onChange={(e) => setChangeMessage(e.target.value.slice(0, 2000))}
+              rows={5}
+              placeholder="Ex.: retirar os pontos da varanda e incluir mais 2 tomadas na cozinha."
+            />
+            <div className="text-xs text-muted-foreground text-right">{changeMessage.length}/2000</div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setChangeOpen(false)}>
+              Voltar
+            </Button>
+            <Button
+              onClick={() => requestChange.mutate()}
+              disabled={requestChange.isPending || changeMessage.trim().length < 5}
+            >
+              {requestChange.isPending ? "Enviando…" : "Enviar pedido"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Assinatura digital */}
+      <Dialog open={signOpen} onOpenChange={setSignOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Assinar orçamento digitalmente</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Ao assinar, você aprova este orçamento. Serão registrados seu nome, data, hora e dados de acesso para
+              validade do aceite.
+            </p>
+            <div className="space-y-1">
+              <Label>Nome completo</Label>
+              <Input
+                value={signerName}
+                onChange={(e) => setSignerName(e.target.value.slice(0, 200))}
+                placeholder="Seu nome completo"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label>Assinatura</Label>
+              <SignaturePad onChange={setSignatureData} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSignOpen(false)}>
+              Voltar
+            </Button>
+            <Button
+              onClick={() => sign.mutate()}
+              disabled={sign.isPending || !signatureData || signerName.trim().length < 3}
+            >
+              {sign.isPending ? "Registrando…" : "Confirmar assinatura"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
