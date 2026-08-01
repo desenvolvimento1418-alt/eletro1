@@ -8,9 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Camera, Image as ImageIcon, Trash2, Plus, Upload, Printer, CheckSquare, Square, User, MapPin } from "lucide-react";
+import { Camera, Image as ImageIcon, Trash2, Plus, Upload, Printer, CheckSquare, Square, User, MapPin, Download, Pencil, Save } from "lucide-react";
 import { toast } from "sonner";
-import { dateBR } from "@/lib/format";
+import { dateBR, dateTimeBR } from "@/lib/format";
 import { ACCEPT_ATTR, uploadImage, validateImageFile } from "@/lib/image-upload";
 import { PHOTO_CATEGORIES, categoryMeta, stepLabel, type WorkPhoto } from "@/lib/photo-categories";
 
