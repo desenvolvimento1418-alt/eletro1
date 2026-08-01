@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { FolderKanban, Home, Zap, ShieldCheck, Cpu, Package, DollarSign, FileCheck, Camera, Timer } from "lucide-react";
 import { useProjectDetail } from "@/hooks/useProjectDetail";
