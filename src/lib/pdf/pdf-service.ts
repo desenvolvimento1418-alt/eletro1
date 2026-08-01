@@ -261,7 +261,11 @@ export async function generatePdfDocument(input: PdfDocumentInput): Promise<void
   const loadingToast = toast.loading(`Gerando PDF de ${label}...`);
 
   try {
-    const fullHtml = buildPrintableHTML(input.html, { title: label, css: input.css });
+    const fullHtml = buildPrintableHTML(input.html, {
+      title: label,
+      css: input.css,
+      headHtml: input.headHtml,
+    });
     const blob = await renderHtmlToPdfBlob(fullHtml, input.orientation ?? "portrait");
 
     downloadBlob(blob, fileName);
@@ -276,7 +280,7 @@ export async function generatePdfDocument(input: PdfDocumentInput): Promise<void
 }
 
 
-/** Gera o PDF a partir do conteúdo de um elemento do DOM. */
+/** Gera o PDF a partir do conteúdo de um elemento do DOM (mantém o estilo do app). */
 export async function generatePdfFromElement(
   elementId: string,
   fileName: string,
@@ -288,7 +292,7 @@ export async function generatePdfFromElement(
     toast.error(PDF_ERROR_MESSAGE);
     return;
   }
-  await generatePdfDocument({ html, fileName, ...options });
+  await generatePdfDocument({ html, fileName, headHtml: collectAppStyles(), ...options });
 }
 
 /** Gera vários PDFs em sequência (aguarda cada arquivo ficar pronto). */
