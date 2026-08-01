@@ -172,11 +172,29 @@ function BudgetDetail() {
         />
       </div>
 
-      {/* 📷 Fotos da vistoria */}
+      {/* 📷 Fotos da vistoria / 📅 Agendar obra */}
       <div className="no-print space-y-2">
+        <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" className="gap-2 text-xs" onClick={() => setPhotosOpen((v) => !v)}>
           <Camera className="h-4 w-4" /> 📷 {photosOpen ? "Ocultar fotos da vistoria" : "Ver fotos da vistoria"}
         </Button>
+        {["aprovado", "assinado"].includes(String(b.status)) && (
+          <Button size="sm" className="gap-2 text-xs" onClick={() => setScheduleOpen(true)}>
+            <CalendarDays className="h-4 w-4" /> Agendar Obra
+          </Button>
+        )}
+        </div>
+        <ScheduleWorkDialog
+          open={scheduleOpen}
+          onOpenChange={setScheduleOpen}
+          prefill={{
+            title: b.title,
+            project_id: (b as any).project_id ?? null,
+            budget_id: b.id,
+            client_id: (b as any).client_id ?? null,
+            address: (b as any).projects?.address ?? b.clients?.address ?? null,
+          }}
+        />
         {photosOpen && (
           <WorkPhotosSection
             projectId={(b as any).project_id ?? undefined}
