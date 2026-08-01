@@ -247,6 +247,16 @@ export function WorkDetailDialog({ work, onOpenChange, onEdit, onDelete, onPatch
 
           <Separator />
 
+          {/* Cronômetro da obra */}
+          <WorkTimerPanel
+            workId={work.id}
+            plannedMinutes={
+              (work as { planned_minutes?: number | null }).planned_minutes ??
+              plannedMinutesFrom(work.start_time, work.end_time)
+            }
+          />
+
+
           {/* Fotos da vistoria */}
           <WorkPhotosSection
             projectId={work.project_id ?? undefined}
