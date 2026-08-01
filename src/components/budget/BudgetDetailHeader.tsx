@@ -197,10 +197,6 @@ export function BudgetDetailHeader({
             <Download className="h-4 w-4" /> {downloadingPDF ? "Gerando..." : "Baixar PDF"}
           </Button>
 
-          <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer className="h-4 w-4" /> Imprimir
-          </Button>
-
           <Button size="sm" variant="secondary" onClick={onOpenShare}>
             <Link2 className="h-4 w-4" /> Link para o cliente
           </Button>

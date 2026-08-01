@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Camera, Image as ImageIcon, Trash2, Plus, Upload, Printer, CheckSquare, Square, User, MapPin, Download, Pencil, Save } from "lucide-react";
 import { toast } from "sonner";
+import { downloadHTMLFragmentAsPDF } from "@/lib/pdf-native-exporter";
 import { dateBR, dateTimeBR } from "@/lib/format";
 import { ACCEPT_ATTR, uploadImage, validateImageFile } from "@/lib/image-upload";
 import { PHOTO_CATEGORIES, categoryMeta, stepLabel, type WorkPhoto } from "@/lib/photo-categories";
@@ -269,15 +270,10 @@ export function WorkPhotosSection({
 
   const selectedPhotos = filteredPhotos.filter((p) => selected[p.id]);
 
-  const printSelection = () => {
+  const printSelection = async () => {
     const list = selectedPhotos.length ? selectedPhotos : filteredPhotos;
     if (!list.length) {
       toast.error("Nenhuma foto para gerar o anexo.");
-      return;
-    }
-    const win = window.open("", "_blank");
-    if (!win) {
-      toast.error("Permita pop-ups para gerar o anexo fotográfico.");
       return;
     }
     const cards = list
@@ -295,22 +291,15 @@ export function WorkPhotosSection({
         </div>`;
       })
       .join("");
-    win.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8" />
-      <title>Anexo Fotográfico da Obra</title>
-      <style>
-        body{font-family:system-ui,-apple-system,sans-serif;padding:24px;color:#0f172a}
-        h1{font-size:18px;margin-bottom:16px}
-        .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-        .card{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;page-break-inside:avoid}
-        .card img{width:100%;height:220px;object-fit:cover;display:block;background:#0f172a}
-        .meta{padding:8px;font-size:11px;display:flex;flex-direction:column;gap:2px}
-        .meta p{margin:4px 0 0;font-size:11px}
-      </style></head><body>
-      <h1>Anexo Fotográfico da Obra (${list.length} foto${list.length > 1 ? "s" : ""})</h1>
-      <div class="grid">${cards}</div>
-      <script>window.onload = () => setTimeout(() => window.print(), 400);<\/script>
-      </body></html>`);
-    win.document.close();
+
+    await downloadHTMLFragmentAsPDF(
+      `<h1>Anexo Fotográfico da Obra (${list.length} foto${list.length > 1 ? "s" : ""})</h1><div class="grid">${cards}</div>`,
+      "anexo-fotografico-da-obra",
+      {
+        title: "Anexo Fotografico da Obra",
+        css: ".grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;page-break-inside:avoid}.card img{width:100%;height:220px;object-fit:cover;display:block;background:#0f172a}.meta{padding:8px;font-size:11px;display:flex;flex-direction:column;gap:2px}.meta p{margin:4px 0 0;font-size:11px}",
+      }
+    );
   };
 
   return (

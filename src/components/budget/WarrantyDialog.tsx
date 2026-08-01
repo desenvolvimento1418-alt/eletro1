@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Printer } from "lucide-react";
 import { dateBR } from "@/lib/format";
+import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
 
 interface WarrantyDialogProps {
   open: boolean;
@@ -19,22 +20,11 @@ export function WarrantyDialog({
   clientName,
   budgetTitle,
 }: WarrantyDialogProps) {
-  const handlePrint = () => {
-    const content = document.getElementById("warranty-print-area")?.innerHTML;
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.write(
-        `<html><head><title>Termo de Garantia</title><style>
-          body { font-family: system-ui, -apple-system, sans-serif; padding: 2.5rem; color: #111; line-height: 1.6; }
-          h1, h2, h3 { color: #0f172a; }
-          .border-top { border-top: 1px solid #cbd5e1; padding-top: 1rem; margin-top: 2rem; }
-          .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-        </style></head><body>${content}</body></html>`
-      );
-      win.document.close();
-      win.print();
-    }
-  };
+  const handlePrint = () =>
+    downloadElementAsPDF("warranty-print-area", `garantia-${clientName || "cliente"}`, {
+      title: "Termo de Garantia",
+      css: "body{padding:28px;line-height:1.6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}",
+    });
 
   const today = dateBR(new Date());
 
@@ -123,7 +113,7 @@ export function WarrantyDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={handlePrint}>
-            <Printer className="h-4 w-4" /> Imprimir Termo
+            <Printer className="h-4 w-4" /> Baixar Termo em PDF
           </Button>
         </DialogFooter>
       </DialogContent>

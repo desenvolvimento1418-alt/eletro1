@@ -19,6 +19,7 @@ import {
 import { ProjectBudgetsTab } from "@/components/project/ProjectBudgetsTab";
 import { ProjectHistoryTab } from "@/components/project/ProjectHistoryTab";
 import { toast } from "sonner";
+import { downloadNativePDF } from "@/lib/pdf-native-exporter";
 
 interface ProjectReviewAndDocsTabProps {
   project: any;
@@ -57,25 +58,18 @@ export function ProjectReviewAndDocsTab({
     budgets,
   };
 
-  const handlePrintSpecificDoc = (tipoDocumento: DocumentType) => {
+  const docFileName = (tipo: string) =>
+    `${tipo}_${(project?.name || "projeto").toLowerCase().replace(/[^a-z0-9]+/g, "_")}`;
+
+  const handlePrintSpecificDoc = async (tipoDocumento: DocumentType) => {
     setGeneratingDoc(true);
     try {
-      const htmlContent = gerarDocumento({
-        data: pdfData,
-        tipoDocumento,
+      const htmlContent = gerarDocumento({ data: pdfData, tipoDocumento });
+      await downloadNativePDF({
+        htmlContent,
+        fileName: docFileName(tipoDocumento),
+        title: tipoDocumento.replace(/_/g, " ").toUpperCase(),
       });
-
-      const win = window.open("", "_blank");
-      if (win) {
-        win.document.write(htmlContent);
-        win.document.close();
-        setTimeout(() => {
-          win.print();
-        }, 400);
-        toast.success(`Documento gerado com sucesso!`);
-      } else {
-        toast.error("Permita pop-ups no navegador para visualizar e salvar o PDF.");
-      }
     } catch (e: any) {
       toast.error(`Erro ao gerar documento: ${e.message}`);
     } finally {
@@ -86,30 +80,19 @@ export function ProjectReviewAndDocsTab({
   const handleGenerateAllDocuments = async () => {
     setGeneratingDoc(true);
     const documentTypes: { tipo: DocumentType; name: string }[] = [
-      { tipo: "projeto_completo", name: "Projeto Completo Técnico" },
+      { tipo: "projeto_completo", name: "Projeto Completo Tecnico" },
       { tipo: "lista_materiais", name: "Lista de Materiais" },
       { tipo: "diagrama_unifilar", name: "Diagrama Unifilar" },
       { tipo: "diagrama_disjuntores", name: "Diagrama de Disjuntores" },
-      { tipo: "orcamento", name: "Orçamento Comercial" },
+      { tipo: "orcamento", name: "Orcamento Comercial" },
     ];
 
     try {
       for (const item of documentTypes) {
-        const htmlContent = gerarDocumento({
-          data: pdfData,
-          tipoDocumento: item.tipo,
-        });
-
-        const win = window.open("", "_blank");
-        if (win) {
-          win.document.write(htmlContent);
-          win.document.close();
-          setTimeout(() => {
-            win.print();
-          }, 300);
-        }
+        const htmlContent = gerarDocumento({ data: pdfData, tipoDocumento: item.tipo });
+        await downloadNativePDF({ htmlContent, fileName: docFileName(item.tipo), title: item.name });
       }
-      toast.success("Todos os 5 documentos foram gerados em janelas separadas!");
+      toast.success("Todos os 5 documentos foram baixados em PDF!");
     } catch (e: any) {
       toast.error(`Erro ao gerar documentos: ${e.message}`);
     } finally {

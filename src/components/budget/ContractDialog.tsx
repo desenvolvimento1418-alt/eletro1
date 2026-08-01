@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Button } from "@/components/ui/button";
 import { FileSignature, Printer } from "lucide-react";
 import { brl, dateBR } from "@/lib/format";
+import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
 
 interface ContractDialogProps {
   open: boolean;
@@ -24,24 +25,11 @@ export function ContractDialog({
   paymentTerms,
   observations,
 }: ContractDialogProps) {
-  const handlePrint = () => {
-    const content = document.getElementById("contract-print-area")?.innerHTML;
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.write(
-        `<html><head><title>Contrato de Prestação de Serviços Elétricos</title><style>
-          body { font-family: system-ui, -apple-system, sans-serif; padding: 2.5rem; color: #0f172a; line-height: 1.6; font-size: 13px; }
-          h1, h2, h3 { color: #1e3a8a; margin-top: 1.5rem; margin-bottom: 0.5rem; }
-          .title { text-align: center; border-bottom: 2px solid #1e3a8a; pb: 1rem; margin-bottom: 1.5rem; }
-          .clause { margin-bottom: 1rem; }
-          .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 3rem; text-align: center; }
-          .sig-line { border-top: 1px solid #0f172a; padding-top: 0.5rem; font-weight: bold; }
-        </style></head><body>${content}</body></html>`
-      );
-      win.document.close();
-      win.print();
-    }
-  };
+  const handlePrint = () =>
+    downloadElementAsPDF("contract-print-area", `contrato-${budgetTitle}`, {
+      title: "Contrato de Prestacao de Servicos Eletricos",
+      css: "body{padding:28px;font-size:13px;line-height:1.6}h1,h2,h3{color:#1e3a8a}.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:3rem;text-align:center}.sig-line{border-top:1px solid #0f172a;padding-top:.5rem;font-weight:bold}",
+    });
 
   const today = dateBR(new Date());
   const contractorName = profile?.company_name || profile?.full_name || "CONTRATADO";

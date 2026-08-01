@@ -87,28 +87,24 @@ export function ExportProjectDialog({
     }
   };
 
-  const handlePrintPDF = (selectedType: DocumentType) => {
+  const handlePrintPDF = async (selectedType: DocumentType) => {
+    setDownloading(true);
     try {
       const htmlContent = gerarDocumento({
         data: { project, profile, rooms, points, circuits, budgets },
         tipoDocumento: selectedType,
       });
-
-      const win = window.open("", "_blank");
-      if (win) {
-        win.document.write(htmlContent);
-        win.document.close();
-        setTimeout(() => {
-          win.print();
-        }, 400);
-        toast.success("Documento aberto para impressão/PDF!");
-      } else {
-        toast.error("Permita pop-ups no navegador para visualizar e salvar o PDF.");
-      }
+      await downloadNativePDF({
+        htmlContent,
+        fileName: `${selectedType}_${cleanProjectName}_${new Date().toISOString().split("T")[0]}.pdf`,
+        title: selectedType.replace(/_/g, " ").toUpperCase(),
+      });
+      onOpenChange(false);
     } catch (e: any) {
       toast.error(`Erro ao gerar PDF: ${e.message}`);
+    } finally {
+      setDownloading(false);
     }
-    onOpenChange(false);
   };
 
   return (

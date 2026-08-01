@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Button } from "@/components/ui/button";
 import { Receipt, Printer } from "lucide-react";
 import { brl, dateBR } from "@/lib/format";
+import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
 
 interface ReceiptDialogProps {
   open: boolean;
@@ -20,17 +21,11 @@ export function ReceiptDialog({
   budgetTitle,
   grandTotal,
 }: ReceiptDialogProps) {
-  const handlePrint = () => {
-    const content = document.getElementById("receipt-print-area")?.innerHTML;
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.write(
-        `<html><head><title>Recibo</title><style>body { font-family: system-ui, sans-serif; padding: 2rem; }</style></head><body>${content}</body></html>`
-      );
-      win.document.close();
-      win.print();
-    }
-  };
+  const handlePrint = () =>
+    downloadElementAsPDF("receipt-print-area", `recibo-${clientName || "cliente"}`, {
+      title: "Recibo",
+      css: "body{padding:24px}",
+    });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -86,7 +81,7 @@ export function ReceiptDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={handlePrint}>
-            <Printer className="h-4 w-4" /> Imprimir Recibo
+            <Printer className="h-4 w-4" /> Baixar Recibo em PDF
           </Button>
         </DialogFooter>
       </DialogContent>
