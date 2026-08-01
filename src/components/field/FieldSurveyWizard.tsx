@@ -134,9 +134,11 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
   const [step, setStep] = useState<number>(initialStep);
 
   // Step 1: Cliente & Visita
-  const [clientName, setClientName] = useState("");
-  const [clientPhone, setClientPhone] = useState("");
-  const [clientAddress, setClientAddress] = useState("");
+  const [client, setClient] = useState<FieldClientData>({ ...EMPTY_FIELD_CLIENT });
+  const clientName = client.name;
+  const clientPhone = client.phone;
+  const clientAddress = client.address;
+
   const [visitDate, setVisitDate] = useState(
     new Date().toISOString().split("T")[0]
   );
