@@ -232,6 +232,7 @@ export function WorkPhotosSection({
         project_id: projectId || null,
         client_id: resolvedClientId,
         budget_id: budgetId || null,
+        draft_key: !projectId && draftKey ? draftKey : null,
         room_id: finalRoomId,
         room_name: finalRoomName,
         step_key: stepKey || "general",
