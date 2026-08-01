@@ -36,6 +36,8 @@ export interface WorkPhotosSectionProps {
   title?: string;
   description?: string;
   defaultCategory?: string;
+  /** Chamado após um upload bem-sucedido (usado na linha do tempo da obra) */
+  onPhotoUploaded?: (caption: string | null) => void;
 }
 
 export function WorkPhotosSection({
