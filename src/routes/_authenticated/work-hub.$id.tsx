@@ -22,6 +22,8 @@ import { DocumentsTab } from "@/components/work-hub/DocumentsTab";
 import { WorkTimerPanel } from "@/components/schedule/WorkTimerPanel";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
 import { ScheduleWorkDialog } from "@/components/schedule/ScheduleWorkDialog";
+import { CloseWorkWizard } from "@/components/work-hub/CloseWorkWizard";
+import { Flag } from "lucide-react";
 
 const supabase = supabaseClient as any;
 
@@ -51,6 +53,7 @@ function WorkHubPage() {
   const hub = useWorkHub(kind, id);
   const [notes, setNotes] = useState<string | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [closeOpen, setCloseOpen] = useState(false);
 
   const { summary: timer } = useWorkTimer(hub.work?.id);
 
@@ -87,7 +90,7 @@ function WorkHubPage() {
     [hub.timerEvents, hub.osEvents, hub.occurrences, hub.payments, hub.photos]
   );
 
-  const docCtx = {
+  const docCtx: any = {
     profile,
     client: hub.client,
     project: hub.project,
@@ -123,6 +126,36 @@ function WorkHubPage() {
         work={hub.work}
         progress={progress}
         timer={timer}
+      />
+
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button onClick={() => setCloseOpen(true)}>
+          <Flag className="h-4 w-4" /> Finalizar Obra
+        </Button>
+      </div>
+
+      <CloseWorkWizard
+        open={closeOpen}
+        onOpenChange={setCloseOpen}
+        services={hub.services}
+        materials={hub.materials}
+        completedServiceIds={hub.completedServiceIds}
+        checklist={hub.order?.execution_checklist}
+        order={hub.order}
+        work={hub.work}
+        project={hub.project}
+        client={hub.client}
+        profile={profile}
+        photos={hub.photos}
+        finance={finance}
+        saving={hub.finalizeWork.isPending}
+        onSaveItem={(v) => hub.saveItem.mutate(v)}
+        onDeleteItem={(v) => hub.deleteItem.mutate(v)}
+        onFinalize={(payload) => hub.finalizeWork.mutateAsync(payload)}
+        buildDocCtx={(ids) => ({
+          ...docCtx,
+          photos: ids.length ? hub.photos.filter((p: any) => ids.includes(p.id)) : hub.photos,
+        })}
       />
 
       <Tabs defaultValue="resumo">
