@@ -139,6 +139,79 @@ function ClientBudgetView() {
     onError: (e: any) => toast.error(e.message ?? "Erro ao registrar."),
   });
 
+  const requestChange = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await (supabase as any).rpc("request_change_by_token", {
+        _token: token,
+        _message: changeMessage,
+      });
+      if (error) throw error;
+      if (data?.error)
+        throw new Error(
+          data.error === "message_required"
+            ? "Descreva o que precisa ser alterado (mínimo 5 caracteres)."
+            : "Não foi possível registrar o pedido.",
+        );
+      return data;
+    },
+    onSuccess: () => {
+      setChangeOpen(false);
+      qc.invalidateQueries({ queryKey: ["public-budget", token] });
+      toast.success("Pedido de alteração enviado ao profissional.");
+      if (query.data?.user_id && query.data?.id) {
+        dispatchBudgetNotification(query.data.user_id, {
+          eventType: "change_requested",
+          budgetId: query.data.id,
+          budgetTitle: query.data.title || "Orçamento",
+          clientName: query.data.client?.name,
+          clientPhone: query.data.client?.phone || query.data.client?.whatsapp,
+          grandTotal: Number(query.data.grand_total || 0),
+          reason: changeMessage,
+        });
+      }
+    },
+    onError: (e: any) => toast.error(e.message ?? "Erro ao enviar pedido."),
+  });
+
+  const sign = useMutation({
+    mutationFn: async () => {
+      if (signerName.trim().length < 3) throw new Error("Informe seu nome completo.");
+      if (!signatureData) throw new Error("Assine no campo indicado antes de confirmar.");
+      const res = await fetch("/api/public/budget-sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, name: signerName.trim(), signature: signatureData }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json?.error) {
+        throw new Error(
+          json?.error === "already_decided"
+            ? "Este orçamento já foi finalizado."
+            : "Não foi possível registrar a assinatura. Tente novamente.",
+        );
+      }
+      return json;
+    },
+    onSuccess: () => {
+      setSignOpen(false);
+      qc.invalidateQueries({ queryKey: ["public-budget", token] });
+      toast.success("Orçamento assinado digitalmente!");
+      if (query.data?.user_id && query.data?.id) {
+        dispatchBudgetNotification(query.data.user_id, {
+          eventType: "signed",
+          budgetId: query.data.id,
+          budgetTitle: query.data.title || "Orçamento",
+          clientName: query.data.client?.name,
+          clientPhone: query.data.client?.phone || query.data.client?.whatsapp,
+          grandTotal: Number(query.data.grand_total || 0),
+        });
+      }
+    },
+    onError: (e: any) => toast.error(e.message ?? "Erro ao assinar."),
+  });
+
+
+
   if (query.isLoading) {
     return <div className="p-8 text-center text-muted-foreground">Carregando orçamento…</div>;
   }
