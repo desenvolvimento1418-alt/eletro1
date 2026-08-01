@@ -23,6 +23,8 @@ export interface WorkPhotosSectionProps {
    * Photos are stored with this key and linked to the project on save.
    */
   draftKey?: string;
+  /** Room choices available before rooms exist in the database (Modo Campo) */
+  roomOptions?: { id: string; name: string }[];
   /** Narrow the list to a single room (used inside room cards) */
   roomId?: string;
   /** Narrow the list to a single origin step (levantamento, checklist, execucao...) */
@@ -41,6 +43,7 @@ export function WorkPhotosSection({
   clientId,
   budgetId,
   draftKey,
+  roomOptions,
   roomId,
   stepKey,
   showAll = false,
@@ -113,6 +116,8 @@ export function WorkPhotosSection({
     },
   });
 
+  const roomChoices = projectId ? rooms : roomOptions ?? [];
+
   const roomLabel = (photo: WorkPhoto) => {
     if (photo.room_id) {
       const r = rooms.find((x) => x.id === photo.room_id);
@@ -131,7 +136,7 @@ export function WorkPhotosSection({
       if (label) set.set(label, label);
     });
     return Array.from(set.keys()).sort();
-  }, [photos, rooms]);
+  }, [photos, rooms, roomOptions]);
 
   const filteredPhotos = photos.filter((p) => {
     if (filterCategory !== "todos" && p.category !== filterCategory) return false;
@@ -224,8 +229,10 @@ export function WorkPhotosSection({
         resolvedClientId = proj?.client_id ?? null;
       }
 
-      const finalRoomId = uploadRoomId && uploadRoomId !== "nenhum" ? uploadRoomId : null;
-      const finalRoomName = finalRoomId ? rooms.find((r) => r.id === finalRoomId)?.name ?? null : null;
+      const chosenRoom = uploadRoomId && uploadRoomId !== "nenhum" ? uploadRoomId : null;
+      const finalRoomName = chosenRoom ? roomChoices.find((r) => r.id === chosenRoom)?.name ?? null : null;
+      // Rooms only exist in the database once the project is saved
+      const finalRoomId = projectId ? chosenRoom : null;
 
       const { error: insertErr } = await supabase.from("project_photos").insert({
         user_id: user.id,
@@ -442,7 +449,7 @@ export function WorkPhotosSection({
                       <User className="h-3 w-3" /> {uploaderLabel(photo)}
                     </span>
                     <span className="text-[10px] text-muted-foreground font-mono block">
-                      {dateBR(photo.created_at)} · {stepLabel(photo.step_key)}
+                      {dateTimeBR(photo.created_at)} · {stepLabel(photo.step_key)}
                     </span>
                   </div>
                 </div>
@@ -478,7 +485,7 @@ export function WorkPhotosSection({
               </Select>
             </div>
 
-            {!roomId && rooms.length > 0 && (
+            {!roomId && roomChoices.length > 0 && (
               <div>
                 <Label className="text-xs font-bold">Ambiente relacionado</Label>
                 <Select value={uploadRoomId} onValueChange={setUploadRoomId}>
@@ -487,7 +494,7 @@ export function WorkPhotosSection({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="nenhum">Sem ambiente específico</SelectItem>
-                    {rooms.map((r) => (
+                    {roomChoices.map((r) => (
                       <SelectItem key={r.id} value={r.id}>
                         {r.name}
                       </SelectItem>
