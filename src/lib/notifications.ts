@@ -18,6 +18,8 @@ export type NotificationEvent = {
 
 export const NOTIFICATION_META: Record<string, { icon: string; label: string }> = {
   approved: { icon: "✅", label: "Cliente aprovou orçamento" },
+  signed: { icon: "✍️", label: "Cliente assinou digitalmente" },
+  change_requested: { icon: "✎", label: "Cliente solicitou alteração" },
   rejected: { icon: "❌", label: "Cliente reprovou orçamento" },
   viewed: { icon: "👁", label: "Cliente visualizou orçamento" },
   sent: { icon: "📤", label: "Orçamento enviado ao cliente" },
