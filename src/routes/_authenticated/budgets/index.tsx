@@ -142,23 +142,12 @@ function BudgetsPage() {
   });
 
   const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "aprovado":
-        return <span className="text-xs px-2 py-0.5 rounded bg-success/20 text-success font-semibold">Aprovado</span>;
-      case "visualizado":
-        return <span className="text-xs px-2 py-0.5 rounded bg-primary/20 text-primary font-semibold">Visualizado</span>;
-      case "enviado":
-        return <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-semibold">Enviado</span>;
-      case "recusado":
-      case "reprovado":
-        return <span className="text-xs px-2 py-0.5 rounded bg-destructive/20 text-destructive font-semibold">Reprovado</span>;
-      case "cancelado":
-        return <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground font-semibold">Cancelado</span>;
-      case "expirado":
-        return <span className="text-xs px-2 py-0.5 rounded bg-warning/20 text-warning font-semibold">Expirado</span>;
-      default:
-        return <span className="text-xs px-2 py-0.5 rounded bg-secondary text-muted-foreground">Rascunho</span>;
-    }
+    const meta = statusMeta(status);
+    return (
+      <span className={`text-xs px-2 py-0.5 rounded font-semibold ${meta.className}`}>
+        {meta.icon} {meta.label}
+      </span>
+    );
   };
 
   const count = (fn: (b: any) => boolean) => list.filter(fn).length;
@@ -167,7 +156,13 @@ function BudgetsPage() {
     { id: "rascunho", label: "Rascunhos", count: count((x) => x.status === "rascunho") },
     { id: "enviado", label: "Enviados", count: count((x) => x.status === "enviado") },
     { id: "visualizado", label: "Visualizados", count: count((x) => x.status === "visualizado") },
+    {
+      id: "revisao_solicitada",
+      label: "Revisão pedida",
+      count: count((x) => x.status === "revisao_solicitada"),
+    },
     { id: "aprovado", label: "Aprovados", count: count((x) => x.status === "aprovado") },
+    { id: "assinado", label: "Assinados", count: count((x) => x.status === "assinado") },
     { id: "recusado", label: "Reprovados", count: count((x) => x.status === "recusado" || x.status === "reprovado") },
     { id: "expirado", label: "Expirados", count: count((x) => x.status === "expirado") },
     { id: "cancelado", label: "Cancelados", count: count((x) => x.status === "cancelado") },
