@@ -33,6 +33,9 @@ import { WORK_STATUS, fmtDayLong, priorityMeta, timeRange, workStatusMeta } from
 import type { WorkStatus } from "@/lib/work-schedule";
 import { statusPatch, type WorkScheduleRow } from "@/hooks/useWorkSchedules";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
+import { WorkTimerPanel } from "@/components/schedule/WorkTimerPanel";
+import { logWorkEvent } from "@/hooks/useWorkTimer";
+import { plannedMinutesFrom } from "@/lib/work-timer";
 
 type ChecklistItem = { text: string; done: boolean };
 
