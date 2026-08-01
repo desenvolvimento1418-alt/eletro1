@@ -36,7 +36,7 @@ export function ExportFormatSelector({ value, onChange }: ExportFormatSelectorPr
         <Printer className="h-5 w-5 text-primary" />
         <div>
           <div className="text-xs text-foreground">PDF Dinâmico</div>
-          <div className="text-[9px] text-muted-foreground font-normal">Imprimir/PDF Atual</div>
+          <div className="text-[9px] text-muted-foreground font-normal">Baixar PDF Atual</div>
         </div>
       </div>
 

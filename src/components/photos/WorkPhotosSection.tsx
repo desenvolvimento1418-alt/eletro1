@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Camera, Image as ImageIcon, Trash2, Plus, Upload, Printer, CheckSquare, Square, User, MapPin, Download, Pencil, Save } from "lucide-react";
 import { toast } from "sonner";
-import { downloadHTMLFragmentAsPDF } from "@/lib/pdf-native-exporter";
+import { generatePdfDocument, pdfFileNames } from "@/lib/pdf/pdf-service";
 import { dateBR, dateTimeBR } from "@/lib/format";
 import { ACCEPT_ATTR, uploadImage, validateImageFile } from "@/lib/image-upload";
 import { PHOTO_CATEGORIES, categoryMeta, stepLabel, type WorkPhoto } from "@/lib/photo-categories";
@@ -292,14 +292,12 @@ export function WorkPhotosSection({
       })
       .join("");
 
-    await downloadHTMLFragmentAsPDF(
-      `<h1>Anexo Fotográfico da Obra (${list.length} foto${list.length > 1 ? "s" : ""})</h1><div class="grid">${cards}</div>`,
-      "anexo-fotografico-da-obra",
-      {
-        title: "Anexo Fotografico da Obra",
-        css: ".grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;page-break-inside:avoid}.card img{width:100%;height:220px;object-fit:cover;display:block;background:#0f172a}.meta{padding:8px;font-size:11px;display:flex;flex-direction:column;gap:2px}.meta p{margin:4px 0 0;font-size:11px}",
-      }
-    );
+    await generatePdfDocument({
+      html: `<h1>Anexo Fotográfico da Obra (${list.length} foto${list.length > 1 ? "s" : ""})</h1><div class="grid">${cards}</div>`,
+      fileName: pdfFileNames.report("Fotografico", projectId || clientId || "Obra"),
+      title: "Anexo Fotografico da Obra",
+      css: ".grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;page-break-inside:avoid}.card img{width:100%;height:220px;object-fit:cover;display:block;background:#0f172a}.meta{padding:8px;font-size:11px;display:flex;flex-direction:column;gap:2px}.meta p{margin:4px 0 0;font-size:11px}",
+    });
   };
 
   return (

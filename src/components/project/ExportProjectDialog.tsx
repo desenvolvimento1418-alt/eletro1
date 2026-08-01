@@ -16,7 +16,7 @@ import {
 } from "@/lib/project-pdf-template";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { downloadNativePDF } from "@/lib/pdf-native-exporter";
+import { generatePdfDocument, pdfFileNames } from "@/lib/pdf/pdf-service";
 
 interface ExportProjectDialogProps {
   open: boolean;
@@ -44,6 +44,7 @@ export function ExportProjectDialog({
   const [downloading, setDownloading] = useState(false);
 
   const cleanProjectName = (project?.name || "projeto").toLowerCase().replace(/[^a-z0-9]/g, "_");
+  const clientName = project?.client?.name ?? project?.client_name ?? null;
 
   const handleDownloadJSON = () => {
     const dataStr = JSON.stringify(
@@ -73,10 +74,12 @@ export function ExportProjectDialog({
         tipoDocumento: docType,
       });
 
-      const fileName = `${docType}_${cleanProjectName}_${new Date().toISOString().split("T")[0]}.pdf`;
-      await downloadNativePDF({
-        htmlContent,
-        fileName,
+      await generatePdfDocument({
+        html: htmlContent,
+        fileName:
+          docType === "projeto_completo"
+            ? pdfFileNames.project(clientName, project?.name)
+            : pdfFileNames.generic(docType, project?.name, clientName),
         title: docType.replace("_", " ").toUpperCase(),
       });
       onOpenChange(false);
@@ -94,9 +97,12 @@ export function ExportProjectDialog({
         data: { project, profile, rooms, points, circuits, budgets },
         tipoDocumento: selectedType,
       });
-      await downloadNativePDF({
-        htmlContent,
-        fileName: `${selectedType}_${cleanProjectName}_${new Date().toISOString().split("T")[0]}.pdf`,
+      await generatePdfDocument({
+        html: htmlContent,
+        fileName:
+          selectedType === "projeto_completo"
+            ? pdfFileNames.project(clientName, project?.name)
+            : pdfFileNames.generic(selectedType, project?.name, clientName),
         title: selectedType.replace(/_/g, " ").toUpperCase(),
       });
       onOpenChange(false);

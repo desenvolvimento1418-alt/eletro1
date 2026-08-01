@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FileDown } from "lucide-react";
 import { toast } from "sonner";
-import { downloadNativePDF } from "@/lib/pdf-native-exporter";
+import { generatePdfDocument, pdfFileNames } from "@/lib/pdf/pdf-service";
 import { buildServiceOrderHTML } from "@/lib/service-order-pdf";
 import { categoryMeta } from "@/lib/photo-categories";
 import type { ServiceOrderRow } from "@/hooks/useServiceOrders";
@@ -66,14 +66,14 @@ export function ServiceOrderExportDialog({ order, items, rooms, points }: Props)
           room_name: p.room_name,
         })),
       });
-      await downloadNativePDF({
-        htmlContent: html,
-        fileName: `${order.os_number}.pdf`,
+      await generatePdfDocument({
+        html,
+        fileName: pdfFileNames.serviceOrder(order.os_number, (order as any).client?.name),
         title: `Ordem de Serviço ${order.os_number}`,
       });
       setOpen(false);
-    } catch (e) {
-      toast.error((e as Error).message);
+    } catch {
+      // erro já reportado pelo serviço de PDF
     } finally {
       setBusy(false);
     }

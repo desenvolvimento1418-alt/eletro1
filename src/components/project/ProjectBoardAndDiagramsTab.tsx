@@ -15,7 +15,7 @@ import {
   Download,
 } from "lucide-react";
 import { toast } from "sonner";
-import { downloadNativePDF } from "@/lib/pdf-native-exporter";
+import { generatePdfDocument } from "@/lib/pdf/pdf-service";
 import { Circuit } from "@/lib/circuit-calculator";
 import { BoardConfig } from "@/lib/board-calculator";
 import {
@@ -79,8 +79,8 @@ export function ProjectBoardAndDiagramsTab({
         data: { project, profile, rooms, points, circuits, budgets },
         tipoDocumento: selectedDocType,
       });
-      await downloadNativePDF({
-        htmlContent,
+      await generatePdfDocument({
+        html: htmlContent,
         fileName: `${selectedDocType}_${(project?.name || "projeto").toLowerCase().replace(/[^a-z0-9]+/g, "_")}`,
         title: selectedDocType.replace(/_/g, " ").toUpperCase(),
       });
