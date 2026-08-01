@@ -13,6 +13,7 @@ import { MotorSolarTab } from "@/components/calculator/MotorSolarTab";
 import { InspectionChecklistTab } from "@/components/calculator/InspectionChecklistTab";
 import { MaterialQuotationTab } from "@/components/calculator/MaterialQuotationTab";
 import { GroundingTab } from "@/components/calculator/GroundingTab";
+import { PricingTab } from "@/components/calculator/PricingTab";
 
 export const Route = createFileRoute("/_authenticated/calculator")({
   head: () => ({ meta: [{ title: "Calculadora & Guia NBR 5410 — Ajuda Eletricista Pro" }] }),
