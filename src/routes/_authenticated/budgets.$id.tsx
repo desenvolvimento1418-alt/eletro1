@@ -97,6 +97,8 @@ function BudgetDetail() {
 
       <BudgetShareDialog open={shareOpen} onOpenChange={setShareOpen} budget={b} />
 
+      <BudgetVersionsPanel budgetId={id} />
+
       <BudgetHistoryPanel budgetId={id} />
 
       {bData.showCalculationMemory && <BudgetCalculationMemory items={bData.items} />}
