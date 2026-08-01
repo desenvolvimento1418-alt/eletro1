@@ -3,10 +3,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase as supabaseClient } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { logOSEvent } from "@/hooks/useServiceOrders";
+import type { OSChecklistItem } from "@/lib/service-order";
 
 const supabase = supabaseClient as any;
 
 export type HubScopeKind = "os" | "project" | "work";
+
+export type WorkClosurePayload = {
+  serviceResults: Record<string, { state: "concluido" | "parcial" | "nao_executado"; reason: string }>;
+  checklist: OSChecklistItem[];
+  notes: { technical: string; recommendations: string; maintenance: string; pending: string };
+  signatures: { clientName: string; clientData: string | null; workerName: string; workerData: string | null };
+  payment: { amount: number; method: string; notes?: string } | null;
+  warranty: { months: number; terms: string };
+};
 
 export type HubItem = {
   id: string;
@@ -375,6 +385,129 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
     onError: (e: unknown) => toast.error((e as Error).message),
   });
 
+  /** Encerramento padronizado da obra (Assistente de Encerramento). */
+  const finalizeWork = useMutation({
+    mutationFn: async (payload: WorkClosurePayload) => {
+      const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id;
+      const now = new Date().toISOString();
+
+      const doneIds = Object.entries(payload.serviceResults)
+        .filter(([, r]) => r.state === "concluido")
+        .map(([sid]) => sid);
+
+      const pendingList = Object.entries(payload.serviceResults)
+        .filter(([, r]) => r.state !== "concluido")
+        .map(([sid, r]) => {
+          const label = itemsQuery.data?.find((i) => i.id === sid)?.description ?? "Serviço";
+          return `${r.state === "parcial" ? "Parcialmente concluído" : "Não executado"}: ${label} — ${r.reason}`;
+        });
+
+      // 1. Ordem de Serviço: conferência, checklist, observações, assinaturas e garantia
+      if (orderId) {
+        const update: Record<string, unknown> = {
+          status: "concluida",
+          completed_services: doneIds,
+          execution_checklist: payload.checklist,
+          technical_notes: payload.notes.technical || null,
+          pending_items: [pendingList.join("\n"), payload.notes.pending].filter(Boolean).join("\n") || null,
+          occurrences: [payload.notes.recommendations, payload.notes.maintenance].filter(Boolean).join("\n") || null,
+          warranty_months: payload.warranty.months,
+          warranty_terms: payload.warranty.terms || null,
+        };
+        if (payload.payment?.method) update['payment_method'] = payload.payment.method;
+        if (payload.signatures.clientData) {
+          update['client_signature_name'] = payload.signatures.clientName;
+          update['client_signature_data'] = payload.signatures.clientData;
+          update['client_signed_at'] = now;
+        }
+        if (payload.signatures.workerData) {
+          update['worker_signature_name'] = payload.signatures.workerName;
+          update['worker_signature_data'] = payload.signatures.workerData;
+          update['worker_signed_at'] = now;
+        }
+        const { error } = await supabase.from("service_orders").update(update).eq("id", orderId);
+        if (error) throw error;
+
+        if (payload.signatures.clientData)
+          await logOSEvent(orderId, "signed_client", `Cliente ${payload.signatures.clientName} assinou o encerramento.`);
+        if (payload.signatures.workerData)
+          await logOSEvent(orderId, "signed_worker", `Responsável ${payload.signatures.workerName} assinou o encerramento.`);
+        await logOSEvent(orderId, "finished", "Obra encerrada pelo Assistente de Encerramento.");
+      }
+
+      // 2. Justificativas viram ocorrências rastreáveis
+      for (const [sid, r] of Object.entries(payload.serviceResults)) {
+        if (r.state === "concluido") continue;
+        const label = itemsQuery.data?.find((i) => i.id === sid)?.description ?? "Serviço";
+        await supabase.from("work_occurrences").insert({
+          user_id: uid,
+          project_id: projectId,
+          work_id: workId,
+          service_order_id: orderId,
+          budget_id: budgetId,
+          kind: r.state === "parcial" ? "problema_tecnico" : "geral",
+          description: `${r.state === "parcial" ? "⚠ Parcialmente concluído" : "✖ Não executado"} — ${label}: ${r.reason}`,
+          responsible: ctx?.work?.assignee ?? ctx?.order?.electrician ?? null,
+        });
+      }
+
+      // 3. Pagamento informado no encerramento
+      if (payload.payment && payload.payment.amount > 0) {
+        const { error } = await supabase.from("work_payments").insert({
+          user_id: uid,
+          project_id: projectId,
+          client_id: ctx?.client?.id ?? null,
+          budget_id: budgetId,
+          service_order_id: orderId,
+          work_id: workId,
+          amount: payload.payment.amount,
+          method: payload.payment.method,
+          paid_at: now.slice(0, 10),
+          notes: payload.payment.notes ?? "Recebimento no encerramento da obra",
+        });
+        if (error) throw error;
+      }
+
+      // 4. Cronômetro e agenda
+      if (workId) {
+        if (ctx?.work?.timer_state !== "finished") {
+          await supabase.from("work_time_events").insert({
+            user_id: uid,
+            work_id: workId,
+            event_type: "finish",
+            note: "Encerramento da obra concluído pelo assistente.",
+            occurred_at: now,
+          });
+        }
+        await supabase
+          .from("work_schedules")
+          .update({ status: "concluida", timer_state: "finished", finished_at: now })
+          .eq("id", workId);
+      }
+
+      // 5. Projeto e orçamento
+      if (projectId) {
+        await supabase.from("projects").update({ status: "concluido" }).eq("id", projectId);
+        await supabase.from("project_history").insert({
+          user_id: uid,
+          project_id: projectId,
+          action: "Obra encerrada",
+          details: `Encerramento padronizado concluído em ${now}.`,
+        });
+      }
+      if (budgetId) await supabase.from("budgets").update({ status: "concluido" }).eq("id", budgetId);
+    },
+    onSuccess: () => {
+      invalidateAll();
+      qc.invalidateQueries({ queryKey: ["work-schedules"] });
+      qc.invalidateQueries({ queryKey: ["work-time-events"] });
+      qc.invalidateQueries({ queryKey: ["projects"] });
+      toast.success("Obra encerrada e documentada ✔");
+    },
+    onError: (e: unknown) => toast.error((e as Error).message),
+  });
+
   const items = itemsQuery.data ?? [];
   const materials = useMemo(() => items.filter((i) => i.item_kind === "material"), [items]);
   const services = useMemo(() => items.filter((i) => i.item_kind !== "material"), [items]);
@@ -404,6 +537,7 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
     deletePayment,
     patchOrder,
     patchWork,
+    finalizeWork,
     invalidateAll,
   };
 }
