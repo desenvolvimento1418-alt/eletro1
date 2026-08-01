@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, redirect, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Zap, LayoutDashboard, Users, FolderKanban, Package, Wrench, Layers3, FileText, Settings, LogOut, Menu, X, Calculator, Tag, Smartphone, Repeat, Camera, Bell } from "lucide-react";
+import { Zap, LayoutDashboard, Users, FolderKanban, Package, Wrench, Layers3, FileText, Settings, LogOut, Menu, X, Calculator, Tag, Smartphone, Repeat, Camera, Bell, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
