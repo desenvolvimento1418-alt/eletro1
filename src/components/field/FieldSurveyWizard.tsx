@@ -516,21 +516,33 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
     try {
       const user = (await supabase.auth.getUser()).data.user!;
 
-      // 1. Create or find Client
-      let clientId: string | null = null;
-      if (clientName.trim()) {
+      // 1. Reuse existing client or create a new one
+      let clientId: string | null = client.id;
+      if (!clientId && clientName.trim()) {
         const { data: cData } = await supabase
           .from("clients")
           .insert({
             user_id: user.id,
             name: clientName.trim(),
             phone: clientPhone || null,
+            whatsapp: clientPhone || null,
+            email: client.email || null,
+            document: client.document || null,
             address: clientAddress || null,
+            notes: client.notes || null,
           })
           .select("id")
           .single();
         if (cData) clientId = cData.id;
+      } else if (clientId) {
+        // keep the existing record up to date with anything adjusted in field
+        await supabase
+          .from("clients")
+          .update({ address: clientAddress || null })
+          .eq("id", clientId);
       }
+      qc.invalidateQueries({ queryKey: ["field-clients-picker"] });
+
 
       // 2. Create Project
       const { data: pData, error: pErr } = await supabase
