@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Printer } from "lucide-react";
 import { dateBR } from "@/lib/format";
-import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
+import { generatePdfFromElement } from "@/lib/pdf/pdf-service";
 
 interface WarrantyDialogProps {
   open: boolean;
@@ -21,7 +21,7 @@ export function WarrantyDialog({
   budgetTitle,
 }: WarrantyDialogProps) {
   const handlePrint = () =>
-    downloadElementAsPDF("warranty-print-area", `garantia-${clientName || "cliente"}`, {
+    generatePdfFromElement("warranty-print-area", `garantia-${clientName || "cliente"}`, {
       title: "Termo de Garantia",
       css: "body{padding:28px;line-height:1.6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}",
     });

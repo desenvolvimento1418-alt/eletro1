@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Button } from "@/components/ui/button";
 import { Receipt, Printer } from "lucide-react";
 import { brl, dateBR } from "@/lib/format";
-import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
+import { generatePdfFromElement } from "@/lib/pdf/pdf-service";
 
 interface ReceiptDialogProps {
   open: boolean;
@@ -22,7 +22,7 @@ export function ReceiptDialog({
   grandTotal,
 }: ReceiptDialogProps) {
   const handlePrint = () =>
-    downloadElementAsPDF("receipt-print-area", `recibo-${clientName || "cliente"}`, {
+    generatePdfFromElement("receipt-print-area", `recibo-${clientName || "cliente"}`, {
       title: "Recibo",
       css: "body{padding:24px}",
     });

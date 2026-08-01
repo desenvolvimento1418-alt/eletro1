@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
+import { generatePdfFromElement } from "@/lib/pdf/pdf-service";
 import { Printer, MessageCircle, ClipboardCheck, Network, Zap, Shield, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import type { Circuit } from "@/lib/circuit-calculator";
@@ -72,7 +72,7 @@ export function ProjectDiagramTab({
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </Button>
           <Button variant="outline" size="sm" onClick={() =>
-              downloadElementAsPDF("diagram-print-area", `diagrama-unifilar-${project?.name || "projeto"}`, {
+              generatePdfFromElement("diagram-print-area", `diagrama-unifilar-${project?.name || "projeto"}`, {
                 title: "Diagrama Unifilar",
                 css: ".no-print{display:none!important}",
               })

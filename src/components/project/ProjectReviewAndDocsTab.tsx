@@ -19,7 +19,7 @@ import {
 import { ProjectBudgetsTab } from "@/components/project/ProjectBudgetsTab";
 import { ProjectHistoryTab } from "@/components/project/ProjectHistoryTab";
 import { toast } from "sonner";
-import { downloadNativePDF } from "@/lib/pdf-native-exporter";
+import { generatePdfDocument } from "@/lib/pdf/pdf-service";
 
 interface ProjectReviewAndDocsTabProps {
   project: any;
@@ -65,8 +65,8 @@ export function ProjectReviewAndDocsTab({
     setGeneratingDoc(true);
     try {
       const htmlContent = gerarDocumento({ data: pdfData, tipoDocumento });
-      await downloadNativePDF({
-        htmlContent,
+      await generatePdfDocument({
+        html: htmlContent,
         fileName: docFileName(tipoDocumento),
         title: tipoDocumento.replace(/_/g, " ").toUpperCase(),
       });
@@ -90,7 +90,7 @@ export function ProjectReviewAndDocsTab({
     try {
       for (const item of documentTypes) {
         const htmlContent = gerarDocumento({ data: pdfData, tipoDocumento: item.tipo });
-        await downloadNativePDF({ htmlContent, fileName: docFileName(item.tipo), title: item.name });
+        await generatePdfDocument({ html: htmlContent, fileName: docFileName(item.tipo), title: item.name });
       }
       toast.success("Todos os 5 documentos foram baixados em PDF!");
     } catch (e: any) {

@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Camera, Image as ImageIcon, Trash2, Plus, Upload, Printer, CheckSquare, Square, User, MapPin, Download, Pencil, Save } from "lucide-react";
 import { toast } from "sonner";
-import { downloadHTMLFragmentAsPDF } from "@/lib/pdf-native-exporter";
+import { generatePdfDocument } from "@/lib/pdf/pdf-service";
 import { dateBR, dateTimeBR } from "@/lib/format";
 import { ACCEPT_ATTR, uploadImage, validateImageFile } from "@/lib/image-upload";
 import { PHOTO_CATEGORIES, categoryMeta, stepLabel, type WorkPhoto } from "@/lib/photo-categories";
@@ -292,8 +292,8 @@ export function WorkPhotosSection({
       })
       .join("");
 
-    await downloadHTMLFragmentAsPDF(
-      `<h1>Anexo Fotográfico da Obra (${list.length} foto${list.length > 1 ? "s" : ""})</h1><div class="grid">${cards}</div>`,
+    await generatePdfDocument({
+      html: `<h1>Anexo Fotográfico da Obra (${list.length} foto${list.length > 1 ? "s" : ""})</h1><div class="grid">${cards}</div>`,
       "anexo-fotografico-da-obra",
       {
         title: "Anexo Fotografico da Obra",

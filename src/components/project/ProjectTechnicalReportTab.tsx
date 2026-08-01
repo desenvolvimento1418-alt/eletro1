@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Printer, FileText, CheckCircle2, Zap, ShieldCheck, UserCheck } from "lucide-react";
-import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
+import { generatePdfFromElement } from "@/lib/pdf/pdf-service";
 import { POINT_TYPES, PROPERTY_TYPES, getOutletModuleMultiplier, dateBR } from "@/lib/format";
 
 interface ProjectTechnicalReportTabProps {
@@ -26,7 +26,7 @@ export function ProjectTechnicalReportTab({
   suggestedMainBreaker,
 }: ProjectTechnicalReportTabProps) {
   const handlePrint = () =>
-    downloadElementAsPDF("tech-report-print-area", `memorial-tecnico-${project?.name || "projeto"}`, {
+    generatePdfFromElement("tech-report-print-area", `memorial-tecnico-${project?.name || "projeto"}`, {
       title: "Memorial Descritivo Tecnico",
       css: ".no-print{display:none!important}",
     });

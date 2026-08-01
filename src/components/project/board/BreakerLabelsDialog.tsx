@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import { Button } from "@/components/ui/button";
 import { Tag, Printer } from "lucide-react";
 import { Circuit } from "@/lib/circuit-calculator";
-import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
+import { generatePdfFromElement } from "@/lib/pdf/pdf-service";
 
 interface BreakerLabelsDialogProps {
   open: boolean;
@@ -20,7 +20,7 @@ export function BreakerLabelsDialog({
   mainBreakerA = 50,
 }: BreakerLabelsDialogProps) {
   const handlePrint = () =>
-    downloadElementAsPDF("labels-print-area", `etiquetas-quadro-${projectName || "qdf"}`, {
+    generatePdfFromElement("labels-print-area", `etiquetas-quadro-${projectName || "qdf"}`, {
       title: "Etiquetas do Quadro QDF",
       css: ".label-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.label-card{border:2px solid #000;border-radius:6px;padding:6px;text-align:center;page-break-inside:avoid}.code{font-size:16px;font-weight:900;background:#000;color:#fff;padding:2px 6px;border-radius:4px;display:inline-block}.title{font-size:11px;font-weight:bold;margin-top:4px}.spec{font-size:9px;color:#333;margin-top:2px}",
     });
