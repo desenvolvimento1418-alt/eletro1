@@ -3,6 +3,12 @@ import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  FieldClientStep,
+  EMPTY_FIELD_CLIENT,
+  type FieldClientData,
+} from "@/components/field/FieldClientStep";
+
+import {
   Card,
   CardContent,
   CardHeader,
@@ -134,9 +140,11 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
   const [step, setStep] = useState<number>(initialStep);
 
   // Step 1: Cliente & Visita
-  const [clientName, setClientName] = useState("");
-  const [clientPhone, setClientPhone] = useState("");
-  const [clientAddress, setClientAddress] = useState("");
+  const [client, setClient] = useState<FieldClientData>({ ...EMPTY_FIELD_CLIENT });
+  const clientName = client.name;
+  const clientPhone = client.phone;
+  const clientAddress = client.address;
+
   const [visitDate, setVisitDate] = useState(
     new Date().toISOString().split("T")[0]
   );
@@ -508,21 +516,33 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
     try {
       const user = (await supabase.auth.getUser()).data.user!;
 
-      // 1. Create or find Client
-      let clientId: string | null = null;
-      if (clientName.trim()) {
+      // 1. Reuse existing client or create a new one
+      let clientId: string | null = client.id;
+      if (!clientId && clientName.trim()) {
         const { data: cData } = await supabase
           .from("clients")
           .insert({
             user_id: user.id,
             name: clientName.trim(),
             phone: clientPhone || null,
+            whatsapp: clientPhone || null,
+            email: client.email || null,
+            document: client.document || null,
             address: clientAddress || null,
+            notes: client.notes || null,
           })
           .select("id")
           .single();
         if (cData) clientId = cData.id;
+      } else if (clientId) {
+        // keep the existing record up to date with anything adjusted in field
+        await supabase
+          .from("clients")
+          .update({ address: clientAddress || null })
+          .eq("id", clientId);
       }
+      qc.invalidateQueries({ queryKey: ["field-clients-picker"] });
+
 
       // 2. Create Project
       const { data: pData, error: pErr } = await supabase
@@ -711,28 +731,9 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
           </CardHeader>
 
           <CardContent className="p-4 space-y-3">
-            <div>
-              <Label className="text-xs font-bold">Nome do Cliente*</Label>
-              <Input
-                required
-                value={clientName}
-                onChange={(e) => setClientName(e.target.value)}
-                placeholder="Ex: João da Silva"
-                className="h-10 text-xs rounded-xl mt-1"
-              />
-            </div>
+            <FieldClientStep value={client} onChange={setClient} />
 
             <div className="grid grid-cols-2 gap-2">
-              <div>
-                <Label className="text-xs font-bold">Telefone / WhatsApp</Label>
-                <Input
-                  value={clientPhone}
-                  onChange={(e) => setClientPhone(e.target.value)}
-                  placeholder="(11) 99999-8888"
-                  className="h-10 text-xs rounded-xl mt-1"
-                />
-              </div>
-
               <div>
                 <Label className="text-xs font-bold">Data da Visita</Label>
                 <Input
@@ -742,17 +743,18 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
                   className="h-10 text-xs rounded-xl mt-1"
                 />
               </div>
+
+              <div>
+                <Label className="text-xs font-bold">Endereço da Obra</Label>
+                <Input
+                  value={clientAddress}
+                  onChange={(e) => setClient({ ...client, address: e.target.value })}
+                  placeholder="Rua, número e bairro"
+                  className="h-10 text-xs rounded-xl mt-1"
+                />
+              </div>
             </div>
 
-            <div>
-              <Label className="text-xs font-bold">Endereço da Obra</Label>
-              <Input
-                value={clientAddress}
-                onChange={(e) => setClientAddress(e.target.value)}
-                placeholder="Rua, número e bairro"
-                className="h-10 text-xs rounded-xl mt-1"
-              />
-            </div>
 
             <div>
               <Label className="text-xs font-bold">Serviços da Obra</Label>
