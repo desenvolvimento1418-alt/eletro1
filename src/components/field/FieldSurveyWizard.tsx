@@ -713,28 +713,9 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
           </CardHeader>
 
           <CardContent className="p-4 space-y-3">
-            <div>
-              <Label className="text-xs font-bold">Nome do Cliente*</Label>
-              <Input
-                required
-                value={clientName}
-                onChange={(e) => setClientName(e.target.value)}
-                placeholder="Ex: João da Silva"
-                className="h-10 text-xs rounded-xl mt-1"
-              />
-            </div>
+            <FieldClientStep value={client} onChange={setClient} />
 
             <div className="grid grid-cols-2 gap-2">
-              <div>
-                <Label className="text-xs font-bold">Telefone / WhatsApp</Label>
-                <Input
-                  value={clientPhone}
-                  onChange={(e) => setClientPhone(e.target.value)}
-                  placeholder="(11) 99999-8888"
-                  className="h-10 text-xs rounded-xl mt-1"
-                />
-              </div>
-
               <div>
                 <Label className="text-xs font-bold">Data da Visita</Label>
                 <Input
@@ -744,17 +725,18 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
                   className="h-10 text-xs rounded-xl mt-1"
                 />
               </div>
+
+              <div>
+                <Label className="text-xs font-bold">Endereço da Obra</Label>
+                <Input
+                  value={clientAddress}
+                  onChange={(e) => setClient({ ...client, address: e.target.value })}
+                  placeholder="Rua, número e bairro"
+                  className="h-10 text-xs rounded-xl mt-1"
+                />
+              </div>
             </div>
 
-            <div>
-              <Label className="text-xs font-bold">Endereço da Obra</Label>
-              <Input
-                value={clientAddress}
-                onChange={(e) => setClientAddress(e.target.value)}
-                placeholder="Rua, número e bairro"
-                className="h-10 text-xs rounded-xl mt-1"
-              />
-            </div>
 
             <div>
               <Label className="text-xs font-bold">Serviços da Obra</Label>
