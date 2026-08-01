@@ -294,12 +294,10 @@ export function WorkPhotosSection({
 
     await generatePdfDocument({
       html: `<h1>Anexo Fotográfico da Obra (${list.length} foto${list.length > 1 ? "s" : ""})</h1><div class="grid">${cards}</div>`,
-      "anexo-fotografico-da-obra",
-      {
-        title: "Anexo Fotografico da Obra",
-        css: ".grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;page-break-inside:avoid}.card img{width:100%;height:220px;object-fit:cover;display:block;background:#0f172a}.meta{padding:8px;font-size:11px;display:flex;flex-direction:column;gap:2px}.meta p{margin:4px 0 0;font-size:11px}",
-      }
-    );
+      fileName: pdfFileNames.report("Fotografico", clientName ?? projectId ?? "obra"),
+      title: "Anexo Fotografico da Obra",
+      css: ".grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;page-break-inside:avoid}.card img{width:100%;height:220px;object-fit:cover;display:block;background:#0f172a}.meta{padding:8px;font-size:11px;display:flex;flex-direction:column;gap:2px}.meta p{margin:4px 0 0;font-size:11px}",
+    });
   };
 
   return (
