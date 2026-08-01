@@ -39,6 +39,8 @@ export const Route = createFileRoute("/_authenticated/notifications")({
 const TABS: { key: NotificationFilter; label: string }[] = [
   { key: "todos", label: "Todos" },
   { key: "aprovados", label: "Aprovados" },
+  { key: "assinados", label: "Assinados" },
+  { key: "alteracoes", label: "Alterações" },
   { key: "reprovados", label: "Reprovados" },
   { key: "visualizados", label: "Visualizados" },
   { key: "pendentes", label: "Pendentes" },
@@ -90,6 +92,8 @@ function NotificationsPage() {
     () => ({
       todos: all.length,
       aprovados: all.filter((e) => eventCategory(e) === "aprovados").length,
+      assinados: all.filter((e) => eventCategory(e) === "assinados").length,
+      alteracoes: all.filter((e) => eventCategory(e) === "alteracoes").length,
       reprovados: all.filter((e) => eventCategory(e) === "reprovados").length,
       visualizados: all.filter((e) => eventCategory(e) === "visualizados").length,
       pendentes: all.filter((e) => isAwaitingAnswer(e)).length,

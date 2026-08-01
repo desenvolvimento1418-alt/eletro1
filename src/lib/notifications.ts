@@ -18,6 +18,8 @@ export type NotificationEvent = {
 
 export const NOTIFICATION_META: Record<string, { icon: string; label: string }> = {
   approved: { icon: "✅", label: "Cliente aprovou orçamento" },
+  signed: { icon: "✍️", label: "Cliente assinou digitalmente" },
+  change_requested: { icon: "✎", label: "Cliente solicitou alteração" },
   rejected: { icon: "❌", label: "Cliente reprovou orçamento" },
   viewed: { icon: "👁", label: "Cliente visualizou orçamento" },
   sent: { icon: "📤", label: "Orçamento enviado ao cliente" },
@@ -41,13 +43,17 @@ export const BUDGET_STATUS_LABELS: Record<string, string> = {
 export type NotificationFilter =
   | "todos"
   | "aprovados"
+  | "assinados"
   | "reprovados"
+  | "alteracoes"
   | "visualizados"
   | "pendentes";
 
 export function eventCategory(ev: NotificationEvent): NotificationFilter {
   if (ev.eventType === "approved") return "aprovados";
+  if (ev.eventType === "signed") return "assinados";
   if (ev.eventType === "rejected") return "reprovados";
+  if (ev.eventType === "change_requested") return "alteracoes";
   if (ev.eventType === "viewed") return "visualizados";
   return "pendentes";
 }
@@ -117,7 +123,7 @@ export async function fetchNotifications(): Promise<NotificationEvent[]> {
 }
 
 export type DispatchPayload = {
-  eventType: "viewed" | "approved" | "rejected";
+  eventType: "viewed" | "approved" | "rejected" | "signed" | "change_requested";
   budgetId: string;
   budgetTitle: string;
   clientName?: string | null;

@@ -17,6 +17,7 @@ import { BudgetTermsAndNotes } from "@/components/budget/BudgetTermsAndNotes";
 import { BudgetDialogsGroup } from "@/components/budget/BudgetDialogsGroup";
 import { BudgetShareDialog } from "@/components/budget/BudgetShareDialog";
 import { BudgetHistoryPanel } from "@/components/budget/BudgetHistoryPanel";
+import { BudgetVersionsPanel } from "@/components/budget/BudgetVersionsPanel";
 import { Button } from "@/components/ui/button";
 import { Camera } from "lucide-react";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
@@ -97,6 +98,8 @@ function BudgetDetail() {
 
       <BudgetShareDialog open={shareOpen} onOpenChange={setShareOpen} budget={b} />
 
+      <BudgetVersionsPanel budgetId={id} />
+
       <BudgetHistoryPanel budgetId={id} />
 
       {bData.showCalculationMemory && <BudgetCalculationMemory items={bData.items} />}
@@ -161,6 +164,11 @@ function BudgetDetail() {
         <BudgetSignatureBlock
           companyName={bData.profile?.company_name || bData.profile?.full_name}
           clientName={b.clients?.name}
+          signatureData={(b as any).signature_data}
+          signatureName={(b as any).signature_name}
+          signedAt={(b as any).signed_at}
+          signatureIp={(b as any).signature_ip}
+          status={b.status}
         />
       </div>
 

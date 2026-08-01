@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { brl } from "@/lib/format";
 import { recalcBudgetTotals } from "@/lib/budget-engine";
+import { createBudgetVersion } from "@/lib/budget-lifecycle";
 
 const ALLOWED_BUDGET_COLUMNS = [
   "title",
@@ -121,7 +122,18 @@ export function useBudgetDetail(id: string) {
   });
 
   const b = budget.data;
-  const locked = b && ["enviado", "visualizado", "aprovado", "finalizado"].includes(b.status);
+  const locked =
+    b &&
+    [
+      "enviado",
+      "visualizado",
+      "em_negociacao",
+      "revisao_solicitada",
+      "aprovado",
+      "assinado",
+      "finalizado",
+      "concluido",
+    ].includes(b.status);
 
   // Mutations
   const updateBudget = useMutation({
@@ -233,70 +245,12 @@ export function useBudgetDetail(id: string) {
   const createNewVersion = useMutation({
     mutationFn: async () => {
       if (!b) return;
-      const user = (await supabase.auth.getUser()).data.user!;
-      const { data: newB, error: bErr } = await supabase
-        .from("budgets")
-        .insert({
-          user_id: user.id,
-          project_id: b.project_id || null,
-          client_id: b.client_id || null,
-          title: b.title,
-          version: Number(b.version) + 1,
-          status: "rascunho",
-          kind: b.kind,
-          materials_total: b.materials_total,
-          services_total: b.services_total,
-          grand_total: b.grand_total,
-          discount_type: b.discount_type,
-          discount_value: b.discount_value,
-          extra_cost: b.extra_cost,
-          extra_cost_label: b.extra_cost_label,
-          payment_terms: b.payment_terms,
-          observations: b.observations,
-          validity_days: b.validity_days,
-        } as any)
-        .select("id")
-        .single();
-
-      if (bErr || !newB) throw bErr ?? new Error("Erro ao criar nova versão.");
-
-      if (items.data && items.data.length > 0) {
-        const itemCopies = items.data.map((it) => ({
-          user_id: user.id,
-          budget_id: newB.id,
-          item_kind: it.item_kind,
-          ref_id: it.ref_id,
-          description: it.description,
-          unit: it.unit,
-          quantity: it.quantity,
-          unit_price: it.unit_price,
-          total: it.total,
-          origin: "manual",
-          sort_order: it.sort_order,
-          supplied_by: it.supplied_by,
-        }));
-        await supabase.from("budget_items").insert(itemCopies);
-      }
-
-      // Revoga token e marca versão anterior como cancelada (preserva histórico)
-      await supabase
-        .from("budgets")
-        .update({ token_revoked: true, status: "cancelado" } as any)
-        .eq("id", id);
-
-      await supabase.from("budget_events").insert({
-        budget_id: id,
-        user_id: user.id,
-        event_type: "cancelled",
-        actor: "professional",
-        metadata: { reason: "nova_versao", new_budget_id: newB.id },
-      } as any);
-
-      return newB.id;
+      return await createBudgetVersion(id);
     },
     onSuccess: (newId) => {
       qc.invalidateQueries({ queryKey: ["budgets"] });
-      toast.success("Nova versão criada. Link anterior invalidado.");
+      qc.invalidateQueries({ queryKey: ["budget-versions"] });
+      toast.success("Nova versão criada. A versão anterior foi preservada no histórico.");
       if (newId) navigate({ to: "/budgets/$id", params: { id: newId } });
     },
     onError: (e: any) => toast.error(e.message),

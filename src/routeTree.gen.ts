@@ -27,6 +27,7 @@ import { Route as AuthenticatedClientsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedCalculatorRouteImport } from './routes/_authenticated/calculator'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects/index'
 import { Route as AuthenticatedBudgetsIndexRouteImport } from './routes/_authenticated/budgets/index'
+import { Route as ApiPublicBudgetSignRouteImport } from './routes/api/public/budget-sign'
 import { Route as ApiPublicBudgetNotifyRouteImport } from './routes/api/public/budget-notify'
 import { Route as AuthenticatedProjectsIdRouteImport } from './routes/_authenticated/projects.$id'
 import { Route as AuthenticatedBudgetsIdRouteImport } from './routes/_authenticated/budgets.$id'
@@ -125,6 +126,11 @@ const AuthenticatedBudgetsIndexRoute =
     path: '/budgets/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicBudgetSignRoute = ApiPublicBudgetSignRouteImport.update({
+  id: '/api/public/budget-sign',
+  path: '/api/public/budget-sign',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicBudgetNotifyRoute = ApiPublicBudgetNotifyRouteImport.update({
   id: '/api/public/budget-notify',
   path: '/api/public/budget-notify',
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/budgets/$id': typeof AuthenticatedBudgetsIdRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/api/public/budget-notify': typeof ApiPublicBudgetNotifyRoute
+  '/api/public/budget-sign': typeof ApiPublicBudgetSignRoute
   '/budgets/': typeof AuthenticatedBudgetsIndexRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
 }
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/budgets/$id': typeof AuthenticatedBudgetsIdRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/api/public/budget-notify': typeof ApiPublicBudgetNotifyRoute
+  '/api/public/budget-sign': typeof ApiPublicBudgetSignRoute
   '/budgets': typeof AuthenticatedBudgetsIndexRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
 }
@@ -206,6 +214,7 @@ export interface FileRoutesById {
   '/_authenticated/budgets/$id': typeof AuthenticatedBudgetsIdRoute
   '/_authenticated/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/api/public/budget-notify': typeof ApiPublicBudgetNotifyRoute
+  '/api/public/budget-sign': typeof ApiPublicBudgetSignRoute
   '/_authenticated/budgets/': typeof AuthenticatedBudgetsIndexRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
 }
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/budgets/$id'
     | '/projects/$id'
     | '/api/public/budget-notify'
+    | '/api/public/budget-sign'
     | '/budgets/'
     | '/projects/'
   fileRoutesByTo: FileRoutesByTo
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/budgets/$id'
     | '/projects/$id'
     | '/api/public/budget-notify'
+    | '/api/public/budget-sign'
     | '/budgets'
     | '/projects'
   id:
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/_authenticated/budgets/$id'
     | '/_authenticated/projects/$id'
     | '/api/public/budget-notify'
+    | '/api/public/budget-sign'
     | '/_authenticated/budgets/'
     | '/_authenticated/projects/'
   fileRoutesById: FileRoutesById
@@ -287,6 +299,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   OrcamentoTokenRoute: typeof OrcamentoTokenRoute
   ApiPublicBudgetNotifyRoute: typeof ApiPublicBudgetNotifyRoute
+  ApiPublicBudgetSignRoute: typeof ApiPublicBudgetSignRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -417,6 +430,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBudgetsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/budget-sign': {
+      id: '/api/public/budget-sign'
+      path: '/api/public/budget-sign'
+      fullPath: '/api/public/budget-sign'
+      preLoaderRoute: typeof ApiPublicBudgetSignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/budget-notify': {
       id: '/api/public/budget-notify'
       path: '/api/public/budget-notify'
@@ -486,6 +506,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   OrcamentoTokenRoute: OrcamentoTokenRoute,
   ApiPublicBudgetNotifyRoute: ApiPublicBudgetNotifyRoute,
+  ApiPublicBudgetSignRoute: ApiPublicBudgetSignRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
