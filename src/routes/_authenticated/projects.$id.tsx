@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { FolderKanban, Home, Zap, ShieldCheck, Cpu, Package, DollarSign, FileCheck, Camera, Timer } from "lucide-react";
 import { useProjectDetail } from "@/hooks/useProjectDetail";
@@ -70,6 +70,15 @@ function ProjectDetail() {
         hasCircuits={pData.calculatedCircuits.length > 0}
         hasBudgets={pData.budgets.length > 0}
       />
+
+      <div className="no-print flex justify-end">
+        <Button asChild size="sm">
+          <Link to="/work-hub/$id" params={{ id: p.id }} search={{ kind: "project" as const }}>
+            🏗 Central da Obra
+          </Link>
+        </Button>
+      </div>
+
 
       {/* Tab Triggers estilo barra superior */}
       <Tabs value={pData.activeStep} onValueChange={pData.setActiveStep}>

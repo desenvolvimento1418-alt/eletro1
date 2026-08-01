@@ -821,6 +821,7 @@ export type Database = {
           client_signature_data: string | null
           client_signature_name: string | null
           client_signed_at: string | null
+          completed_services: Json
           created_at: string
           due_date: string | null
           electrician: string | null
@@ -830,6 +831,7 @@ export type Database = {
           location: string | null
           occurrences: string | null
           os_number: string
+          payment_method: string | null
           pending_items: string | null
           priority: string
           project_id: string | null
@@ -841,6 +843,8 @@ export type Database = {
           technical_notes: string | null
           updated_at: string
           user_id: string
+          warranty_months: number
+          warranty_terms: string | null
           work_id: string | null
           worker_signature_data: string | null
           worker_signature_name: string | null
@@ -852,6 +856,7 @@ export type Database = {
           client_signature_data?: string | null
           client_signature_name?: string | null
           client_signed_at?: string | null
+          completed_services?: Json
           created_at?: string
           due_date?: string | null
           electrician?: string | null
@@ -861,6 +866,7 @@ export type Database = {
           location?: string | null
           occurrences?: string | null
           os_number: string
+          payment_method?: string | null
           pending_items?: string | null
           priority?: string
           project_id?: string | null
@@ -872,6 +878,8 @@ export type Database = {
           technical_notes?: string | null
           updated_at?: string
           user_id: string
+          warranty_months?: number
+          warranty_terms?: string | null
           work_id?: string | null
           worker_signature_data?: string | null
           worker_signature_name?: string | null
@@ -883,6 +891,7 @@ export type Database = {
           client_signature_data?: string | null
           client_signature_name?: string | null
           client_signed_at?: string | null
+          completed_services?: Json
           created_at?: string
           due_date?: string | null
           electrician?: string | null
@@ -892,6 +901,7 @@ export type Database = {
           location?: string | null
           occurrences?: string | null
           os_number?: string
+          payment_method?: string | null
           pending_items?: string | null
           priority?: string
           project_id?: string | null
@@ -903,6 +913,8 @@ export type Database = {
           technical_notes?: string | null
           updated_at?: string
           user_id?: string
+          warranty_months?: number
+          warranty_terms?: string | null
           work_id?: string | null
           worker_signature_data?: string | null
           worker_signature_name?: string | null
@@ -977,6 +989,164 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      work_occurrences: {
+        Row: {
+          budget_id: string | null
+          created_at: string
+          description: string
+          id: string
+          kind: string
+          occurred_at: string
+          project_id: string | null
+          responsible: string | null
+          service_order_id: string | null
+          updated_at: string
+          user_id: string
+          work_id: string | null
+        }
+        Insert: {
+          budget_id?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          kind?: string
+          occurred_at?: string
+          project_id?: string | null
+          responsible?: string | null
+          service_order_id?: string | null
+          updated_at?: string
+          user_id: string
+          work_id?: string | null
+        }
+        Update: {
+          budget_id?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          kind?: string
+          occurred_at?: string
+          project_id?: string | null
+          responsible?: string | null
+          service_order_id?: string | null
+          updated_at?: string
+          user_id?: string
+          work_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_occurrences_budget_id_fkey"
+            columns: ["budget_id"]
+            isOneToOne: false
+            referencedRelation: "budgets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_occurrences_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_occurrences_service_order_id_fkey"
+            columns: ["service_order_id"]
+            isOneToOne: false
+            referencedRelation: "service_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_occurrences_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: false
+            referencedRelation: "work_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_payments: {
+        Row: {
+          amount: number
+          budget_id: string | null
+          client_id: string | null
+          created_at: string
+          id: string
+          method: string
+          notes: string | null
+          paid_at: string
+          project_id: string | null
+          service_order_id: string | null
+          updated_at: string
+          user_id: string
+          work_id: string | null
+        }
+        Insert: {
+          amount?: number
+          budget_id?: string | null
+          client_id?: string | null
+          created_at?: string
+          id?: string
+          method?: string
+          notes?: string | null
+          paid_at?: string
+          project_id?: string | null
+          service_order_id?: string | null
+          updated_at?: string
+          user_id: string
+          work_id?: string | null
+        }
+        Update: {
+          amount?: number
+          budget_id?: string | null
+          client_id?: string | null
+          created_at?: string
+          id?: string
+          method?: string
+          notes?: string | null
+          paid_at?: string
+          project_id?: string | null
+          service_order_id?: string | null
+          updated_at?: string
+          user_id?: string
+          work_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_payments_budget_id_fkey"
+            columns: ["budget_id"]
+            isOneToOne: false
+            referencedRelation: "budgets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_payments_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_payments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_payments_service_order_id_fkey"
+            columns: ["service_order_id"]
+            isOneToOne: false
+            referencedRelation: "service_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_payments_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: false
+            referencedRelation: "work_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       work_schedules: {
         Row: {

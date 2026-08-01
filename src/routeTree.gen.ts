@@ -31,6 +31,7 @@ import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedBudgetsIndexRouteImport } from './routes/_authenticated/budgets/index'
 import { Route as ApiPublicBudgetSignRouteImport } from './routes/api/public/budget-sign'
 import { Route as ApiPublicBudgetNotifyRouteImport } from './routes/api/public/budget-notify'
+import { Route as AuthenticatedWorkHubIdRouteImport } from './routes/_authenticated/work-hub.$id'
 import { Route as AuthenticatedServiceOrdersIdRouteImport } from './routes/_authenticated/service-orders/$id'
 import { Route as AuthenticatedProjectsIdRouteImport } from './routes/_authenticated/projects.$id'
 import { Route as AuthenticatedBudgetsIdRouteImport } from './routes/_authenticated/budgets.$id'
@@ -150,6 +151,11 @@ const ApiPublicBudgetNotifyRoute = ApiPublicBudgetNotifyRouteImport.update({
   path: '/api/public/budget-notify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedWorkHubIdRoute = AuthenticatedWorkHubIdRouteImport.update({
+  id: '/work-hub/$id',
+  path: '/work-hub/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedServiceOrdersIdRoute =
   AuthenticatedServiceOrdersIdRouteImport.update({
     id: '/service-orders/$id',
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/budgets/$id': typeof AuthenticatedBudgetsIdRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/service-orders/$id': typeof AuthenticatedServiceOrdersIdRoute
+  '/work-hub/$id': typeof AuthenticatedWorkHubIdRoute
   '/api/public/budget-notify': typeof ApiPublicBudgetNotifyRoute
   '/api/public/budget-sign': typeof ApiPublicBudgetSignRoute
   '/budgets/': typeof AuthenticatedBudgetsIndexRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/budgets/$id': typeof AuthenticatedBudgetsIdRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/service-orders/$id': typeof AuthenticatedServiceOrdersIdRoute
+  '/work-hub/$id': typeof AuthenticatedWorkHubIdRoute
   '/api/public/budget-notify': typeof ApiPublicBudgetNotifyRoute
   '/api/public/budget-sign': typeof ApiPublicBudgetSignRoute
   '/budgets': typeof AuthenticatedBudgetsIndexRoute
@@ -241,6 +249,7 @@ export interface FileRoutesById {
   '/_authenticated/budgets/$id': typeof AuthenticatedBudgetsIdRoute
   '/_authenticated/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/_authenticated/service-orders/$id': typeof AuthenticatedServiceOrdersIdRoute
+  '/_authenticated/work-hub/$id': typeof AuthenticatedWorkHubIdRoute
   '/api/public/budget-notify': typeof ApiPublicBudgetNotifyRoute
   '/api/public/budget-sign': typeof ApiPublicBudgetSignRoute
   '/_authenticated/budgets/': typeof AuthenticatedBudgetsIndexRoute
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/budgets/$id'
     | '/projects/$id'
     | '/service-orders/$id'
+    | '/work-hub/$id'
     | '/api/public/budget-notify'
     | '/api/public/budget-sign'
     | '/budgets/'
@@ -295,6 +305,7 @@ export interface FileRouteTypes {
     | '/budgets/$id'
     | '/projects/$id'
     | '/service-orders/$id'
+    | '/work-hub/$id'
     | '/api/public/budget-notify'
     | '/api/public/budget-sign'
     | '/budgets'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/_authenticated/budgets/$id'
     | '/_authenticated/projects/$id'
     | '/_authenticated/service-orders/$id'
+    | '/_authenticated/work-hub/$id'
     | '/api/public/budget-notify'
     | '/api/public/budget-sign'
     | '/_authenticated/budgets/'
@@ -496,6 +508,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBudgetNotifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/work-hub/$id': {
+      id: '/_authenticated/work-hub/$id'
+      path: '/work-hub/$id'
+      fullPath: '/work-hub/$id'
+      preLoaderRoute: typeof AuthenticatedWorkHubIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/service-orders/$id': {
       id: '/_authenticated/service-orders/$id'
       path: '/service-orders/$id'
@@ -535,6 +554,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBudgetsIdRoute: typeof AuthenticatedBudgetsIdRoute
   AuthenticatedProjectsIdRoute: typeof AuthenticatedProjectsIdRoute
   AuthenticatedServiceOrdersIdRoute: typeof AuthenticatedServiceOrdersIdRoute
+  AuthenticatedWorkHubIdRoute: typeof AuthenticatedWorkHubIdRoute
   AuthenticatedBudgetsIndexRoute: typeof AuthenticatedBudgetsIndexRoute
   AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute
   AuthenticatedServiceOrdersIndexRoute: typeof AuthenticatedServiceOrdersIndexRoute
@@ -555,6 +575,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBudgetsIdRoute: AuthenticatedBudgetsIdRoute,
   AuthenticatedProjectsIdRoute: AuthenticatedProjectsIdRoute,
   AuthenticatedServiceOrdersIdRoute: AuthenticatedServiceOrdersIdRoute,
+  AuthenticatedWorkHubIdRoute: AuthenticatedWorkHubIdRoute,
   AuthenticatedBudgetsIndexRoute: AuthenticatedBudgetsIndexRoute,
   AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
   AuthenticatedServiceOrdersIndexRoute: AuthenticatedServiceOrdersIndexRoute,
