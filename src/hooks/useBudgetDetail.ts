@@ -121,7 +121,18 @@ export function useBudgetDetail(id: string) {
   });
 
   const b = budget.data;
-  const locked = b && ["enviado", "visualizado", "aprovado", "finalizado"].includes(b.status);
+  const locked =
+    b &&
+    [
+      "enviado",
+      "visualizado",
+      "em_negociacao",
+      "revisao_solicitada",
+      "aprovado",
+      "assinado",
+      "finalizado",
+      "concluido",
+    ].includes(b.status);
 
   // Mutations
   const updateBudget = useMutation({
