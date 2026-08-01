@@ -9,6 +9,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Plus, User, Fil
 import { useWorkSchedules, statusPatch, type WorkScheduleRow } from "@/hooks/useWorkSchedules";
 import { ScheduleWorkDialog } from "@/components/schedule/ScheduleWorkDialog";
 import { WorkDetailDialog } from "@/components/schedule/WorkDetailDialog";
+import { ScheduleTimeDashboard } from "@/components/schedule/ScheduleTimeDashboard";
 import {
   WORK_STATUS,
   WEEKDAYS_SHORT,
@@ -156,6 +157,9 @@ function SchedulePage() {
           <Plus className="h-4 w-4 mr-1" /> Nova obra na agenda
         </Button>
       </div>
+
+      {/* Indicadores de tempo */}
+      <ScheduleTimeDashboard works={filtered} />
 
       {/* Lembretes */}
       {reminders.length > 0 && (

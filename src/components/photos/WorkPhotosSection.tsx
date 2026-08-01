@@ -36,6 +36,8 @@ export interface WorkPhotosSectionProps {
   title?: string;
   description?: string;
   defaultCategory?: string;
+  /** Chamado após um upload bem-sucedido (usado na linha do tempo da obra) */
+  onPhotoUploaded?: (caption: string | null) => void;
 }
 
 export function WorkPhotosSection({
@@ -52,6 +54,7 @@ export function WorkPhotosSection({
   title = "Fotos da Obra",
   description = "Todas as fotos anexadas no levantamento, checklist e diário de campo.",
   defaultCategory = "antes",
+  onPhotoUploaded,
 }: WorkPhotosSectionProps) {
   const qc = useQueryClient();
   const [openUpload, setOpenUpload] = useState(false);
@@ -251,6 +254,7 @@ export function WorkPhotosSection({
       if (insertErr) throw insertErr;
 
       qc.invalidateQueries({ queryKey: ["project-photos"] });
+      onPhotoUploaded?.(caption.trim() || null);
       toast.success("Foto registrada com sucesso!");
       setOpenUpload(false);
       setSelectedFile(null);

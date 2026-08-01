@@ -33,6 +33,9 @@ import { WORK_STATUS, fmtDayLong, priorityMeta, timeRange, workStatusMeta } from
 import type { WorkStatus } from "@/lib/work-schedule";
 import { statusPatch, type WorkScheduleRow } from "@/hooks/useWorkSchedules";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
+import { WorkTimerPanel } from "@/components/schedule/WorkTimerPanel";
+import { logWorkEvent } from "@/hooks/useWorkTimer";
+import { plannedMinutesFrom } from "@/lib/work-timer";
 
 type ChecklistItem = { text: string; done: boolean };
 
@@ -96,7 +99,12 @@ export function WorkDetailDialog({ work, onOpenChange, onEdit, onDelete, onPatch
           <div className="flex flex-wrap gap-2 items-center">
             <Select
               value={String(work.status)}
-              onValueChange={(v) => onPatch(work.id, statusPatch(v as WorkStatus))}
+              onValueChange={(v) => {
+                onPatch(work.id, statusPatch(v as WorkStatus));
+                void logWorkEvent(work.id, "status", {
+                  note: workStatusMeta(v).label,
+                });
+              }}
             >
               <SelectTrigger className="w-[200px]">
                 <SelectValue />
@@ -239,11 +247,24 @@ export function WorkDetailDialog({ work, onOpenChange, onEdit, onDelete, onPatch
 
           <Separator />
 
+          {/* Cronômetro da obra */}
+          <WorkTimerPanel
+            workId={work.id}
+            plannedMinutes={
+              (work as { planned_minutes?: number | null }).planned_minutes ??
+              plannedMinutesFrom(work.start_time, work.end_time)
+            }
+          />
+
+
           {/* Fotos da vistoria */}
           <WorkPhotosSection
             projectId={work.project_id ?? undefined}
             clientId={work.client_id ?? undefined}
             budgetId={work.budget_id ?? undefined}
+            onPhotoUploaded={(caption) =>
+              void logWorkEvent(work.id, "photo", { note: caption })
+            }
             title="Fotos da vistoria"
             description="Registros vinculados a este projeto/orçamento."
             allowUpload

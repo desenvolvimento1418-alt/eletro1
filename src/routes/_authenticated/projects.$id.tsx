@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { FolderKanban, Home, Zap, ShieldCheck, Cpu, Package, DollarSign, FileCheck, Camera } from "lucide-react";
+import { FolderKanban, Home, Zap, ShieldCheck, Cpu, Package, DollarSign, FileCheck, Camera, Timer } from "lucide-react";
 import { useProjectDetail } from "@/hooks/useProjectDetail";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
+import { ProjectExecutionTab } from "@/components/schedule/ProjectExecutionTab";
 
 
 import { ProjectHeader } from "@/components/project/ProjectHeader";
@@ -99,6 +100,9 @@ function ProjectDetail() {
           </TabsTrigger>
           <TabsTrigger value="fotos" className="text-xs flex items-center gap-1.5">
             <Camera className="h-3.5 w-3.5" /> 📷 Fotos
+          </TabsTrigger>
+          <TabsTrigger value="execucao" className="text-xs flex items-center gap-1.5">
+            <Timer className="h-3.5 w-3.5" /> ⏱ Execução
           </TabsTrigger>
         </TabsList>
 
@@ -263,6 +267,17 @@ function ProjectDetail() {
             allowPdfSelection
             title="Fotos da Obra"
             description="Todas as fotos do levantamento, checklist e diário de campo — por categoria e ambiente."
+          />
+        </TabsContent>
+
+        {/* 10. EXECUÇÃO / CRONÔMETRO */}
+        <TabsContent value="execucao" className="pt-2">
+          <ProjectExecutionTab
+            projectId={p.id}
+            projectName={p.name}
+            clientId={p.client_id}
+            address={p.address}
+            serviceType={p.service_type}
           />
         </TabsContent>
       </Tabs>
