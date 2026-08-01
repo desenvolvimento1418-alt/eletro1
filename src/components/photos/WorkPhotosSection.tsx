@@ -571,29 +571,70 @@ export function WorkPhotosSection({
                 <span>📍 Ambiente: {roomLabel(previewPhoto) || "—"}</span>
                 <span>🗂️ Origem: {stepLabel(previewPhoto.step_key)}</span>
                 <span>👤 Anexado por: {uploaderLabel(previewPhoto)}</span>
-                <span>🗓️ Data: {dateBR(previewPhoto.created_at)}</span>
+                <span>🗓️ Data: {dateTimeBR(previewPhoto.created_at)}</span>
               </div>
 
-              {previewPhoto.caption && (
-                <div className="p-3 bg-muted/50 rounded-lg border text-xs font-medium text-foreground">{previewPhoto.caption}</div>
+              {editingCaption ? (
+                <div className="flex gap-2">
+                  <Input
+                    value={captionDraft}
+                    onChange={(e) => setCaptionDraft(e.target.value)}
+                    placeholder="Descrição / observação técnica"
+                    maxLength={300}
+                    className="h-9 text-xs"
+                  />
+                  <Button
+                    size="sm"
+                    onClick={() => updateCaptionMutation.mutate({ id: previewPhoto.id, value: captionDraft })}
+                    disabled={updateCaptionMutation.isPending}
+                    className="gap-1 text-xs"
+                  >
+                    <Save className="h-4 w-4" /> Salvar
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setEditingCaption(false)} className="text-xs">
+                    Cancelar
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2">
+                  <div className="flex-1 p-3 bg-muted/50 rounded-lg border text-xs font-medium text-foreground">
+                    {previewPhoto.caption || <span className="italic text-muted-foreground">Sem descrição</span>}
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1 text-xs"
+                    onClick={() => {
+                      setCaptionDraft(previewPhoto.caption || "");
+                      setEditingCaption(true);
+                    }}
+                  >
+                    <Pencil className="h-4 w-4" /> Editar
+                  </Button>
+                </div>
               )}
             </div>
 
-            <DialogFooter className="flex justify-between items-center sm:justify-between pt-2">
+            <DialogFooter className="flex justify-between items-center sm:justify-between pt-2 gap-2">
               <Button
                 variant="destructive"
                 size="sm"
                 onClick={() => {
-                  if (confirm("Deseja realmente apagar esta foto da obra?")) deletePhotoMutation.mutate(previewPhoto.id);
+                  if (confirm("Deseja realmente apagar esta foto da obra?")) deletePhotoMutation.mutate(previewPhoto);
                 }}
                 disabled={deletePhotoMutation.isPending}
                 className="gap-1 text-xs"
               >
                 <Trash2 className="h-4 w-4" /> Excluir Foto
               </Button>
-              <Button variant="outline" size="sm" onClick={() => setPreviewPhoto(null)}>
-                Fechar
-              </Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" className="gap-1 text-xs" onClick={() => downloadPhoto(previewPhoto)}>
+                  <Download className="h-4 w-4" /> Baixar
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setPreviewPhoto(null)}>
+                  Fechar
+                </Button>
+              </div>
             </DialogFooter>
           </DialogContent>
         </Dialog>
