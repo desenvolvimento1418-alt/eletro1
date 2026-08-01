@@ -799,6 +799,7 @@ export type Database = {
           finished_at: string | null
           id: string
           notes: string | null
+          planned_minutes: number | null
           priority: string
           project_id: string | null
           scheduled_date: string
@@ -806,6 +807,7 @@ export type Database = {
           start_time: string | null
           started_at: string | null
           status: string
+          timer_state: string
           title: string
           updated_at: string
           user_id: string
@@ -821,6 +823,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           notes?: string | null
+          planned_minutes?: number | null
           priority?: string
           project_id?: string | null
           scheduled_date: string
@@ -828,6 +831,7 @@ export type Database = {
           start_time?: string | null
           started_at?: string | null
           status?: string
+          timer_state?: string
           title?: string
           updated_at?: string
           user_id: string
@@ -843,6 +847,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           notes?: string | null
+          planned_minutes?: number | null
           priority?: string
           project_id?: string | null
           scheduled_date?: string
@@ -850,6 +855,7 @@ export type Database = {
           start_time?: string | null
           started_at?: string | null
           status?: string
+          timer_state?: string
           title?: string
           updated_at?: string
           user_id?: string
@@ -874,6 +880,50 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_time_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          metadata: Json
+          note: string | null
+          occurred_at: string
+          reason: string | null
+          user_id: string
+          work_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          metadata?: Json
+          note?: string | null
+          occurred_at?: string
+          reason?: string | null
+          user_id: string
+          work_id: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: Json
+          note?: string | null
+          occurred_at?: string
+          reason?: string | null
+          user_id?: string
+          work_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_time_events_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: false
+            referencedRelation: "work_schedules"
             referencedColumns: ["id"]
           },
         ]
