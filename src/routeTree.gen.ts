@@ -26,6 +26,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCompositionsRouteImport } from './routes/_authenticated/compositions'
 import { Route as AuthenticatedClientsRouteImport } from './routes/_authenticated/clients'
 import { Route as AuthenticatedCalculatorRouteImport } from './routes/_authenticated/calculator'
+import { Route as AuthenticatedServiceOrdersIndexRouteImport } from './routes/_authenticated/service-orders/index'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects/index'
 import { Route as AuthenticatedBudgetsIndexRouteImport } from './routes/_authenticated/budgets/index'
 import { Route as ApiPublicBudgetSignRouteImport } from './routes/api/public/budget-sign'
@@ -120,6 +121,12 @@ const AuthenticatedCalculatorRoute = AuthenticatedCalculatorRouteImport.update({
   path: '/calculator',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedServiceOrdersIndexRoute =
+  AuthenticatedServiceOrdersIndexRouteImport.update({
+    id: '/service-orders/',
+    path: '/service-orders/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProjectsIndexRoute =
   AuthenticatedProjectsIndexRouteImport.update({
     id: '/projects/',
@@ -176,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/api/public/budget-sign': typeof ApiPublicBudgetSignRoute
   '/budgets/': typeof AuthenticatedBudgetsIndexRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
+  '/service-orders/': typeof AuthenticatedServiceOrdersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -200,6 +208,7 @@ export interface FileRoutesByTo {
   '/api/public/budget-sign': typeof ApiPublicBudgetSignRoute
   '/budgets': typeof AuthenticatedBudgetsIndexRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
+  '/service-orders': typeof AuthenticatedServiceOrdersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -226,6 +235,7 @@ export interface FileRoutesById {
   '/api/public/budget-sign': typeof ApiPublicBudgetSignRoute
   '/_authenticated/budgets/': typeof AuthenticatedBudgetsIndexRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
+  '/_authenticated/service-orders/': typeof AuthenticatedServiceOrdersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/api/public/budget-sign'
     | '/budgets/'
     | '/projects/'
+    | '/service-orders/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -276,6 +287,7 @@ export interface FileRouteTypes {
     | '/api/public/budget-sign'
     | '/budgets'
     | '/projects'
+    | '/service-orders'
   id:
     | '__root__'
     | '/'
@@ -301,6 +313,7 @@ export interface FileRouteTypes {
     | '/api/public/budget-sign'
     | '/_authenticated/budgets/'
     | '/_authenticated/projects/'
+    | '/_authenticated/service-orders/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -435,6 +448,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCalculatorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/service-orders/': {
+      id: '/_authenticated/service-orders/'
+      path: '/service-orders'
+      fullPath: '/service-orders/'
+      preLoaderRoute: typeof AuthenticatedServiceOrdersIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/projects/': {
       id: '/_authenticated/projects/'
       path: '/projects'
@@ -496,6 +516,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProjectsIdRoute: typeof AuthenticatedProjectsIdRoute
   AuthenticatedBudgetsIndexRoute: typeof AuthenticatedBudgetsIndexRoute
   AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute
+  AuthenticatedServiceOrdersIndexRoute: typeof AuthenticatedServiceOrdersIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -514,6 +535,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProjectsIdRoute: AuthenticatedProjectsIdRoute,
   AuthenticatedBudgetsIndexRoute: AuthenticatedBudgetsIndexRoute,
   AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
+  AuthenticatedServiceOrdersIndexRoute: AuthenticatedServiceOrdersIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
