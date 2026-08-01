@@ -423,7 +423,7 @@ function BudgetsPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {["rascunho", "enviado", "visualizado", "aprovado", "recusado", "cancelado"].map((s) => (
+                  {["rascunho", "em_elaboracao", "enviado", "visualizado", "em_negociacao", "revisao_solicitada", "aprovado", "recusado", "cancelado", "concluido"].map((s) => (
                     <SelectItem key={s} value={s}>
                       {STATUS_LABELS[s] ?? s}
                     </SelectItem>
