@@ -75,3 +75,8 @@ export function getOutletModuleMultiplier(pointType: string): number {
       return 1;
   }
 }
+export const dateTimeBR = (v: string | Date | null | undefined) => {
+  if (!v) return "";
+  const d = typeof v === "string" ? new Date(v) : v;
+  return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+};

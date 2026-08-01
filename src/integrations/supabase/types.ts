@@ -550,6 +550,7 @@ export type Database = {
           category: string
           client_id: string | null
           created_at: string
+          draft_key: string | null
           id: string
           photo_url: string
           project_id: string | null
@@ -565,6 +566,7 @@ export type Database = {
           category?: string
           client_id?: string | null
           created_at?: string
+          draft_key?: string | null
           id?: string
           photo_url: string
           project_id?: string | null
@@ -580,6 +582,7 @@ export type Database = {
           category?: string
           client_id?: string | null
           created_at?: string
+          draft_key?: string | null
           id?: string
           photo_url?: string
           project_id?: string | null

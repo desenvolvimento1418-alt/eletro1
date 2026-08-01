@@ -8,9 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Camera, Image as ImageIcon, Trash2, Plus, Upload, Printer, CheckSquare, Square, User, MapPin } from "lucide-react";
+import { Camera, Image as ImageIcon, Trash2, Plus, Upload, Printer, CheckSquare, Square, User, MapPin, Download, Pencil, Save } from "lucide-react";
 import { toast } from "sonner";
-import { dateBR } from "@/lib/format";
+import { dateBR, dateTimeBR } from "@/lib/format";
 import { ACCEPT_ATTR, uploadImage, validateImageFile } from "@/lib/image-upload";
 import { PHOTO_CATEGORIES, categoryMeta, stepLabel, type WorkPhoto } from "@/lib/photo-categories";
 
@@ -18,6 +18,13 @@ export interface WorkPhotosSectionProps {
   projectId?: string;
   clientId?: string;
   budgetId?: string;
+  /**
+   * Temporary scope used while the project does not exist yet (Modo Campo).
+   * Photos are stored with this key and linked to the project on save.
+   */
+  draftKey?: string;
+  /** Room choices available before rooms exist in the database (Modo Campo) */
+  roomOptions?: { id: string; name: string }[];
   /** Narrow the list to a single room (used inside room cards) */
   roomId?: string;
   /** Narrow the list to a single origin step (levantamento, checklist, execucao...) */
@@ -35,6 +42,8 @@ export function WorkPhotosSection({
   projectId,
   clientId,
   budgetId,
+  draftKey,
+  roomOptions,
   roomId,
   stepKey,
   showAll = false,
@@ -50,6 +59,8 @@ export function WorkPhotosSection({
   const [filterCategory, setFilterCategory] = useState<string>("todos");
   const [filterRoom, setFilterRoom] = useState<string>("todos");
   const [selected, setSelected] = useState<Record<string, boolean>>({});
+  const [editingCaption, setEditingCaption] = useState(false);
+  const [captionDraft, setCaptionDraft] = useState("");
 
   const [category, setCategory] = useState<string>(defaultCategory);
   const [uploadRoomId, setUploadRoomId] = useState<string>(roomId || "nenhum");
@@ -60,16 +71,17 @@ export function WorkPhotosSection({
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
-  const scopeKey = [projectId, clientId, budgetId, showAll ? "all" : roomId, showAll ? "all" : stepKey];
+  const scopeKey = [projectId, clientId, budgetId, draftKey, showAll ? "all" : roomId, showAll ? "all" : stepKey];
 
   const { data: photos = [], isLoading } = useQuery({
     queryKey: ["project-photos", ...scopeKey],
-    enabled: Boolean(projectId || clientId || budgetId),
+    enabled: Boolean(projectId || clientId || budgetId || draftKey),
     queryFn: async () => {
       let query = supabase.from("project_photos").select("*").order("created_at", { ascending: false });
       if (projectId) query = query.eq("project_id", projectId);
       else if (clientId) query = query.eq("client_id", clientId);
       else if (budgetId) query = query.eq("budget_id", budgetId);
+      else if (draftKey) query = query.eq("draft_key", draftKey);
 
       if (!showAll && roomId) query = query.eq("room_id", roomId);
       if (!showAll && stepKey) query = query.eq("step_key", stepKey);
@@ -82,6 +94,7 @@ export function WorkPhotosSection({
       return (data ?? []) as WorkPhoto[];
     },
   });
+
 
   // Rooms of the project (labels + upload picker)
   const { data: rooms = [] } = useQuery({
@@ -103,6 +116,8 @@ export function WorkPhotosSection({
     },
   });
 
+  const roomChoices = projectId ? rooms : roomOptions ?? [];
+
   const roomLabel = (photo: WorkPhoto) => {
     if (photo.room_id) {
       const r = rooms.find((x) => x.id === photo.room_id);
@@ -121,7 +136,7 @@ export function WorkPhotosSection({
       if (label) set.set(label, label);
     });
     return Array.from(set.keys()).sort();
-  }, [photos, rooms]);
+  }, [photos, rooms, roomOptions]);
 
   const filteredPhotos = photos.filter((p) => {
     if (filterCategory !== "todos" && p.category !== filterCategory) return false;
@@ -130,8 +145,11 @@ export function WorkPhotosSection({
   });
 
   const deletePhotoMutation = useMutation({
-    mutationFn: async (photoId: string) => {
-      const { error } = await supabase.from("project_photos").delete().eq("id", photoId);
+    mutationFn: async (photo: WorkPhoto) => {
+      if (photo.storage_path) {
+        await supabase.storage.from("project-photos").remove([photo.storage_path]);
+      }
+      const { error } = await supabase.from("project_photos").delete().eq("id", photo.id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -141,6 +159,40 @@ export function WorkPhotosSection({
     },
     onError: (e: any) => toast.error(`Erro ao remover foto: ${e.message}`),
   });
+
+  const updateCaptionMutation = useMutation({
+    mutationFn: async ({ id, value }: { id: string; value: string }) => {
+      const { error } = await supabase
+        .from("project_photos")
+        .update({ caption: value.trim() || null })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ["project-photos"] });
+      setPreviewPhoto((p) => (p ? { ...p, caption: vars.value.trim() || null } : p));
+      setEditingCaption(false);
+      toast.success("Descrição atualizada.");
+    },
+    onError: (e: any) => toast.error(`Erro ao atualizar descrição: ${e.message}`),
+  });
+
+  const downloadPhoto = async (photo: WorkPhoto) => {
+    try {
+      const res = await fetch(photo.photo_url);
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (photo.storage_path?.split("/").pop() || `foto-obra-${photo.id}`) as string;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    } catch {
+      window.open(photo.photo_url, "_blank");
+    }
+  };
+
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -177,14 +229,17 @@ export function WorkPhotosSection({
         resolvedClientId = proj?.client_id ?? null;
       }
 
-      const finalRoomId = uploadRoomId && uploadRoomId !== "nenhum" ? uploadRoomId : null;
-      const finalRoomName = finalRoomId ? rooms.find((r) => r.id === finalRoomId)?.name ?? null : null;
+      const chosenRoom = uploadRoomId && uploadRoomId !== "nenhum" ? uploadRoomId : null;
+      const finalRoomName = chosenRoom ? roomChoices.find((r) => r.id === chosenRoom)?.name ?? null : null;
+      // Rooms only exist in the database once the project is saved
+      const finalRoomId = projectId ? chosenRoom : null;
 
       const { error: insertErr } = await supabase.from("project_photos").insert({
         user_id: user.id,
         project_id: projectId || null,
         client_id: resolvedClientId,
         budget_id: budgetId || null,
+        draft_key: !projectId && draftKey ? draftKey : null,
         room_id: finalRoomId,
         room_name: finalRoomName,
         step_key: stepKey || "general",
@@ -394,7 +449,7 @@ export function WorkPhotosSection({
                       <User className="h-3 w-3" /> {uploaderLabel(photo)}
                     </span>
                     <span className="text-[10px] text-muted-foreground font-mono block">
-                      {dateBR(photo.created_at)} · {stepLabel(photo.step_key)}
+                      {dateTimeBR(photo.created_at)} · {stepLabel(photo.step_key)}
                     </span>
                   </div>
                 </div>
@@ -430,7 +485,7 @@ export function WorkPhotosSection({
               </Select>
             </div>
 
-            {!roomId && rooms.length > 0 && (
+            {!roomId && roomChoices.length > 0 && (
               <div>
                 <Label className="text-xs font-bold">Ambiente relacionado</Label>
                 <Select value={uploadRoomId} onValueChange={setUploadRoomId}>
@@ -439,7 +494,7 @@ export function WorkPhotosSection({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="nenhum">Sem ambiente específico</SelectItem>
-                    {rooms.map((r) => (
+                    {roomChoices.map((r) => (
                       <SelectItem key={r.id} value={r.id}>
                         {r.name}
                       </SelectItem>
@@ -523,29 +578,70 @@ export function WorkPhotosSection({
                 <span>📍 Ambiente: {roomLabel(previewPhoto) || "—"}</span>
                 <span>🗂️ Origem: {stepLabel(previewPhoto.step_key)}</span>
                 <span>👤 Anexado por: {uploaderLabel(previewPhoto)}</span>
-                <span>🗓️ Data: {dateBR(previewPhoto.created_at)}</span>
+                <span>🗓️ Data: {dateTimeBR(previewPhoto.created_at)}</span>
               </div>
 
-              {previewPhoto.caption && (
-                <div className="p-3 bg-muted/50 rounded-lg border text-xs font-medium text-foreground">{previewPhoto.caption}</div>
+              {editingCaption ? (
+                <div className="flex gap-2">
+                  <Input
+                    value={captionDraft}
+                    onChange={(e) => setCaptionDraft(e.target.value)}
+                    placeholder="Descrição / observação técnica"
+                    maxLength={300}
+                    className="h-9 text-xs"
+                  />
+                  <Button
+                    size="sm"
+                    onClick={() => updateCaptionMutation.mutate({ id: previewPhoto.id, value: captionDraft })}
+                    disabled={updateCaptionMutation.isPending}
+                    className="gap-1 text-xs"
+                  >
+                    <Save className="h-4 w-4" /> Salvar
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setEditingCaption(false)} className="text-xs">
+                    Cancelar
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2">
+                  <div className="flex-1 p-3 bg-muted/50 rounded-lg border text-xs font-medium text-foreground">
+                    {previewPhoto.caption || <span className="italic text-muted-foreground">Sem descrição</span>}
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1 text-xs"
+                    onClick={() => {
+                      setCaptionDraft(previewPhoto.caption || "");
+                      setEditingCaption(true);
+                    }}
+                  >
+                    <Pencil className="h-4 w-4" /> Editar
+                  </Button>
+                </div>
               )}
             </div>
 
-            <DialogFooter className="flex justify-between items-center sm:justify-between pt-2">
+            <DialogFooter className="flex justify-between items-center sm:justify-between pt-2 gap-2">
               <Button
                 variant="destructive"
                 size="sm"
                 onClick={() => {
-                  if (confirm("Deseja realmente apagar esta foto da obra?")) deletePhotoMutation.mutate(previewPhoto.id);
+                  if (confirm("Deseja realmente apagar esta foto da obra?")) deletePhotoMutation.mutate(previewPhoto);
                 }}
                 disabled={deletePhotoMutation.isPending}
                 className="gap-1 text-xs"
               >
                 <Trash2 className="h-4 w-4" /> Excluir Foto
               </Button>
-              <Button variant="outline" size="sm" onClick={() => setPreviewPhoto(null)}>
-                Fechar
-              </Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" className="gap-1 text-xs" onClick={() => downloadPhoto(previewPhoto)}>
+                  <Download className="h-4 w-4" /> Baixar
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setPreviewPhoto(null)}>
+                  Fechar
+                </Button>
+              </div>
             </DialogFooter>
           </DialogContent>
         </Dialog>

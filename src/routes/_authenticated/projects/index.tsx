@@ -56,6 +56,28 @@ function ProjectsPage() {
     },
   });
 
+  // Photo thumbnails shown on each project row
+  const { data: photos } = useQuery({
+    queryKey: ["project-photos", "strip"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("project_photos")
+        .select("id, project_id, photo_url, caption, created_at")
+        .not("project_id", "is", null)
+        .order("created_at", { ascending: false });
+      if (error) {
+        console.error("Erro ao buscar fotos dos projetos:", error);
+        return [] as any[];
+      }
+      return (data ?? []) as any[];
+    },
+  });
+
+  const photosByProject = (photos ?? []).reduce((acc: Record<string, any[]>, ph: any) => {
+    (acc[ph.project_id] ||= []).push(ph);
+    return acc;
+  }, {});
+
   const { data: clients } = useQuery({
     queryKey: ["clients-lite"],
     queryFn: async () => (await supabase.from("clients").select("id,name").order("name")).data ?? [],
@@ -272,6 +294,23 @@ function ProjectsPage() {
                 <div className="text-xs text-muted-foreground truncate">
                   {p.clients?.name ?? "Sem cliente"} · {PROPERTY_TYPES.find((t) => t.value === p.property_type)?.label} · {dateBR(p.created_at)}
                 </div>
+
+                {(photosByProject[p.id]?.length ?? 0) > 0 && (
+                  <div className="flex items-center gap-1.5 mt-2">
+                    {photosByProject[p.id].slice(0, 4).map((ph: any) => (
+                      <img
+                        key={ph.id}
+                        src={ph.photo_url}
+                        alt={ph.caption || `Foto da obra ${p.name}`}
+                        loading="lazy"
+                        className="h-10 w-10 rounded-md object-cover border bg-muted"
+                      />
+                    ))}
+                    <span className="text-[10px] font-semibold text-muted-foreground">
+                      📷 {photosByProject[p.id].length} foto{photosByProject[p.id].length > 1 ? "s" : ""}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">

@@ -61,5 +61,6 @@ export interface WorkPhoto {
   photo_url: string;
   storage_path?: string | null;
   caption?: string | null;
+  draft_key?: string | null;
   created_at: string;
 }
