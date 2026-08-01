@@ -170,7 +170,10 @@ function ClientBudgetView() {
   const clientMaterials = materials.filter((it) => it.supplied_by === "client");
   const electricianMaterials = materials.filter((it) => (it.supplied_by ?? "electrician") === "electrician");
 
-  const decided = ["aprovado", "recusado", "cancelado", "finalizado"].includes(d.status);
+  const signedStatus = d.status === "assinado" || d.status === "concluido";
+  const changeRequested = d.status === "revisao_solicitada";
+  const approvedNotSigned = d.status === "aprovado";
+  const decided = ["aprovado", "assinado", "recusado", "cancelado", "finalizado", "concluido"].includes(d.status);
   const professional = d.profile;
   const client = d.client;
   const project = d.project;
