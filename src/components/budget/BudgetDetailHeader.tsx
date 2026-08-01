@@ -207,18 +207,18 @@ export function BudgetDetailHeader({
 
           {locked && (
             <Button
-              variant="outline"
+              variant={signed ? "default" : "outline"}
               size="sm"
               onClick={onCreateNewVersion}
               disabled={isCreatingNewVersion}
-              title="Cria uma nova versão em rascunho e invalida o link anterior"
+              title="Cria uma nova versão em rascunho preservando a versão atual no histórico"
             >
               <GitBranch className="h-4 w-4" />{" "}
               {isCreatingNewVersion ? "Criando..." : "Nova versão"}
             </Button>
           )}
 
-          {budget.status !== "cancelado" && budget.status !== "aprovado" && (
+          {!["cancelado", "aprovado", "assinado", "concluido"].includes(budget.status) && (
             <Button
               variant="outline"
               size="sm"
