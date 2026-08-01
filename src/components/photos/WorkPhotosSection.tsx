@@ -251,6 +251,7 @@ export function WorkPhotosSection({
       if (insertErr) throw insertErr;
 
       qc.invalidateQueries({ queryKey: ["project-photos"] });
+      onPhotoUploaded?.(caption.trim() || null);
       toast.success("Foto registrada com sucesso!");
       setOpenUpload(false);
       setSelectedFile(null);
