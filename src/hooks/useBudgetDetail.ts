@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { brl } from "@/lib/format";
 import { recalcBudgetTotals } from "@/lib/budget-engine";
+import { createBudgetVersion } from "@/lib/budget-lifecycle";
 
 const ALLOWED_BUDGET_COLUMNS = [
   "title",
