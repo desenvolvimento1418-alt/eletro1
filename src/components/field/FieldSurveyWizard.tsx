@@ -178,6 +178,12 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
 
   // State to track generated IDs
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
+  // Temporary scope so photos taken before saving are persisted and later linked
+  const [photoDraftKey] = useState<string>(() =>
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? `campo-${crypto.randomUUID()}`
+      : `campo-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
   const [createdBudgetId, setCreatedBudgetId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -634,6 +640,19 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
 
       await supabase.from("budget_items").insert(budgetItems);
 
+      // 5. Link photos taken during the survey (before the project existed)
+      const { error: photoLinkErr } = await supabase
+        .from("project_photos")
+        .update({
+          project_id: projectId,
+          client_id: clientId,
+          budget_id: bData.id,
+          draft_key: null,
+        })
+        .eq("draft_key", photoDraftKey);
+      if (photoLinkErr) console.error("Erro ao vincular fotos ao projeto:", photoLinkErr);
+      qc.invalidateQueries({ queryKey: ["project-photos"] });
+
       qc.invalidateQueries({ queryKey: ["projects"] });
       qc.invalidateQueries({ queryKey: ["budgets"] });
 
@@ -1004,6 +1023,8 @@ export function FieldSurveyWizard({ initialStep = 1 }: FieldSurveyWizardProps) {
         <div className="space-y-4">
           <ProjectPhotoGallery
             projectId={createdProjectId || undefined}
+            draftKey={photoDraftKey}
+            roomOptions={rooms.map((r) => ({ id: r.id, name: r.name }))}
             stepKey="campo"
             title="3. Fotos da Visita / Obra"
             description="Tire fotos com a câmera do celular de quadros, instalações ou problemas encontrados"
