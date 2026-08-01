@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Plus, FileText, ChevronRight, Search, DollarSign, CheckCircle2, Clock, Pencil, Trash2, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { brl, dateBR, STATUS_LABELS } from "@/lib/format";
+import { statusMeta } from "@/lib/budget-lifecycle";
 import { BudgetShareDialog } from "@/components/budget/BudgetShareDialog";
 
 export const Route = createFileRoute("/_authenticated/budgets/")({
