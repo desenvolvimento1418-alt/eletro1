@@ -24,6 +24,7 @@ import {
   type ServiceResult,
 } from "@/lib/work-closure";
 import { buildFinalReportHTML, buildPhotoReportHTML, buildWarrantyHTML, type HubDocContext } from "@/lib/work-hub-pdf";
+import { buildServiceOrderHTML } from "@/lib/service-order-pdf";
 import { downloadNativePDF } from "@/lib/pdf-native-exporter";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
 import { SignaturePad } from "@/components/budget/SignaturePad";
@@ -153,6 +154,20 @@ export function CloseWorkWizard(props: Props) {
       [buildWarrantyHTML(ctx), `termo-garantia-${slug}`, "Termo de Garantia"],
       [buildConsolidatedHTML(ctx), `dossie-obra-${slug}`, "Dossiê da Obra"],
     ];
+    if (props.order) {
+      docs.splice(3, 0, [
+        buildServiceOrderHTML({
+          order: { ...props.order, status: "concluida", client: props.client, work: props.work } as any,
+          profile: props.profile,
+          items: [...props.services, ...props.materials] as any,
+          rooms: [],
+          points: [],
+          photos: ctx.photos as any,
+        }),
+        `os-finalizada-${slug}`,
+        "Ordem de Serviço Finalizada",
+      ]);
+    }
     for (const [html, name, title] of docs) {
       await downloadNativePDF({ htmlContent: html, fileName: name, title });
     }
