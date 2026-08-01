@@ -39,6 +39,8 @@ export const Route = createFileRoute("/_authenticated/notifications")({
 const TABS: { key: NotificationFilter; label: string }[] = [
   { key: "todos", label: "Todos" },
   { key: "aprovados", label: "Aprovados" },
+  { key: "assinados", label: "Assinados" },
+  { key: "alteracoes", label: "Alterações" },
   { key: "reprovados", label: "Reprovados" },
   { key: "visualizados", label: "Visualizados" },
   { key: "pendentes", label: "Pendentes" },
