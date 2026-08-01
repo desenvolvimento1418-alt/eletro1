@@ -117,7 +117,7 @@ export async function fetchNotifications(): Promise<NotificationEvent[]> {
 }
 
 export type DispatchPayload = {
-  eventType: "viewed" | "approved" | "rejected";
+  eventType: "viewed" | "approved" | "rejected" | "signed" | "change_requested";
   budgetId: string;
   budgetTitle: string;
   clientName?: string | null;
