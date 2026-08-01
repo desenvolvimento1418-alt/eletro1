@@ -19,7 +19,8 @@ import { BudgetShareDialog } from "@/components/budget/BudgetShareDialog";
 import { BudgetHistoryPanel } from "@/components/budget/BudgetHistoryPanel";
 import { BudgetVersionsPanel } from "@/components/budget/BudgetVersionsPanel";
 import { Button } from "@/components/ui/button";
-import { Camera } from "lucide-react";
+import { Camera, CalendarDays } from "lucide-react";
+import { ScheduleWorkDialog } from "@/components/schedule/ScheduleWorkDialog";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
 
 
