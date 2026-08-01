@@ -5,6 +5,8 @@ interface ProjectPhotoGalleryProps {
   projectId?: string;
   clientId?: string;
   budgetId?: string;
+  draftKey?: string;
+  roomOptions?: { id: string; name: string }[];
   roomId?: string;
   stepKey?: string;
   title?: string;
@@ -19,6 +21,8 @@ export function ProjectPhotoGallery({
   projectId,
   clientId,
   budgetId,
+  draftKey,
+  roomOptions,
   roomId,
   stepKey,
   title = "Registro Fotográfico da Obra",
@@ -29,6 +33,8 @@ export function ProjectPhotoGallery({
       projectId={projectId}
       clientId={clientId}
       budgetId={budgetId}
+      draftKey={draftKey}
+      roomOptions={roomOptions}
       roomId={roomId}
       stepKey={stepKey}
       title={title}
