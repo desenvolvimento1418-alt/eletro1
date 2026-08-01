@@ -487,6 +487,90 @@ export type Database = {
         }
         Relationships: []
       }
+      pricing_calculations: {
+        Row: {
+          created_at: string
+          estimated_hours: number
+          extra_costs: number
+          final_price: number | null
+          hourly_rate: number
+          id: string
+          mode: string
+          notes: string | null
+          profit_margin: number
+          service_name: string
+          suggested_price: number
+          user_id: string
+          workers: number
+        }
+        Insert: {
+          created_at?: string
+          estimated_hours?: number
+          extra_costs?: number
+          final_price?: number | null
+          hourly_rate?: number
+          id?: string
+          mode?: string
+          notes?: string | null
+          profit_margin?: number
+          service_name: string
+          suggested_price?: number
+          user_id: string
+          workers?: number
+        }
+        Update: {
+          created_at?: string
+          estimated_hours?: number
+          extra_costs?: number
+          final_price?: number | null
+          hourly_rate?: number
+          id?: string
+          mode?: string
+          notes?: string | null
+          profit_margin?: number
+          service_name?: string
+          suggested_price?: number
+          user_id?: string
+          workers?: number
+        }
+        Relationships: []
+      }
+      pricing_settings: {
+        Row: {
+          costs: Json
+          created_at: string
+          days_per_month: number
+          hourly_rate: number
+          hours_per_day: number
+          monthly_goal: number
+          profit_margin: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          costs?: Json
+          created_at?: string
+          days_per_month?: number
+          hourly_rate?: number
+          hours_per_day?: number
+          monthly_goal?: number
+          profit_margin?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          costs?: Json
+          created_at?: string
+          days_per_month?: number
+          hourly_rate?: number
+          hours_per_day?: number
+          monthly_goal?: number
+          profit_margin?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           address: string | null
