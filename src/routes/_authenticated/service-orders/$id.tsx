@@ -123,6 +123,11 @@ function ServiceOrderDetailPage() {
               ))}
             </SelectContent>
           </Select>
+          <Button asChild>
+            <Link to="/work-hub/$id" params={{ id: order.id }} search={{ kind: "os" as const }}>
+              🏗 Central da Obra
+            </Link>
+          </Button>
           <ServiceOrderExportDialog order={order} items={items} rooms={rooms} points={points} />
         </div>
       </div>
