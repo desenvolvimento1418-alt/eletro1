@@ -35,6 +35,7 @@ function BudgetDetail() {
   const qc = useQueryClient();
   const [shareOpen, setShareOpen] = useState(false);
   const [photosOpen, setPhotosOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
 
 
   // Realtime: refresh when budget row changes (client actions)
