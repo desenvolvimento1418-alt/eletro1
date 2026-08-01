@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
 import { Printer, MessageCircle, ClipboardCheck, Network, Zap, Shield, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import type { Circuit } from "@/lib/circuit-calculator";
@@ -70,13 +71,19 @@ export function ProjectDiagramTab({
           <Button variant="outline" size="sm" onClick={sendWhatsapp}>
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </Button>
-          <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer className="h-4 w-4" /> Imprimir / PDF
+          <Button variant="outline" size="sm" onClick={() =>
+              downloadElementAsPDF("diagram-print-area", `diagrama-unifilar-${project?.name || "projeto"}`, {
+                title: "Diagrama Unifilar",
+                css: ".no-print{display:none!important}",
+              })
+            }
+          >
+            <Printer className="h-4 w-4" /> Baixar PDF
           </Button>
         </div>
       </div>
 
-      <Card className="print-area">
+      <Card className="print-area" id="diagram-print-area">
         <CardHeader className="border-b pb-3">
           <CardTitle className="text-base flex justify-between items-center flex-wrap gap-2">
             <span className="flex items-center gap-2">

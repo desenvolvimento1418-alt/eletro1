@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
 import { Printer, MessageCircle, ClipboardCheck, SlidersHorizontal, Table } from "lucide-react";
 import { toast } from "sonner";
 import type { Circuit, CircuitSizingKey } from "@/lib/circuit-calculator";
@@ -115,8 +116,14 @@ export function ProjectCircuitsTab({
           <Button variant="outline" size="sm" onClick={sendWhatsapp}>
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </Button>
-          <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer className="h-4 w-4" /> Imprimir / PDF
+          <Button variant="outline" size="sm" onClick={() =>
+              downloadElementAsPDF("circuits-print-area", `circuitos-${project?.name || "projeto"}`, {
+                title: "Circuitos do Projeto",
+                css: ".no-print{display:none!important}",
+              })
+            }
+          >
+            <Printer className="h-4 w-4" /> Baixar PDF
           </Button>
         </div>
       </div>

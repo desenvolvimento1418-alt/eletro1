@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Printer, FileText, CheckCircle2, Zap, ShieldCheck, UserCheck } from "lucide-react";
+import { downloadElementAsPDF } from "@/lib/pdf-native-exporter";
 import { POINT_TYPES, PROPERTY_TYPES, getOutletModuleMultiplier, dateBR } from "@/lib/format";
 
 interface ProjectTechnicalReportTabProps {
@@ -24,9 +25,11 @@ export function ProjectTechnicalReportTab({
   totalCurrentA,
   suggestedMainBreaker,
 }: ProjectTechnicalReportTabProps) {
-  const handlePrint = () => {
-    window.print();
-  };
+  const handlePrint = () =>
+    downloadElementAsPDF("tech-report-print-area", `memorial-tecnico-${project?.name || "projeto"}`, {
+      title: "Memorial Descritivo Tecnico",
+      css: ".no-print{display:none!important}",
+    });
 
   const pointCount = points.reduce((s, x) => s + (x.quantity || 0), 0);
   const totalModules = points.reduce((s, x) => {
@@ -47,11 +50,11 @@ export function ProjectTechnicalReportTab({
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={handlePrint}>
-          <Printer className="h-4 w-4 mr-1" /> Imprimir / Gerar PDF
+          <Printer className="h-4 w-4 mr-1" /> Baixar PDF
         </Button>
       </div>
 
-      <Card className="print-area">
+      <Card className="print-area" id="tech-report-print-area">
         <CardContent className="p-6 space-y-6 text-sm">
           {/* Identificação do Profissional / Empresa */}
           {profile && (
