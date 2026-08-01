@@ -30,6 +30,7 @@ const NAV_FULL = [
   { to: "/clients", label: "Clientes", icon: Users },
   { to: "/projects", label: "Projetos", icon: FolderKanban },
   { to: "/budgets", label: "Orçamentos", icon: FileText },
+  { to: "/schedule", label: "Agenda de Obras", icon: CalendarDays },
   { to: "/notifications", label: "Notificações", icon: Bell },
   { to: "/price-tables", label: "Tabela de Preços", icon: Tag },
   { to: "/materials", label: "Materiais", icon: Package },
