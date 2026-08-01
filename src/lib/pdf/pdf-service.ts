@@ -177,7 +177,12 @@ async function renderHtmlToPdfBlob(
     await new Promise<void>((resolve) => {
       if (doc.readyState === "complete") resolve();
       else iframe.addEventListener("load", () => resolve(), { once: true });
-      setTimeout(resolve, 1500);
+      setTimeout(resolve, 3000);
+    });
+    try {
+      await (doc as any).fonts?.ready;
+    } catch {
+      /* fontes indisponíveis: segue a geração */
     });
     const imgs = Array.from(doc.images);
     await Promise.all(
