@@ -18,6 +18,11 @@ export interface WorkPhotosSectionProps {
   projectId?: string;
   clientId?: string;
   budgetId?: string;
+  /**
+   * Temporary scope used while the project does not exist yet (Modo Campo).
+   * Photos are stored with this key and linked to the project on save.
+   */
+  draftKey?: string;
   /** Narrow the list to a single room (used inside room cards) */
   roomId?: string;
   /** Narrow the list to a single origin step (levantamento, checklist, execucao...) */
@@ -35,6 +40,7 @@ export function WorkPhotosSection({
   projectId,
   clientId,
   budgetId,
+  draftKey,
   roomId,
   stepKey,
   showAll = false,
@@ -50,6 +56,8 @@ export function WorkPhotosSection({
   const [filterCategory, setFilterCategory] = useState<string>("todos");
   const [filterRoom, setFilterRoom] = useState<string>("todos");
   const [selected, setSelected] = useState<Record<string, boolean>>({});
+  const [editingCaption, setEditingCaption] = useState(false);
+  const [captionDraft, setCaptionDraft] = useState("");
 
   const [category, setCategory] = useState<string>(defaultCategory);
   const [uploadRoomId, setUploadRoomId] = useState<string>(roomId || "nenhum");
@@ -60,16 +68,17 @@ export function WorkPhotosSection({
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
-  const scopeKey = [projectId, clientId, budgetId, showAll ? "all" : roomId, showAll ? "all" : stepKey];
+  const scopeKey = [projectId, clientId, budgetId, draftKey, showAll ? "all" : roomId, showAll ? "all" : stepKey];
 
   const { data: photos = [], isLoading } = useQuery({
     queryKey: ["project-photos", ...scopeKey],
-    enabled: Boolean(projectId || clientId || budgetId),
+    enabled: Boolean(projectId || clientId || budgetId || draftKey),
     queryFn: async () => {
       let query = supabase.from("project_photos").select("*").order("created_at", { ascending: false });
       if (projectId) query = query.eq("project_id", projectId);
       else if (clientId) query = query.eq("client_id", clientId);
       else if (budgetId) query = query.eq("budget_id", budgetId);
+      else if (draftKey) query = query.eq("draft_key", draftKey);
 
       if (!showAll && roomId) query = query.eq("room_id", roomId);
       if (!showAll && stepKey) query = query.eq("step_key", stepKey);
@@ -82,6 +91,7 @@ export function WorkPhotosSection({
       return (data ?? []) as WorkPhoto[];
     },
   });
+
 
   // Rooms of the project (labels + upload picker)
   const { data: rooms = [] } = useQuery({
