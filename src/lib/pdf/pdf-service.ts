@@ -25,6 +25,16 @@ export interface PdfDocumentInput {
   css?: string;
   /** Orientação da página. */
   orientation?: "portrait" | "landscape";
+  /** HTML extra injetado no <head> (ex.: folhas de estilo do app). */
+  headHtml?: string;
+}
+
+/** Copia as folhas de estilo do app para uso dentro do iframe de renderização. */
+export function collectAppStyles(): string {
+  if (typeof document === "undefined") return "";
+  return Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+    .map((n) => n.outerHTML)
+    .join("\n");
 }
 
 /* ------------------------------------------------------------------ */
