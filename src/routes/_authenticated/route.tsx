@@ -44,6 +44,7 @@ const NAV_FIELD = [
   { to: "/field-mode", label: "Modo Campo", icon: Smartphone, highlight: true },
   { to: "/projects", label: "Levantamentos", icon: FolderKanban },
   { to: "/clients", label: "Clientes", icon: Users },
+  { to: "/schedule", label: "Agenda de Obras", icon: CalendarDays },
   { to: "/budgets", label: "Orçamentos", icon: FileText },
   { to: "/calculator", label: "Cálculo Materiais", icon: Calculator },
   { to: "/settings", label: "Perfil", icon: Settings },
