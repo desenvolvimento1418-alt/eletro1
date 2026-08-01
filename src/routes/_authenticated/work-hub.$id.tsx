@@ -207,13 +207,22 @@ function WorkHubPage() {
                 <CardTitle className="text-base">📅 Agenda</CardTitle>
                 <CardDescription>Agendamento e responsável pela execução.</CardDescription>
               </div>
-              {hub.budget && (
-                <ScheduleWorkDialog
-                  budget={hub.budget}
-                  existing={hub.work ?? undefined}
-                  onSaved={hub.invalidateAll}
-                />
-              )}
+              <Button size="sm" variant="outline" onClick={() => setScheduleOpen(true)}>
+                {hub.work ? "Editar agendamento" : "Agendar obra"}
+              </Button>
+              <ScheduleWorkDialog
+                open={scheduleOpen}
+                onOpenChange={setScheduleOpen}
+                work={hub.work ?? undefined}
+                prefill={{
+                  title: hub.project?.name ?? hub.budget?.title ?? "Obra",
+                  project_id: hub.project?.id ?? null,
+                  budget_id: hub.budget?.id ?? null,
+                  client_id: hub.client?.id ?? null,
+                  address: hub.project?.address ?? hub.client?.address ?? null,
+                }}
+              />
+
             </CardHeader>
             <CardContent className="grid gap-2 sm:grid-cols-2">
               {hub.work ? (
