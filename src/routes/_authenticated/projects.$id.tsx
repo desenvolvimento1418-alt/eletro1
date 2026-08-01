@@ -269,6 +269,17 @@ function ProjectDetail() {
             description="Todas as fotos do levantamento, checklist e diário de campo — por categoria e ambiente."
           />
         </TabsContent>
+
+        {/* 10. EXECUÇÃO / CRONÔMETRO */}
+        <TabsContent value="execucao" className="pt-2">
+          <ProjectExecutionTab
+            projectId={p.id}
+            projectName={p.name}
+            clientId={p.client_id}
+            address={p.address}
+            serviceType={p.service_type}
+          />
+        </TabsContent>
       </Tabs>
 
 
