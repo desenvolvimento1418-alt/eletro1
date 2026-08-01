@@ -117,6 +117,11 @@ export function WorkDetailDialog({ work, onOpenChange, onEdit, onDelete, onPatch
                 ))}
               </SelectContent>
             </Select>
+            <Button size="sm" asChild>
+              <Link to="/work-hub/$id" params={{ id: work.id }} search={{ kind: "work" as const }}>
+                🏗 Central da Obra
+              </Link>
+            </Button>
             <Button variant="outline" size="sm" onClick={() => onEdit(work)}>
               <Pencil className="h-4 w-4 mr-1" /> Editar
             </Button>
