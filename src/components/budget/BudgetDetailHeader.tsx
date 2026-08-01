@@ -113,10 +113,22 @@ export function BudgetDetailHeader({
           <h1 className="text-2xl font-bold flex items-center gap-2">
             {budget.title}
           </h1>
-          <div className="text-sm text-muted-foreground">
-            v{budget.version} · {STATUS_LABELS[budget.status] ?? budget.status}{" "}
-            {locked && <span className="ml-2 text-warning font-medium">🔒 congelado</span>}
+          <div className="text-sm text-muted-foreground flex items-center gap-2 flex-wrap">
+            <span className="font-mono font-semibold">V{budget.version}</span>
+            <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${statusMeta(budget.status).className}`}>
+              {statusMeta(budget.status).icon} {statusMeta(budget.status).label}
+            </span>
+            {signed ? (
+              <span className="text-success font-medium">🔒 assinado — edição bloqueada</span>
+            ) : (
+              locked && <span className="text-warning font-medium">🔒 congelado</span>
+            )}
           </div>
+          {signed && (
+            <p className="text-xs text-muted-foreground mt-1">
+              Documento fechado. Para alterar valores, crie uma nova versão — a versão assinada é preservada.
+            </p>
+          )}
         </div>
 
         <div className="flex gap-2 flex-wrap">
@@ -129,7 +141,13 @@ export function BudgetDetailHeader({
             <Calculator className="h-4 w-4 mr-1 text-primary" /> Memória de Cálculo
           </Button>
 
-          <Button variant="outline" size="sm" onClick={onOpenEdit}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onOpenEdit}
+            disabled={signed}
+            title={signed ? "Orçamento assinado: crie uma nova versão para editar" : "Editar orçamento"}
+          >
             <Pencil className="h-4 w-4" /> Editar
           </Button>
 
@@ -138,6 +156,8 @@ export function BudgetDetailHeader({
             size="sm"
             className="text-destructive hover:bg-destructive/10"
             onClick={onDelete}
+            disabled={signed}
+            title={signed ? "Orçamento assinado não pode ser excluído" : "Excluir orçamento"}
           >
             <Trash2 className="h-4 w-4" /> Excluir
           </Button>
