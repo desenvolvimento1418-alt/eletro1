@@ -108,11 +108,15 @@ export function safePdfFileName(name: string): string {
 
 const isFullDocument = (html: string) => /<html[\s>]/i.test(html);
 
-export function buildPrintableHTML(bodyHtml: string, options?: { title?: string; css?: string }): string {
+export function buildPrintableHTML(
+  bodyHtml: string,
+  options?: { title?: string; css?: string; headHtml?: string }
+): string {
   if (isFullDocument(bodyHtml)) return bodyHtml;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${options?.title ?? "Documento"}</title>
+${options?.headHtml ?? ""}
 <style>
   *{box-sizing:border-box}
   body{font-family:system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.5;margin:0;padding:16px;font-size:12px;background:#fff}
