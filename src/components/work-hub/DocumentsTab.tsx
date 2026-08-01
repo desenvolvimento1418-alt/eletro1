@@ -21,10 +21,10 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
   const [months, setMonths] = useState<number>(Number(ctx.order?.warranty_months ?? 12));
   const [terms, setTerms] = useState<string>(ctx.order?.warranty_terms ?? "");
 
-  const exportDoc = async (key: string, html: string, name: string) => {
+  const exportDoc = async (key: string, html: string, name: string, title: string) => {
     setBusy(key);
     try {
-      await downloadNativePDF(html, name);
+      await downloadNativePDF({ htmlContent: html, fileName: name, title });
     } catch (e) {
       toast.error((e as Error).message || "Falha ao gerar o PDF");
     } finally {
