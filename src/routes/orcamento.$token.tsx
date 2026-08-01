@@ -207,30 +207,56 @@ function ClientBudgetView() {
         </Card>
 
         {/* Status atual */}
-        {decided && (
+        {(decided || changeRequested) && (
           <Card
-            className={`border-2 ${d.status === "aprovado" ? "border-success bg-success/5" : "border-destructive bg-destructive/5"}`}
+            className={`border-2 ${
+              signedStatus || approvedNotSigned
+                ? "border-success bg-success/5"
+                : changeRequested
+                  ? "border-warning bg-warning/5"
+                  : "border-destructive bg-destructive/5"
+            }`}
           >
             <CardContent className="p-4 flex items-center gap-3">
-              {d.status === "aprovado" ? (
+              {signedStatus ? (
+                <FileSignature className="h-8 w-8 text-success shrink-0" />
+              ) : approvedNotSigned ? (
                 <CheckCircle2 className="h-8 w-8 text-success shrink-0" />
+              ) : changeRequested ? (
+                <PencilLine className="h-8 w-8 text-warning shrink-0" />
               ) : (
                 <XCircle className="h-8 w-8 text-destructive shrink-0" />
               )}
               <div>
                 <div className="font-semibold">
-                  {d.status === "aprovado"
-                    ? "Orçamento aprovado"
-                    : d.status === "recusado"
-                      ? "Orçamento reprovado"
-                      : d.status === "cancelado"
-                        ? "Orçamento cancelado"
-                        : "Orçamento finalizado"}
+                  {signedStatus
+                    ? "Orçamento assinado digitalmente"
+                    : approvedNotSigned
+                      ? "Orçamento aprovado"
+                      : changeRequested
+                        ? "Alteração solicitada"
+                        : d.status === "recusado"
+                          ? "Orçamento reprovado"
+                          : d.status === "cancelado"
+                            ? "Orçamento cancelado"
+                            : "Orçamento finalizado"}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  Sua resposta foi registrada em{" "}
-                  {new Date(d.approved_at ?? d.rejected_at ?? d.viewed_at ?? Date.now()).toLocaleString("pt-BR")}
+                  {changeRequested
+                    ? "Seu pedido foi enviado ao profissional. Ele deve retornar com uma nova versão."
+                    : `Sua resposta foi registrada em ${new Date(
+                        d.signed_at ?? d.approved_at ?? d.rejected_at ?? d.viewed_at ?? Date.now(),
+                      ).toLocaleString("pt-BR")}`}
                 </div>
+                {signedStatus && d.signature_name && (
+                  <div className="text-xs mt-1">Assinado por: {d.signature_name}</div>
+                )}
+                {signedStatus && d.signature_data && (
+                  <img src={d.signature_data} alt="Assinatura do cliente" className="mt-2 h-14 object-contain" />
+                )}
+                {d.change_request && (
+                  <div className="text-xs mt-1 italic">“{d.change_request}”</div>
+                )}
                 {d.rejection_reason && (
                   <div className="text-xs mt-1">Motivo: {d.rejection_reason}</div>
                 )}
@@ -238,6 +264,7 @@ function ClientBudgetView() {
             </CardContent>
           </Card>
         )}
+
 
         {/* Info do orçamento */}
         <Card>
