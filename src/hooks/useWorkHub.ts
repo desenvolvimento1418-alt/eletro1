@@ -3,10 +3,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase as supabaseClient } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { logOSEvent } from "@/hooks/useServiceOrders";
+import type { OSChecklistItem } from "@/lib/service-order";
 
 const supabase = supabaseClient as any;
 
 export type HubScopeKind = "os" | "project" | "work";
+
+export type WorkClosurePayload = {
+  serviceResults: Record<string, { state: "concluido" | "parcial" | "nao_executado"; reason: string }>;
+  checklist: OSChecklistItem[];
+  notes: { technical: string; recommendations: string; maintenance: string; pending: string };
+  signatures: { clientName: string; clientData: string | null; workerName: string; workerData: string | null };
+  payment: { amount: number; method: string; notes?: string } | null;
+  warranty: { months: number; terms: string };
+};
 
 export type HubItem = {
   id: string;
@@ -527,6 +537,7 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
     deletePayment,
     patchOrder,
     patchWork,
+    finalizeWork,
     invalidateAll,
   };
 }
