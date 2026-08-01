@@ -71,6 +71,15 @@ function ProjectDetail() {
         hasBudgets={pData.budgets.length > 0}
       />
 
+      <div className="no-print flex justify-end">
+        <Button asChild size="sm">
+          <Link to="/work-hub/$id" params={{ id: p.id }} search={{ kind: "project" as const }}>
+            🏗 Central da Obra
+          </Link>
+        </Button>
+      </div>
+
+
       {/* Tab Triggers estilo barra superior */}
       <Tabs value={pData.activeStep} onValueChange={pData.setActiveStep}>
         <TabsList className="no-print flex-wrap h-auto p-1 bg-muted/80 rounded-xl gap-1">
