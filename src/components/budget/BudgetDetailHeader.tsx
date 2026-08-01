@@ -17,7 +17,7 @@ import {
   GitBranch,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { STATUS_LABELS } from "@/lib/format";
+import { statusMeta, isSigned } from "@/lib/budget-lifecycle";
 import { downloadNativePDF } from "@/lib/pdf-native-exporter";
 
 interface BudgetDetailHeaderProps {
