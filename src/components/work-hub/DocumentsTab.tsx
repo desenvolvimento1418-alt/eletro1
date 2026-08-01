@@ -70,7 +70,7 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
             variant="outline"
             className="justify-start"
             disabled={busy !== null}
-            onClick={() => exportDoc("final", buildFinalReportHTML(ctx), `relatorio-final-${slug}`)}
+            onClick={() => exportDoc("final", buildFinalReportHTML(ctx), `relatorio-final-${slug}`, "Relatório Final")}
           >
             <FileDown className="h-4 w-4" /> Relatório final
           </Button>
@@ -79,7 +79,7 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
             variant="outline"
             className="justify-start"
             disabled={busy !== null}
-            onClick={() => exportDoc("photos", buildPhotoReportHTML(ctx), `relatorio-fotografico-${slug}`)}
+            onClick={() => exportDoc("photos", buildPhotoReportHTML(ctx), `relatorio-fotografico-${slug}`, "Relatório Fotográfico")}
           >
             <Images className="h-4 w-4" /> Relatório fotográfico ({ctx.photos.length})
           </Button>
@@ -88,7 +88,7 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
             variant="outline"
             className="justify-start"
             disabled={busy !== null}
-            onClick={() => exportDoc("warranty", buildWarrantyHTML(ctx), `garantia-${slug}`)}
+            onClick={() => exportDoc("warranty", buildWarrantyHTML(ctx), `garantia-${slug}`, "Garantia")}
           >
             <Shield className="h-4 w-4" /> Termo de garantia
           </Button>
