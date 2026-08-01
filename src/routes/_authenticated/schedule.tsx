@@ -157,6 +157,9 @@ function SchedulePage() {
         </Button>
       </div>
 
+      {/* Indicadores de tempo */}
+      <ScheduleTimeDashboard works={filtered} />
+
       {/* Lembretes */}
       {reminders.length > 0 && (
         <Card>
