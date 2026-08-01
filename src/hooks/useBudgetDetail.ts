@@ -237,7 +237,7 @@ export function useBudgetDetail(id: string) {
     onSuccess: (newId) => {
       qc.invalidateQueries({ queryKey: ["budgets"] });
       toast.success("Orçamento duplicado com sucesso!");
-      navigate({ to: "/budgets/$id", params: { id: newId } });
+      if (newId) navigate({ to: "/budgets/$id", params: { id: newId } });
     },
     onError: (e: any) => toast.error(e.message),
   });
