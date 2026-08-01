@@ -12,18 +12,23 @@ export const dateBR = (v: string | Date | null | undefined) => {
 
 export const STATUS_LABELS: Record<string, string> = {
   rascunho: "Rascunho",
+  em_elaboracao: "Em elaboração",
   levantamento: "Levantamento",
   dimensionamento: "Dimensionamento",
   orcamento: "Orçamento",
   enviado: "Enviado ao cliente",
   visualizado: "Visualizado pelo cliente",
+  em_negociacao: "Em negociação",
+  revisao_solicitada: "Revisão solicitada",
   pendente: "Pendente de aprovação",
   aprovado: "Aprovado",
+  assinado: "Assinado",
   recusado: "Reprovado",
   reprovado: "Reprovado",
   expirado: "Expirado",
   em_execucao: "Em execução",
   finalizado: "Finalizado",
+  concluido: "Concluído",
   cancelado: "Cancelado",
 };
 
