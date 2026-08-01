@@ -135,6 +135,109 @@ export function downloadBlob(blob: Blob, fileName: string) {
 }
 
 /**
+ * Renderiza o HTML em um iframe isolado (sem herdar o CSS do app, que usa
+ * cores oklch não suportadas por renderizadores antigos) e devolve o Blob.
+ */
+async function renderHtmlToPdfBlob(
+  fullHtml: string,
+  orientation: "portrait" | "landscape"
+): Promise<Blob> {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+    import("html2canvas-pro"),
+    import("jspdf"),
+  ]);
+
+  const iframe = document.createElement("iframe");
+  iframe.setAttribute("aria-hidden", "true");
+  iframe.style.cssText =
+    "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;z-index:-1;";
+  document.body.appendChild(iframe);
+
+  try {
+    const doc = iframe.contentDocument!;
+    doc.open();
+    doc.write(fullHtml);
+    doc.close();
+
+    // aguarda fontes e imagens
+    await new Promise<void>((resolve) => {
+      if (doc.readyState === "complete") resolve();
+      else iframe.addEventListener("load", () => resolve(), { once: true });
+      setTimeout(resolve, 1500);
+    });
+    const imgs = Array.from(doc.images);
+    await Promise.all(
+      imgs.map(
+        (img) =>
+          new Promise<void>((resolve) => {
+            if (img.complete) return resolve();
+            img.addEventListener("load", () => resolve(), { once: true });
+            img.addEventListener("error", () => resolve(), { once: true });
+            setTimeout(resolve, 15000);
+          })
+      )
+    );
+
+    const body = doc.body;
+    body.style.background = "#ffffff";
+    const height = Math.max(body.scrollHeight, doc.documentElement.scrollHeight, 1);
+    iframe.style.height = `${height + 40}px`;
+
+    const scale = Math.min(2, Math.max(1.5, globalThis.devicePixelRatio || 1));
+    const canvas = await html2canvas(body, {
+      scale,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: "#ffffff",
+      logging: false,
+      imageTimeout: 20000,
+      windowWidth: 794,
+      width: 794,
+      height,
+    });
+
+    const pdf = new jsPDF({ unit: "mm", format: "a4", orientation, compress: true });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 10;
+    const contentW = pageW - margin * 2;
+    const contentH = pageH - margin * 2;
+
+    const pxPerMm = canvas.width / contentW;
+    const sliceHeightPx = Math.floor(contentH * pxPerMm);
+
+    let offset = 0;
+    let page = 0;
+    while (offset < canvas.height) {
+      const sliceH = Math.min(sliceHeightPx, canvas.height - offset);
+      const slice = document.createElement("canvas");
+      slice.width = canvas.width;
+      slice.height = sliceH;
+      const ctx = slice.getContext("2d")!;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, slice.width, slice.height);
+      ctx.drawImage(canvas, 0, offset, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+
+      const data = slice.toDataURL("image/jpeg", 0.92);
+      if (page > 0) pdf.addPage();
+      pdf.addImage(data, "JPEG", margin, margin, contentW, sliceH / pxPerMm, undefined, "FAST");
+
+      slice.width = 0;
+      slice.height = 0;
+      offset += sliceH;
+      page += 1;
+      if (page > 200) break; // guarda contra loops em documentos gigantes
+    }
+
+    canvas.width = 0;
+    canvas.height = 0;
+    return pdf.output("blob") as Blob;
+  } finally {
+    iframe.remove();
+  }
+}
+
+/**
  * Gera o PDF integralmente em memória e só então inicia o download.
  * Sem preview interno em nenhuma plataforma (desktop, Android, iOS e PWA).
  */
@@ -143,41 +246,9 @@ export async function generatePdfDocument(input: PdfDocumentInput): Promise<void
   const fileName = safePdfFileName(input.fileName);
   const loadingToast = toast.loading(`Gerando PDF de ${label}...`);
 
-  // superfície de renderização fora da tela (não é preview)
-  const element = document.createElement("div");
-  element.innerHTML = buildPrintableHTML(input.html, { title: label, css: input.css });
-  element.setAttribute("aria-hidden", "true");
-  element.style.cssText =
-    "position:fixed;left:-10000px;top:0;width:210mm;padding:0;margin:0;box-sizing:border-box;background:#fff;z-index:-1;";
-  document.body.appendChild(element);
-
   try {
-    const mod = await import("html2pdf.js");
-    const html2pdf: any = (mod as any).default || mod;
-
-    const blob: Blob = await html2pdf()
-      .set({
-        margin: [10, 10, 10, 10],
-        filename: fileName,
-        image: { type: "jpeg", quality: 0.92 },
-        html2canvas: {
-          scale: Math.min(2, (globalThis.devicePixelRatio || 1) > 1 ? 2 : 1.5),
-          useCORS: true,
-          letterRendering: true,
-          logging: false,
-          backgroundColor: "#ffffff",
-          imageTimeout: 20000,
-        },
-        jsPDF: {
-          unit: "mm",
-          format: "a4",
-          orientation: input.orientation ?? "portrait",
-          compress: true,
-        },
-        pagebreak: { mode: ["css", "legacy"], avoid: ["tr", "img", "figure", ".card", ".avoid-break"] },
-      })
-      .from(element)
-      .outputPdf("blob");
+    const fullHtml = buildPrintableHTML(input.html, { title: label, css: input.css });
+    const blob = await renderHtmlToPdfBlob(fullHtml, input.orientation ?? "portrait");
 
     downloadBlob(blob, fileName);
     toast.dismiss(loadingToast);
@@ -187,10 +258,9 @@ export async function generatePdfDocument(input: PdfDocumentInput): Promise<void
     toast.dismiss(loadingToast);
     toast.error(PDF_ERROR_MESSAGE);
     throw err;
-  } finally {
-    element.remove(); // libera o DOM temporário
   }
 }
+
 
 /** Gera o PDF a partir do conteúdo de um elemento do DOM. */
 export async function generatePdfFromElement(
