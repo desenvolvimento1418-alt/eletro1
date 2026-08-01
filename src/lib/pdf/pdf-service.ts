@@ -183,7 +183,7 @@ async function renderHtmlToPdfBlob(
       await (doc as any).fonts?.ready;
     } catch {
       /* fontes indisponíveis: segue a geração */
-    });
+    }
     const imgs = Array.from(doc.images);
     await Promise.all(
       imgs.map(
