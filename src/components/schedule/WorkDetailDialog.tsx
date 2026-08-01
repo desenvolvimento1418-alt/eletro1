@@ -262,6 +262,9 @@ export function WorkDetailDialog({ work, onOpenChange, onEdit, onDelete, onPatch
             projectId={work.project_id ?? undefined}
             clientId={work.client_id ?? undefined}
             budgetId={work.budget_id ?? undefined}
+            onPhotoUploaded={(caption) =>
+              void logWorkEvent(work.id, "photo", { note: caption })
+            }
             title="Fotos da vistoria"
             description="Registros vinculados a este projeto/orçamento."
             allowUpload
