@@ -54,6 +54,7 @@ export function WorkPhotosSection({
   title = "Fotos da Obra",
   description = "Todas as fotos anexadas no levantamento, checklist e diário de campo.",
   defaultCategory = "antes",
+  onPhotoUploaded,
 }: WorkPhotosSectionProps) {
   const qc = useQueryClient();
   const [openUpload, setOpenUpload] = useState(false);
