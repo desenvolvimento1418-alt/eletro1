@@ -185,7 +185,28 @@ function BudgetDetail() {
             <CalendarDays className="h-4 w-4" /> Agendar Obra
           </Button>
         )}
+        {["aprovado", "assinado"].includes(String(b.status)) && (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="gap-2 text-xs"
+            disabled={createOS.isPending}
+            onClick={() =>
+              createOS.mutate(
+                {
+                  budgetId: b.id,
+                  projectId: (b as any).project_id ?? null,
+                  clientId: (b as any).client_id ?? null,
+                },
+                { onSuccess: (os) => navigate({ to: "/service-orders/$id", params: { id: os.id } }) }
+              )
+            }
+          >
+            <ClipboardList className="h-4 w-4" /> Gerar Ordem de Serviço
+          </Button>
+        )}
         </div>
+
         <ScheduleWorkDialog
           open={scheduleOpen}
           onOpenChange={setScheduleOpen}
