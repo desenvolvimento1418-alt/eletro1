@@ -15,6 +15,7 @@ import {
   Download,
 } from "lucide-react";
 import { toast } from "sonner";
+import { downloadNativePDF } from "@/lib/pdf-native-exporter";
 import { Circuit } from "@/lib/circuit-calculator";
 import { BoardConfig } from "@/lib/board-calculator";
 import {
@@ -71,31 +72,20 @@ export function ProjectBoardAndDiagramsTab({
     setBoardConfig((prev) => ({ ...prev, ...patch }));
   };
 
-  const handlePrintPDF = () => {
+  const handlePrintPDF = async () => {
     setPdfDialogOpen(false);
-
-    const htmlContent = gerarDocumento({
-      data: {
-        project,
-        profile,
-        rooms,
-        points,
-        circuits,
-        budgets,
-      },
-      tipoDocumento: selectedDocType,
-    });
-
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.write(htmlContent);
-      win.document.close();
-      setTimeout(() => {
-        win.print();
-      }, 400);
-      toast.success("Documento gerado com sucesso!");
-    } else {
-      toast.error("Permita pop-ups no navegador para visualizar o documento PDF.");
+    try {
+      const htmlContent = gerarDocumento({
+        data: { project, profile, rooms, points, circuits, budgets },
+        tipoDocumento: selectedDocType,
+      });
+      await downloadNativePDF({
+        htmlContent,
+        fileName: `${selectedDocType}_${(project?.name || "projeto").toLowerCase().replace(/[^a-z0-9]+/g, "_")}`,
+        title: selectedDocType.replace(/_/g, " ").toUpperCase(),
+      });
+    } catch (e: any) {
+      toast.error(`Erro ao gerar PDF: ${e.message}`);
     }
   };
 
