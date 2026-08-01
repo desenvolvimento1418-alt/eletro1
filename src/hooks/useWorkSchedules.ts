@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { WorkPriority, WorkStatus } from "@/lib/work-schedule";
+import type { TablesUpdate } from "@/integrations/supabase/types";
 
 export type WorkScheduleRow = {
   id: string;
@@ -60,7 +61,7 @@ export function useWorkSchedules() {
   };
 
   const updateWork = useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: Record<string, unknown> }) => {
+    mutationFn: async ({ id, patch }: { id: string; patch: TablesUpdate<"work_schedules"> }) => {
       const { error } = await supabase.from("work_schedules").update(patch).eq("id", id);
       if (error) throw error;
     },
@@ -88,7 +89,7 @@ export function useWorkSchedules() {
 
 /** Muda o status e registra início/fim reais. */
 export function statusPatch(status: WorkStatus) {
-  const patch: Record<string, unknown> = { status };
+  const patch: TablesUpdate<"work_schedules"> = { status };
   if (status === "em_andamento") patch.started_at = new Date().toISOString();
   if (status === "concluida") patch.finished_at = new Date().toISOString();
   return patch;
