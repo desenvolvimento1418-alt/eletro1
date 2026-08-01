@@ -28,7 +28,7 @@ function ElectricalCalculatorPage() {
           <Calculator className="h-6 w-6 text-primary" /> Calculadora & Guia Técnico NBR 5410
         </h1>
         <p className="text-sm text-muted-foreground">
-          Ferramentas de dimensionamento elétrico, cotação de fornecedores, iluminação, aterramento, estimativa por m², valor da hora de trabalho, motores, vistoria e guia de normas.
+          Ferramentas de dimensionamento elétrico, precificação de mão de obra, cotação de fornecedores, iluminação, aterramento, estimativa por m², motores, vistoria e guia de normas.
         </p>
       </div>
 
@@ -40,6 +40,9 @@ function ElectricalCalculatorPage() {
             </TabsTrigger>
             <TabsTrigger value="cotacao" className="text-xs flex items-center gap-1.5 px-3 py-1.5">
               <ShoppingCart className="h-3.5 w-3.5 text-primary" /> Cotador
+            </TabsTrigger>
+            <TabsTrigger value="precificacao" className="text-xs flex items-center gap-1.5 px-3 py-1.5">
+              <DollarSign className="h-3.5 w-3.5 text-primary" /> Precificação
             </TabsTrigger>
             <TabsTrigger value="diaria" className="text-xs flex items-center gap-1.5 px-3 py-1.5">
               <DollarSign className="h-3.5 w-3.5 text-primary" /> Hora / Diária
@@ -77,6 +80,10 @@ function ElectricalCalculatorPage() {
 
         <TabsContent value="cotacao" className="pt-1">
           <MaterialQuotationTab />
+        </TabsContent>
+
+        <TabsContent value="precificacao" className="pt-1">
+          <PricingTab />
         </TabsContent>
 
         <TabsContent value="diaria" className="pt-1">
