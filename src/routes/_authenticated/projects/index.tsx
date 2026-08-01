@@ -357,6 +357,14 @@ function ProjectsPage() {
                   <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
                 </Button>
 
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate({ to: "/work-hub/$id", params: { id: p.id }, search: { kind: "project" as const } })}
+                >
+                  🏗 Central
+                </Button>
+
                 <ChevronRight
                   className="h-4 w-4 text-muted-foreground cursor-pointer"
                   onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}
