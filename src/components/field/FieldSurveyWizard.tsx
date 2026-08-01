@@ -3,6 +3,12 @@ import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  FieldClientStep,
+  EMPTY_FIELD_CLIENT,
+  type FieldClientData,
+} from "@/components/field/FieldClientStep";
+
+import {
   Card,
   CardContent,
   CardHeader,
