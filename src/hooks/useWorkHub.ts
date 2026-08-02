@@ -4,20 +4,13 @@ import { supabase as supabaseClient } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { logOSEvent } from "@/hooks/useServiceOrders";
 import { logFinanceChange } from "@/lib/finance-audit";
+import { CLOSURE_TAG, CLOSURE_PAYMENT_NOTE, findClosurePayment } from "@/lib/work-hub";
 import type { OSChecklistItem } from "@/lib/service-order";
 
 const supabase = supabaseClient as any;
 
-/** Marca única do encerramento — garante 1 registro por obra, sem duplicidade. */
-export const CLOSURE_TAG = "#encerramento";
-export const CLOSURE_PAYMENT_NOTE = "Recebimento no encerramento da obra";
-
-/** Localiza o pagamento gerado pelo encerramento (se já existir). */
-export function findClosurePayment(payments: any[] | undefined) {
-  return (payments ?? []).find((p) => String(p?.notes ?? "").includes(CLOSURE_TAG)) ?? null;
-}
-
 export type HubScopeKind = "os" | "project" | "work";
+
 
 
 export type WorkClosurePayload = {
