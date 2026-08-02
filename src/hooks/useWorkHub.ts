@@ -3,11 +3,22 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase as supabaseClient } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { logOSEvent } from "@/hooks/useServiceOrders";
+import { logFinanceChange } from "@/lib/finance-audit";
 import type { OSChecklistItem } from "@/lib/service-order";
 
 const supabase = supabaseClient as any;
 
+/** Marca única do encerramento — garante 1 registro por obra, sem duplicidade. */
+export const CLOSURE_TAG = "#encerramento";
+export const CLOSURE_PAYMENT_NOTE = "Recebimento no encerramento da obra";
+
+/** Localiza o pagamento gerado pelo encerramento (se já existir). */
+export function findClosurePayment(payments: any[] | undefined) {
+  return (payments ?? []).find((p) => String(p?.notes ?? "").includes(CLOSURE_TAG)) ?? null;
+}
+
 export type HubScopeKind = "os" | "project" | "work";
+
 
 export type WorkClosurePayload = {
   serviceResults: Record<string, { state: "concluido" | "parcial" | "nao_executado"; reason: string }>;
