@@ -1158,6 +1158,7 @@ export type Database = {
           method: string
           notes: string | null
           paid_at: string
+          paid_time: string | null
           project_id: string | null
           service_order_id: string | null
           updated_at: string
@@ -1173,6 +1174,7 @@ export type Database = {
           method?: string
           notes?: string | null
           paid_at?: string
+          paid_time?: string | null
           project_id?: string | null
           service_order_id?: string | null
           updated_at?: string
@@ -1188,6 +1190,7 @@ export type Database = {
           method?: string
           notes?: string | null
           paid_at?: string
+          paid_time?: string | null
           project_id?: string | null
           service_order_id?: string | null
           updated_at?: string

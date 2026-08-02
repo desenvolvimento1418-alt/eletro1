@@ -2,11 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardSkeleton } from "@/components/ui/skeletons";
+import { OngoingWorksCard, type OngoingWork } from "@/components/dashboard/OngoingWorksCard";
+import { FinanceOverviewSection } from "@/components/dashboard/FinanceOverviewSection";
+import { useFinanceOverview } from "@/hooks/useFinanceOverview";
+import { workStatusMeta } from "@/lib/work-schedule";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Plus, Play, CalendarDays, FolderKanban, Camera, Search,
-  Hammer, FileClock, Wallet, ShieldCheck, ChevronRight, Zap,
+  Hammer, FileClock, Wallet, ShieldCheck, ChevronRight, Zap, HardHat,
 } from "lucide-react";
 import { brl, STATUS_LABELS } from "@/lib/format";
 import { DashboardCharts } from "@/components/dashboard/DashboardCharts";
@@ -106,6 +110,22 @@ function Dashboard() {
 
   const s = home.data;
   const continueWork = s?.running?.[0];
+  const financeQuery = useFinanceOverview();
+  const fin = financeQuery.data;
+
+  const ongoingWorks: OngoingWork[] = (s?.running ?? []).slice(0, 4).map((w: any) => {
+    const meta = workStatusMeta(w.status);
+    return {
+      id: w.id,
+      projectId: w.project_id ?? null,
+      client: w.title,
+      serviceType: w.service_type ?? null,
+      statusLabel: meta.label,
+      statusClass: meta.badge,
+      percent: w.status === "em_andamento" ? 60 : 40,
+      finance: w.project_id ? fin?.byProject.get(w.project_id) ?? null : null,
+    };
+  });
 
   const statusData = [
     { name: "Rascunho", value: s?.counts.orcElab ?? 0, color: "oklch(0.65 0.05 250)" },
@@ -145,6 +165,8 @@ function Dashboard() {
         </div>
       </section>
 
+      {ongoingWorks.length > 0 && <OngoingWorksCard works={ongoingWorks} />}
+
       {/* Ações rápidas */}
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-muted-foreground">Ações rápidas</h2>
@@ -157,6 +179,7 @@ function Dashboard() {
           )}
           <BigAction to="/schedule" icon={CalendarDays} label="Agenda" />
           <BigAction to="/projects" icon={FolderKanban} label="Projetos" />
+          <BigAction to="/projects" icon={HardHat} label="Central da Obra" />
           <BigAction to="/field-mode" icon={Camera} label="Registrar Foto" />
           <BigAction to="/clients" icon={Search} label="Buscar Cliente" />
         </div>
@@ -220,6 +243,15 @@ function Dashboard() {
           })}
         </div>
       </section>
+
+      {fin && (
+        <FinanceOverviewSection
+          totals={fin.totals}
+          monthly={fin.monthly}
+          byClient={fin.byClient}
+          alerts={fin.alerts}
+        />
+      )}
 
       <SalesGoalWidget currentSales={s?.approvedTotal ?? 0} />
       <DashboardCharts statusData={statusData} financialData={financialData} />

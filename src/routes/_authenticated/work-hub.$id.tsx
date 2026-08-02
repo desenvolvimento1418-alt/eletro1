@@ -50,6 +50,10 @@ function WorkHubPage() {
   const { id } = Route.useParams();
   const { kind } = Route.useSearch();
   const navigate = useNavigate();
+  const profileQuery = useQuery({
+    queryKey: ["profile"],
+    queryFn: async () => (await supabaseClient.from("profiles").select("*").maybeSingle()).data,
+  });
   const hub = useWorkHub(kind, id);
   const [notes, setNotes] = useState<string | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -59,7 +63,7 @@ function WorkHubPage() {
 
   const { data: profile } = useQuery({
     queryKey: ["profile-hub"],
-    queryFn: async () => (await supabase.from("profiles").select("*").maybeSingle()).data,
+    queryFn: async () => (await supabaseClient.from("profiles").select("*").maybeSingle()).data,
   });
 
   const progress = useMemo(
@@ -382,7 +386,9 @@ function WorkHubPage() {
             onSave={(v) => hub.savePayment.mutate(v)}
             onDelete={(pid) => hub.deletePayment.mutate(pid)}
             onChangeMethod={hub.order ? (m) => hub.patchOrder.mutate({ payment_method: m }) : undefined}
+            reportContext={{ profile: profileQuery.data, client: hub.client, project: hub.project, budget: hub.budget }}
           />
+
         </TabsContent>
 
         <TabsContent value="garantia" className="mt-4">

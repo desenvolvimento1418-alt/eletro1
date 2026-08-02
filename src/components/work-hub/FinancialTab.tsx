@@ -7,65 +7,109 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, FileDown } from "lucide-react";
+import { toast } from "sonner";
 import { brl, dateBR } from "@/lib/format";
 import { PAYMENT_METHODS, paymentMethodLabel, type FinanceSummary } from "@/lib/work-hub";
+import { buildWorkFinance, financeAlerts } from "@/lib/finance";
+import { FinanceStatusBadge } from "@/components/finance/FinanceMiniSummary";
+import { generatePdfDocument, pdfFileNames } from "@/lib/pdf/pdf-service";
+import { buildFinanceReportHTML } from "@/lib/work-hub-pdf";
 
 type Props = {
   finance: FinanceSummary;
   payments: any[];
   paymentMethod?: string | null;
-  onSave: (v: { id?: string; amount: number; method: string; paid_at: string; notes?: string | null }) => void;
+  onSave: (v: { id?: string; amount: number; method: string; paid_at: string; paid_time?: string | null; notes?: string | null }) => void;
   onDelete: (id: string) => void;
   onChangeMethod?: (method: string) => void;
+  /** Contexto usado para gerar o relatório financeiro em PDF. */
+  reportContext?: { profile: any; client: any; project: any; budget: any } | null;
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
+const now = () => new Date().toTimeString().slice(0, 5);
 
 /** Controle financeiro da obra: contratado, recebido, pendente e histórico. */
-export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelete, onChangeMethod }: Props) {
+export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelete, onChangeMethod, reportContext }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [amount, setAmount] = useState(0);
   const [method, setMethod] = useState<string>(paymentMethod || PAYMENT_METHODS[0].value);
   const [paidAt, setPaidAt] = useState(today());
+  const [paidTime, setPaidTime] = useState(now());
   const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const detailed = buildWorkFinance(finance.contracted, payments);
+  const alerts = financeAlerts(detailed);
 
   const start = (p?: any) => {
     setEditing(p ?? null);
     setAmount(Number(p?.amount ?? finance.pending) || 0);
     setMethod(p?.method ?? paymentMethod ?? PAYMENT_METHODS[0].value);
     setPaidAt(p?.paid_at ?? today());
+    setPaidTime((p?.paid_time ?? now()).slice(0, 5));
     setNotes(p?.notes ?? "");
     setOpen(true);
   };
 
   const submit = () => {
     if (!amount) return;
-    onSave({ id: editing?.id, amount, method, paid_at: paidAt, notes: notes.trim() || null });
+    onSave({ id: editing?.id, amount, method, paid_at: paidAt, paid_time: paidTime || null, notes: notes.trim() || null });
     setOpen(false);
+  };
+
+  const exportReport = async () => {
+    if (!reportContext) return;
+    setBusy(true);
+    try {
+      await generatePdfDocument({
+        html: buildFinanceReportHTML({ ...reportContext, payments, finance: detailed }),
+        fileName: pdfFileNames.report("Financeiro", reportContext.client?.name || reportContext.project?.name || "obra"),
+        title: "Relatório Financeiro",
+      });
+    } catch (e) {
+      toast.error((e as Error).message || "Falha ao gerar o PDF");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">💰 Resumo financeiro</CardTitle>
-          <CardDescription>Valores contratados e recebidos desta obra.</CardDescription>
+        <CardHeader className="gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+            <div className="min-w-0">
+              <CardTitle className="text-base">💰 Resumo financeiro</CardTitle>
+              <CardDescription>Valores contratados e recebidos desta obra.</CardDescription>
+            </div>
+            <FinanceStatusBadge finance={detailed} />
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
-            <Metric label="Valor contratado" value={brl(finance.contracted)} />
-            <Metric label="Valor recebido" value={brl(finance.received)} className="text-success" />
-            <Metric label="Saldo pendente" value={brl(finance.pending)} className="text-destructive" />
+            <Metric label="Valor do orçamento" value={brl(detailed.contracted)} />
+            <Metric label="Valor recebido" value={brl(detailed.received)} className="text-success" />
+            <Metric label="Saldo pendente" value={brl(detailed.pending)} className="text-destructive" />
           </div>
           <div>
             <div className="mb-1 flex justify-between text-xs text-muted-foreground">
               <span>Recebido</span>
-              <span>{finance.percent}%</span>
+              <span>{detailed.percent}%</span>
             </div>
-            <Progress value={finance.percent} className="h-2" />
+            <Progress value={detailed.percent} className="h-2" />
           </div>
+
+          {alerts.length > 0 && (
+            <div className="space-y-1 rounded-md border border-warning/40 bg-warning/5 p-3">
+              {alerts.map((a) => (
+                <p key={a} className="text-xs font-medium text-warning">⚠ {a}</p>
+              ))}
+            </div>
+          )}
+
           {onChangeMethod && (
             <div className="max-w-xs space-y-1.5">
               <Label>Forma de pagamento combinada</Label>
@@ -87,14 +131,23 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
       </Card>
 
       <Card>
-        <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
-          <div>
-            <CardTitle className="text-base">Histórico de pagamentos</CardTitle>
-            <CardDescription>{payments.length} lançamento(s).</CardDescription>
+        <CardHeader className="gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+            <div className="min-w-0">
+              <CardTitle className="text-base">Histórico de pagamentos</CardTitle>
+              <CardDescription>{payments.length} lançamento(s).</CardDescription>
+            </div>
+            <div className="flex shrink-0 flex-wrap justify-end gap-2">
+              {reportContext && (
+                <Button size="sm" variant="outline" disabled={busy} onClick={exportReport}>
+                  <FileDown className="h-4 w-4" /> Relatório
+                </Button>
+              )}
+              <Button size="sm" onClick={() => start()}>
+                <Plus className="h-4 w-4" /> Registrar pagamento
+              </Button>
+            </div>
           </div>
-          <Button size="sm" onClick={() => start()}>
-            <Plus className="h-4 w-4" /> Registrar pagamento
-          </Button>
         </CardHeader>
         <CardContent className="space-y-2">
           {payments.length === 0 && (
@@ -105,15 +158,16 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
               <div className="min-w-[160px] flex-1">
                 <p className="font-semibold">{brl(p.amount)}</p>
                 <p className="text-xs text-muted-foreground">
-                  {dateBR(p.paid_at)} • {paymentMethodLabel(p.method)}
+                  {dateBR(p.paid_at)}
+                  {p.paid_time ? ` às ${String(p.paid_time).slice(0, 5)}` : ""} • {paymentMethodLabel(p.method)}
                   {p.notes ? ` • ${p.notes}` : ""}
                 </p>
               </div>
               <div className="flex gap-1">
-                <Button size="icon" variant="ghost" onClick={() => start(p)}>
+                <Button size="icon" variant="ghost" aria-label="Editar pagamento" onClick={() => start(p)}>
                   <Pencil className="h-4 w-4" />
                 </Button>
-                <Button size="icon" variant="ghost" onClick={() => onDelete(p.id)}>
+                <Button size="icon" variant="ghost" aria-label="Excluir pagamento" onClick={() => onDelete(p.id)}>
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
               </div>
@@ -138,20 +192,26 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
                 <Input type="date" value={paidAt} onChange={(e) => setPaidAt(e.target.value)} />
               </div>
             </div>
-            <div className="space-y-1.5">
-              <Label>Forma de pagamento</Label>
-              <Select value={method} onValueChange={setMethod}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_METHODS.map((m) => (
-                    <SelectItem key={m.value} value={m.value}>
-                      {m.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Hora</Label>
+                <Input type="time" value={paidTime} onChange={(e) => setPaidTime(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Forma de pagamento</Label>
+                <Select value={method} onValueChange={setMethod}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAYMENT_METHODS.map((m) => (
+                      <SelectItem key={m.value} value={m.value}>
+                        {m.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             <div className="space-y-1.5">
               <Label>Observação</Label>

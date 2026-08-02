@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { FinanceMiniSummary } from "@/components/finance/FinanceMiniSummary";
+import { useFinanceOverview } from "@/hooks/useFinanceOverview";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -63,6 +65,7 @@ const EMPTY_FORM: ProjectForm = {
 function ProjectsPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const financeOverview = useFinanceOverview();
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [open, setOpen] = useState(false);
@@ -435,6 +438,17 @@ function ProjectsPage() {
                     <span className="text-[10px] font-semibold text-muted-foreground">📷 {pics.length}</span>
                   </div>
                 )}
+
+                <FinanceMiniSummary finance={financeOverview.data?.byProject.get(p.id) ?? null} />
+
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => navigate({ to: "/work-hub/$id", params: { id: p.id }, search: { kind: "project" as const } })}
+                >
+                  🏗 Central da Obra <ChevronRight className="h-4 w-4" />
+                </Button>
 
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pt-1">
                   <Button
