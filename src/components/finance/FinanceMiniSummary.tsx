@@ -3,7 +3,8 @@ import { brl } from "@/lib/format";
 import { financeAlerts, type WorkFinance } from "@/lib/finance";
 
 /** Resumo compacto de recebimento usado em cards e listas. */
-export function FinanceMiniSummary({ finance, showAlerts = true }: { finance: WorkFinance; showAlerts?: boolean }) {
+export function FinanceMiniSummary({ finance, showAlerts = true }: { finance: WorkFinance | null; showAlerts?: boolean }) {
+  if (!finance) return null;
   if (finance.contracted <= 0 && finance.received <= 0) return null;
   const alerts = showAlerts ? financeAlerts(finance) : [];
 
