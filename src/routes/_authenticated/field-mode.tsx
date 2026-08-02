@@ -218,7 +218,7 @@ function TodayScreen() {
         return (
           <Card
             key={w.id}
-            onClick={() => w.project_id && navigate({ to: "/work-hub/$id", params: { id: w.project_id }, search: { tab: undefined } as any })}
+            onClick={() => w.project_id && navigate({ to: "/work-hub/$id", params: { id: w.project_id }, search: { kind: "project" as const } })}
             className="cursor-pointer rounded-2xl active:scale-[0.99] transition"
           >
             <CardContent className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
@@ -271,7 +271,7 @@ function ContinueScreen() {
       {list.map((p) => (
         <Card
           key={p.id}
-          onClick={() => navigate({ to: "/work-hub/$id", params: { id: p.id }, search: { tab: undefined } as any })}
+          onClick={() => navigate({ to: "/work-hub/$id", params: { id: p.id }, search: { kind: "project" as const } })}
           className="cursor-pointer rounded-2xl active:scale-[0.99] transition"
         >
           <CardContent className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">

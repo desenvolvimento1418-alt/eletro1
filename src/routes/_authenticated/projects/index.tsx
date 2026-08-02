@@ -436,6 +436,17 @@ function ProjectsPage() {
                   </div>
                 )}
 
+                <FinanceMiniSummary finance={financeOverview.data?.byProject.get(p.id) ?? null} />
+
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => navigate({ to: "/work-hub/$id", params: { id: p.id }, search: { kind: "project" as const } })}
+                >
+                  🏗 Central da Obra <ChevronRight className="h-4 w-4" />
+                </Button>
+
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pt-1">
                   <Button
                     size="sm"
