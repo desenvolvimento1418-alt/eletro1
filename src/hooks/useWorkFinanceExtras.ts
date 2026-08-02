@@ -82,6 +82,8 @@ export function useWorkFinanceExtras(scope: Scope) {
   const saveExpense = useMutation({
     mutationFn: async (v: ExpenseInput) => {
       const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id;
+      if (!uid) throw new Error("Sessão expirada.");
       const payload = {
         description: v.description.trim(),
         category: v.category,
@@ -109,7 +111,7 @@ export function useWorkFinanceExtras(scope: Scope) {
         .from("work_expenses")
         .insert({
           ...payload,
-          user_id: auth.user?.id,
+          user_id: uid,
           project_id: projectId,
           client_id: scope.clientId ?? null,
           budget_id: scope.budgetId ?? null,
@@ -160,6 +162,8 @@ export function useWorkFinanceExtras(scope: Scope) {
   const saveReceivable = useMutation({
     mutationFn: async (v: ReceivableInput) => {
       const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id;
+      if (!uid) throw new Error("Sessão expirada.");
       const payload = {
         amount: Number(v.amount) || 0,
         due_date: v.due_date,
@@ -185,7 +189,7 @@ export function useWorkFinanceExtras(scope: Scope) {
         .from("work_receivables")
         .insert({
           ...payload,
-          user_id: auth.user?.id,
+          user_id: uid,
           project_id: projectId,
           client_id: scope.clientId ?? null,
           budget_id: scope.budgetId ?? null,
@@ -226,10 +230,12 @@ export function useWorkFinanceExtras(scope: Scope) {
   const confirmReceivable = useMutation({
     mutationFn: async (row: any) => {
       const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id;
+      if (!uid) throw new Error("Sessão expirada.");
       const { data: pay, error } = await supabase
         .from("work_payments")
         .insert({
-          user_id: auth.user?.id,
+          user_id: uid,
           project_id: projectId,
           client_id: scope.clientId ?? null,
           budget_id: scope.budgetId ?? null,
