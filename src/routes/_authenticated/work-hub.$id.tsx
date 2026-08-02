@@ -52,7 +52,7 @@ function WorkHubPage() {
   const navigate = useNavigate();
   const profileQuery = useQuery({
     queryKey: ["profile"],
-    queryFn: async () => (await supabase.from("profiles").select("*").maybeSingle()).data,
+    queryFn: async () => (await supabaseClient.from("profiles").select("*").maybeSingle()).data,
   });
   const hub = useWorkHub(kind, id);
   const [notes, setNotes] = useState<string | null>(null);
@@ -63,7 +63,7 @@ function WorkHubPage() {
 
   const { data: profile } = useQuery({
     queryKey: ["profile-hub"],
-    queryFn: async () => (await supabase.from("profiles").select("*").maybeSingle()).data,
+    queryFn: async () => (await supabaseClient.from("profiles").select("*").maybeSingle()).data,
   });
 
   const progress = useMemo(
