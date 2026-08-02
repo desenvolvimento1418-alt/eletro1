@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Plus, Pencil, Trash2, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { brl, dateBR } from "@/lib/format";
-import { PAYMENT_METHODS, paymentMethodLabel, type FinanceSummary } from "@/lib/work-hub";
+import { PAYMENT_METHODS, paymentMethodLabel, stripClosureTag, type FinanceSummary } from "@/lib/work-hub";
 import { buildWorkFinance, buildCashFlow, buildProfitability, buildFinanceTimeline, financeAlerts } from "@/lib/finance";
 import { FinanceStatusBadge } from "@/components/finance/FinanceMiniSummary";
 import { generatePdfDocument, pdfFileNames } from "@/lib/pdf/pdf-service";
@@ -73,7 +73,7 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
     setMethod(p?.method ?? paymentMethod ?? PAYMENT_METHODS[0].value);
     setPaidAt(p?.paid_at ?? today());
     setPaidTime((p?.paid_time ?? now()).slice(0, 5));
-    setNotes(p?.notes ?? "");
+    setNotes(stripClosureTag(p?.notes));
     setOpen(true);
   };
 
@@ -183,7 +183,7 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
                 <p className="text-xs text-muted-foreground">
                   {dateBR(p.paid_at)}
                   {p.paid_time ? ` às ${String(p.paid_time).slice(0, 5)}` : ""} • {paymentMethodLabel(p.method)}
-                  {p.notes ? ` • ${p.notes}` : ""}
+                  {p.notes ? ` • ${stripClosureTag(p.notes)}` : ""}
                 </p>
               </div>
               <div className="flex gap-1">

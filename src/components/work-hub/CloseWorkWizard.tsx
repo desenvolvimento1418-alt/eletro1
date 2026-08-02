@@ -44,6 +44,8 @@ type Props = {
   profile: any;
   photos: any[];
   finance: { contracted: number; received: number; pending: number };
+  /** Pagamento já criado por um encerramento anterior (será atualizado, nunca duplicado). */
+  closurePayment?: { id: string; amount: number; method: string; notes?: string | null } | null;
   saving: boolean;
   onSaveItem: (v: Partial<HubItem> & { item_kind: string }) => void;
   onDeleteItem: (v: HubItem) => void;
@@ -110,15 +112,23 @@ export function CloseWorkWizard(props: Props) {
   const [workerSig, setWorkerSig] = useState<string | null>(null);
 
   /* etapa 7 */
-  const [payAmount, setPayAmount] = useState("");
-  const [payMethod, setPayMethod] = useState<string>(props.order?.payment_method ?? "pix");
+  const [payAmount, setPayAmount] = useState(
+    props.closurePayment ? String(props.closurePayment.amount ?? "") : ""
+  );
+  const [payMethod, setPayMethod] = useState<string>(
+    props.closurePayment?.method ?? props.order?.payment_method ?? "pix"
+  );
 
   /* etapa 8 */
   const [months, setMonths] = useState(String(props.order?.warranty_months ?? 12));
   const [terms, setTerms] = useState(props.order?.warranty_terms ?? "");
 
   const warranty = useMemo(() => warrantyRange(Number(months) || 0), [months]);
-  const pendingAfter = Math.max(0, props.finance.pending - (Number(payAmount.replace(",", ".")) || 0));
+  const alreadyClosed = !!props.closurePayment;
+  // Ao reeditar, o recebimento do encerramento é atualizado: só a diferença altera o pendente.
+  const closureDelta =
+    (Number(payAmount.replace(",", ".")) || 0) - (Number(props.closurePayment?.amount) || 0);
+  const pendingAfter = Math.max(0, props.finance.pending - closureDelta);
 
   const setResult = (id: string, patch: Partial<ServiceResult>) =>
     setResults((r) => ({ ...r, [id]: { ...(r[id] ?? { state: "concluido", reason: "" }), ...patch } }));
@@ -190,7 +200,7 @@ export function CloseWorkWizard(props: Props) {
         checklist,
         notes,
         signatures: { clientName, clientData: clientSig, workerName, workerData: workerSig },
-        payment: amount > 0 ? { amount, method: payMethod } : { amount: 0, method: payMethod },
+        payment: amount > 0 ? { amount, method: payMethod, notes: props.closurePayment?.notes ?? undefined } : { amount: 0, method: payMethod },
         warranty: { months: Number(months) || 0, terms },
       });
       await exportAll(props.buildDocCtx(photoIds));
@@ -517,6 +527,11 @@ export function CloseWorkWizard(props: Props) {
                 <div>
                   <Label>Valor recebido no encerramento</Label>
                   <Input value={payAmount} onChange={(e) => setPayAmount(e.target.value)} placeholder="0,00" inputMode="decimal" />
+                  {alreadyClosed && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Esta obra já foi encerrada: o recebimento existente será atualizado, sem criar um novo lançamento.
+                    </p>
+                  )}
                 </div>
                 <div>
                   <Label>Forma de pagamento</Label>

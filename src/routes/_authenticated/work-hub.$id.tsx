@@ -23,6 +23,7 @@ import { WorkTimerPanel } from "@/components/schedule/WorkTimerPanel";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
 import { ScheduleWorkDialog } from "@/components/schedule/ScheduleWorkDialog";
 import { CloseWorkWizard } from "@/components/work-hub/CloseWorkWizard";
+import { findClosurePayment } from "@/lib/work-hub";
 import { Flag } from "lucide-react";
 
 const supabase = supabaseClient as any;
@@ -153,6 +154,7 @@ function WorkHubPage() {
         profile={profile}
         photos={hub.photos}
         finance={finance}
+        closurePayment={findClosurePayment(hub.payments as any[])}
         saving={hub.finalizeWork.isPending}
         onSaveItem={(v) => hub.saveItem.mutate(v)}
         onDeleteItem={(v) => hub.deleteItem.mutate(v)}
