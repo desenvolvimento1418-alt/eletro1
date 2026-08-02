@@ -8,6 +8,8 @@ import {
   buildCashFlow,
   buildProfitability,
   sumExpenses,
+  isActiveProject,
+  isActiveBudget,
   upcomingReceivables,
   overdueReceivables,
   type ExpenseRow,
@@ -50,11 +52,27 @@ export function useFinanceOverview() {
         supabase.from("work_receivables").select("*").order("due_date"),
       ]);
 
-      const expenseRows = ((expenses.data ?? []) as unknown as ExpenseRow[]);
-      const receivableRows = ((receivables.data ?? []) as unknown as ReceivableRow[]);
+      // Somente registros ativos entram no financeiro: projetos e orçamentos
+      // cancelados, arquivados ou excluídos são ignorados em todos os cálculos.
+      const activeProjects = (projects.data ?? []).filter((p: any) => isActiveProject(p.status));
+      const activeProjectIds = new Set(activeProjects.map((p: any) => p.id as string));
+      const activeBudgets = (budgets.data ?? []).filter(
+        (b: any) => isActiveBudget(b.status) && (!b.project_id || activeProjectIds.has(b.project_id)),
+      );
+      const activeBudgetIds = new Set(activeBudgets.map((b: any) => b.id as string));
+
+      /** Um lançamento só conta quando pertence a um projeto/orçamento ativo. */
+      const belongsToActive = (row: { project_id?: string | null; budget_id?: string | null }) => {
+        if (row.project_id) return activeProjectIds.has(row.project_id);
+        if (row.budget_id) return activeBudgetIds.has(row.budget_id);
+        return true;
+      };
+
+      const expenseRows = ((expenses.data ?? []) as unknown as ExpenseRow[]).filter(belongsToActive);
+      const receivableRows = ((receivables.data ?? []) as unknown as ReceivableRow[]).filter(belongsToActive);
 
       const clientName = new Map((clients.data ?? []).map((c: any) => [c.id as string, c.name as string]));
-      const paymentRows = (payments.data ?? []) as PaymentRow[];
+      const paymentRows = ((payments.data ?? []) as PaymentRow[]).filter(belongsToActive);
 
       const paymentsByProject = new Map<string, PaymentRow[]>();
       for (const p of paymentRows) {
@@ -65,14 +83,14 @@ export function useFinanceOverview() {
       }
 
       const budgetsByProject = new Map<string, any[]>();
-      for (const b of budgets.data ?? []) {
+      for (const b of activeBudgets) {
         if (!b.project_id) continue;
         const list = budgetsByProject.get(b.project_id) ?? [];
         list.push(b);
         budgetsByProject.set(b.project_id, list);
       }
 
-      const works: ProjectFinance[] = (projects.data ?? []).map((p: any) => {
+      const works: ProjectFinance[] = activeProjects.map((p: any) => {
         const list = budgetsByProject.get(p.id) ?? [];
         const approved = list.filter((b) => APPROVED.includes(b.status));
         const pool = approved.length ? approved : list;
@@ -101,7 +119,7 @@ export function useFinanceOverview() {
       });
 
       const withValue = works.filter((w) => w.contracted > 0 || w.received > 0);
-      const materialsTotal = (budgets.data ?? []).reduce(
+      const materialsTotal = activeBudgets.reduce(
         (sum: number, b: any) => sum + Number(b.materials_total ?? 0),
         0,
       );
@@ -119,7 +137,8 @@ export function useFinanceOverview() {
         monthly: paymentsByMonth(paymentRows, 6),
         byClient: paymentsByClient(paymentRows, (id) => clientName.get(id ?? "") ?? "Sem cliente"),
         payments: paymentRows,
-        clientsCount: (clients.data ?? []).length,
+        clientsCount: new Set(works.map((w) => w.clientId).filter(Boolean)).size,
+        budgetsCount: activeBudgets.length,
         clientNames: clientName,
         expenses: expenseRows,
         receivables: receivableRows,
