@@ -98,6 +98,20 @@ function ProjectsPage() {
     queryFn: async () => (await supabase.from("clients").select("id,name").order("name")).data ?? [],
   });
 
+  const { data: budgets } = useQuery({
+    queryKey: ["budgets-lite-projects"],
+    queryFn: async () =>
+      (await supabase.from("budgets").select("id,project_id,status,grand_total")).data ?? [],
+  });
+
+  const { data: works } = useQuery({
+    queryKey: ["works-lite-projects"],
+    queryFn: async () =>
+      (await supabase.from("work_schedules").select("id,project_id,status,scheduled_date")).data ?? [],
+  });
+
+
+
   const saveProject = useMutation({
     mutationFn: async (payload: ProjectForm) => {
       const user = (await supabase.auth.getUser()).data.user!;
