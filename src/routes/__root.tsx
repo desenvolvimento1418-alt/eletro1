@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { OfflineBanner } from "@/components/ui/OfflineBanner";
+import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme";
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
@@ -114,7 +115,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
-      <Toaster richColors position="top-right" />
+      <Toaster richColors closeButton position="top-center" expand={false} />
     </QueryClientProvider>
   );
 }
