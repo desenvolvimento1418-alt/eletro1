@@ -62,6 +62,39 @@ export function WorkHubHeader({ client, project, order, work, progress, timer }:
           <Info icon={MapPin} label="Endereço" value={address || "—"} />
         </div>
 
+        {(phone || whatsapp || address) && (
+          <div className="grid grid-cols-3 gap-2">
+            <Button asChild variant="outline" size="sm" disabled={!whatsapp} className="w-full">
+              {whatsapp ? (
+                <a href={`https://wa.me/55${whatsapp}`} target="_blank" rel="noreferrer">
+                  <MessageCircle className="h-4 w-4 text-success" /> <span className="truncate">WhatsApp</span>
+                </a>
+              ) : (
+                <span><MessageCircle className="h-4 w-4" /> WhatsApp</span>
+              )}
+            </Button>
+            <Button asChild variant="outline" size="sm" disabled={!phone} className="w-full">
+              {phone ? (
+                <a href={`tel:${phone}`}>
+                  <Phone className="h-4 w-4" /> <span className="truncate">Ligar</span>
+                </a>
+              ) : (
+                <span><Phone className="h-4 w-4" /> Ligar</span>
+              )}
+            </Button>
+            <Button asChild variant="outline" size="sm" disabled={!address} className="w-full">
+              {address ? (
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer">
+                  <Navigation className="h-4 w-4" /> <span className="truncate">Maps</span>
+                </a>
+              ) : (
+                <span><Navigation className="h-4 w-4" /> Maps</span>
+              )}
+            </Button>
+          </div>
+        )}
+
+
         <div className="flex flex-wrap items-center gap-4">
           <div className="min-w-[180px] flex-1">
             <div className="mb-1 flex justify-between text-xs text-muted-foreground">
