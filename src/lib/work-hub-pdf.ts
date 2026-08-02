@@ -224,3 +224,66 @@ Para acionar a garantia, o cliente deve entrar em contato informando o número d
     <div class="foot">Documento emitido em ${esc(dateTimeBR(new Date()))}.</div>
   </div>`;
 }
+
+/* ------------------------ Relatório financeiro ------------------------ */
+
+export type FinanceDocContext = {
+  profile: any;
+  client: any;
+  project: any;
+  budget: any;
+  payments: any[];
+  finance: { contracted: number; received: number; pending: number; percent: number; status?: { label: string } };
+};
+
+/** Relatório financeiro da obra: contratado, recebido, saldo e histórico. */
+export function buildFinanceReportHTML(ctx: FinanceDocContext): string {
+  const head = `
+    <div class="head">
+      <div>
+        ${ctx.profile?.logo_url ? `<img class="logo" src="${esc(ctx.profile.logo_url)}" />` : ""}
+        <div><strong>${esc(ctx.profile?.company_name || ctx.profile?.full_name || "Serviços Elétricos")}</strong></div>
+        ${ctx.profile?.phone ? `<div>${esc(ctx.profile.phone)}</div>` : ""}
+      </div>
+      <div style="text-align:right">
+        <h1>RELATÓRIO FINANCEIRO</h1>
+        <div>${esc(dateTimeBR(new Date()))}</div>
+      </div>
+    </div>`;
+
+  const rows = ctx.payments.length
+    ? ctx.payments
+        .map(
+          (p) =>
+            `<tr><td>${esc(dateBR(p.paid_at))}${p.paid_time ? ` ${esc(String(p.paid_time).slice(0, 5))}` : ""}</td>` +
+            `<td>${esc(paymentMethodLabel(p.method))}</td><td>${brl(p.amount)}</td><td>${esc(p.notes || "—")}</td></tr>`,
+        )
+        .join("")
+    : `<tr><td colspan="4" class="muted">Nenhum pagamento registrado.</td></tr>`;
+
+  return `<div class="doc"><style>${CSS}</style>
+    ${head}
+
+    <h2>Identificação</h2>
+    <div class="grid2">
+      <div class="row"><span class="lbl">Cliente</span><span>${esc(ctx.client?.name || "—")}</span></div>
+      <div class="row"><span class="lbl">Obra</span><span>${esc(ctx.project?.name || "—")}</span></div>
+      <div class="row"><span class="lbl">Endereço</span><span>${esc(ctx.project?.address || "—")}</span></div>
+      <div class="row"><span class="lbl">Orçamento</span><span>${esc(ctx.budget?.title || "—")}</span></div>
+    </div>
+
+    <h2>Resumo</h2>
+    <div class="grid2">
+      <div class="row"><span class="lbl">Valor contratado</span><span>${brl(ctx.finance.contracted)}</span></div>
+      <div class="row"><span class="lbl">Valor recebido</span><span>${brl(ctx.finance.received)}</span></div>
+      <div class="row"><span class="lbl">Saldo pendente</span><span>${brl(ctx.finance.pending)}</span></div>
+      <div class="row"><span class="lbl">Percentual recebido</span><span>${ctx.finance.percent}%</span></div>
+      ${ctx.finance.status ? `<div class="row"><span class="lbl">Situação</span><span>${esc(ctx.finance.status.label)}</span></div>` : ""}
+    </div>
+
+    <h2>Histórico de pagamentos</h2>
+    <table><thead><tr><th>Data / hora</th><th>Forma</th><th>Valor</th><th>Observações</th></tr></thead><tbody>${rows}</tbody></table>
+
+    <div class="foot">Documento emitido em ${esc(dateTimeBR(new Date()))}.</div>
+  </div>`;
+}
