@@ -482,7 +482,7 @@ function MonthView({
             return (
               <div
                 key={iso}
-                className={`min-h-[76px] rounded border p-1 space-y-1 ${inMonth ? "" : "opacity-40"} ${iso === today ? "border-primary" : "border-border"}`}
+                className={`min-w-0 overflow-hidden min-h-[76px] rounded border p-1 space-y-1 ${inMonth ? "" : "opacity-40"} ${iso === today ? "border-primary" : "border-border"}`}
               >
                 <button
                   className="text-[11px] font-semibold hover:underline"

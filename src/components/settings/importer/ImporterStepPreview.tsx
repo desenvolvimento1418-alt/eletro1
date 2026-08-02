@@ -43,7 +43,7 @@ export function ImporterStepPreview({
 
       <CardContent className="space-y-4">
         {/* Cards com resumo de métricas */}
-        <div className="grid grid-cols-4 gap-2 text-center text-xs">
+        <div className="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
           <div className="p-2.5 rounded-lg bg-muted border">
             <span className="text-muted-foreground block uppercase text-[10px]">Total Encontrado</span>
             <span className="text-lg font-bold">{processedRows.length}</span>
