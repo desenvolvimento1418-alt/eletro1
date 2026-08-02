@@ -195,6 +195,30 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
         </CardContent>
       </Card>
 
+      {scope && (
+        <>
+          <ReceivablesCard
+            receivables={extras.receivables}
+            onSave={(v) => extras.saveReceivable.mutate(v)}
+            onDelete={(id) => extras.deleteReceivable.mutate(id)}
+            onConfirm={(row) => extras.confirmReceivable.mutate(row)}
+          />
+          <WorkExpensesCard
+            expenses={extras.expenses}
+            onSave={(v) => extras.saveExpense.mutate(v)}
+            onDelete={(id) => extras.deleteExpense.mutate(id)}
+          />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <CashFlowCard cash={cash} />
+            <ProfitabilityCard profit={profit} />
+          </div>
+          <FinanceTimelineCard items={timeline} />
+          <FinanceAuditCard rows={extras.audit} />
+        </>
+      )}
+
+
+
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
