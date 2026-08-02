@@ -11,7 +11,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Plus, Search, ChevronRight, FolderKanban, Pencil, Trash2, Copy } from "lucide-react";
 import { toast } from "sonner";
-import { PROPERTY_TYPES, STATUS_LABELS, dateBR } from "@/lib/format";
+import { PROPERTY_TYPES, STATUS_LABELS, dateBR, brl } from "@/lib/format";
+
+const PROGRESS_BY_STATUS: Record<string, number> = {
+  rascunho: 10,
+  levantamento: 25,
+  dimensionamento: 45,
+  orcamento: 60,
+  aprovado: 70,
+  em_execucao: 85,
+  finalizado: 100,
+  concluido: 100,
+  cancelado: 0,
+};
+
+const AWAITING_BUDGET_STATUS = ["enviado", "visualizado", "pendente", "em_negociacao", "revisao_solicitada"];
+
 
 export const Route = createFileRoute("/_authenticated/projects/")({
   head: () => ({ meta: [{ title: "Projetos — Ajuda Eletricista Pro" }, { name: "description", content: "Seus projetos elétricos." }] }),
