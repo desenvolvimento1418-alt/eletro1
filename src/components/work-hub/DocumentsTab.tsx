@@ -98,8 +98,9 @@ export function DocumentsTab({ ctx, onSaveWarranty, section = "all" }: Props) {
           </Button>
         </CardContent>
       </Card>
+      )}
 
-      {onSaveWarranty && (
+      {section !== "docs" && onSaveWarranty && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">🛡 Garantia</CardTitle>
@@ -119,12 +120,22 @@ export function DocumentsTab({ ctx, onSaveWarranty, section = "all" }: Props) {
                 onChange={(e) => setTerms(e.target.value)}
               />
             </div>
-            <Button onClick={() => onSaveWarranty({ warranty_months: months, warranty_terms: terms })}>
-              Salvar garantia
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => onSaveWarranty({ warranty_months: months, warranty_terms: terms })}>
+                Salvar garantia
+              </Button>
+              <Button
+                variant="outline"
+                disabled={busy !== null}
+                onClick={() => exportDoc("warranty", buildWarrantyHTML(ctx), pdfFileNames.warranty(clientName), "Garantia")}
+              >
+                <Shield className="h-4 w-4" /> Termo de garantia (PDF)
+              </Button>
+            </div>
           </CardContent>
         </Card>
       )}
+
     </div>
   );
 }
