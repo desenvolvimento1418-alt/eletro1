@@ -474,10 +474,16 @@ function ProjectsPage() {
                   </div>
                 </div>
               </CardContent>
-            </Card>
+            </InteractiveCard>
           );
         })}
       </div>
+      </PullToRefresh>
+      )}
+
+      <Fab label="Novo Projeto" onClick={openNewProject} />
+
+
 
 
       <Dialog open={open} onOpenChange={setOpen}>
