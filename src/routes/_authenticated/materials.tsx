@@ -195,6 +195,8 @@ function MaterialsPage() {
         )}
       </CardContent></Card>
 
+      <Fab label="Adicionar Material" onClick={() => { setEditing(EMPTY); setOpen(true); }} />
+
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>{editing.id ? "Editar material" : "Novo material"}</DialogTitle></DialogHeader>

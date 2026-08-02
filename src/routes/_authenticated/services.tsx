@@ -192,6 +192,8 @@ function ServicesPage() {
         )}
       </CardContent></Card>
 
+      <Fab label="Adicionar Serviço" onClick={() => { setEditing(EMPTY); setOpen(true); }} />
+
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>{editing.id ? "Editar serviço" : "Novo serviço"}</DialogTitle></DialogHeader>
