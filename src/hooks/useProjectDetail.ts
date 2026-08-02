@@ -129,6 +129,7 @@ export function useProjectDetail(id: string) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["projects"] });
+      qc.invalidateQueries({ queryKey: ["finance-overview"] });
       toast.success("Projeto excluído!");
       navigate({ to: "/projects" });
     },

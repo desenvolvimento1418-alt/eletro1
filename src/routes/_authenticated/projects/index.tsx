@@ -243,6 +243,7 @@ function ProjectsPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["projects"] });
+      qc.invalidateQueries({ queryKey: ["finance-overview"] });
       feedback.deleted("Projeto");
     },
     onError: (e: any) => feedback.error(e),
