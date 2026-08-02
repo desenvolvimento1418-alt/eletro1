@@ -173,9 +173,11 @@ function WorkHubPage() {
             <TabsTrigger value="servicos">🔧 Serviços</TabsTrigger>
             <TabsTrigger value="ocorrencias">📝 Ocorrências</TabsTrigger>
             <TabsTrigger value="observacoes">💬 Observações</TabsTrigger>
-            <TabsTrigger value="timeline">📍 Linha do Tempo</TabsTrigger>
+            <TabsTrigger value="timeline">📍 Histórico</TabsTrigger>
             <TabsTrigger value="financeiro">💰 Financeiro</TabsTrigger>
+            <TabsTrigger value="garantia">🛡 Garantia</TabsTrigger>
             <TabsTrigger value="documentos">📄 Documentos</TabsTrigger>
+
           </TabsList>
         </div>
 
@@ -383,12 +385,29 @@ function WorkHubPage() {
           />
         </TabsContent>
 
+        <TabsContent value="garantia" className="mt-4">
+          <DocumentsTab
+            ctx={docCtx as any}
+            section="warranty"
+            onSaveWarranty={hub.order ? (v) => hub.patchOrder.mutate(v) : undefined}
+          />
+          {!hub.order && (
+            <Card className="mt-3">
+              <CardContent className="p-6 text-sm text-muted-foreground">
+                Gere uma Ordem de Serviço para definir prazo e condições de garantia desta obra.
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
+
         <TabsContent value="documentos" className="mt-4">
           <DocumentsTab
             ctx={docCtx as any}
+            section="docs"
             onSaveWarranty={hub.order ? (v) => hub.patchOrder.mutate(v) : undefined}
           />
         </TabsContent>
+
       </Tabs>
     </div>
   );

@@ -13,10 +13,12 @@ import { buildFinalReportHTML, buildPhotoReportHTML, buildWarrantyHTML, type Hub
 type Props = {
   ctx: HubDocContext;
   onSaveWarranty?: (v: { warranty_months: number; warranty_terms: string }) => void;
+  /** "docs" mostra só os documentos, "warranty" só a garantia, "all" mostra tudo. */
+  section?: "all" | "docs" | "warranty";
 };
 
 /** Documentos da obra: orçamento, OS, relatórios e garantia. */
-export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
+export function DocumentsTab({ ctx, onSaveWarranty, section = "all" }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [months, setMonths] = useState<number>(Number(ctx.order?.warranty_months ?? 12));
   const [terms, setTerms] = useState<string>(ctx.order?.warranty_terms ?? "");
@@ -36,12 +38,14 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
 
   return (
     <div className="space-y-4">
+      {section !== "warranty" && (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">📄 Documentos da obra</CardTitle>
           <CardDescription>Gere e consulte todos os documentos vinculados a esta obra.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
+
           <Button variant="outline" className="justify-start" asChild disabled={!ctx.budget}>
             {ctx.budget ? (
               <Link to="/budgets/$id" params={{ id: ctx.budget.id }}>
@@ -94,8 +98,9 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
           </Button>
         </CardContent>
       </Card>
+      )}
 
-      {onSaveWarranty && (
+      {section !== "docs" && onSaveWarranty && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">🛡 Garantia</CardTitle>
@@ -115,12 +120,22 @@ export function DocumentsTab({ ctx, onSaveWarranty }: Props) {
                 onChange={(e) => setTerms(e.target.value)}
               />
             </div>
-            <Button onClick={() => onSaveWarranty({ warranty_months: months, warranty_terms: terms })}>
-              Salvar garantia
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => onSaveWarranty({ warranty_months: months, warranty_terms: terms })}>
+                Salvar garantia
+              </Button>
+              <Button
+                variant="outline"
+                disabled={busy !== null}
+                onClick={() => exportDoc("warranty", buildWarrantyHTML(ctx), pdfFileNames.warranty(clientName), "Garantia")}
+              >
+                <Shield className="h-4 w-4" /> Termo de garantia (PDF)
+              </Button>
+            </div>
           </CardContent>
         </Card>
       )}
+
     </div>
   );
 }
