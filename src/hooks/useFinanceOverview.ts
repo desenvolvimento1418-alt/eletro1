@@ -5,6 +5,13 @@ import {
   buildWorkFinance,
   paymentsByClient,
   paymentsByMonth,
+  buildCashFlow,
+  buildProfitability,
+  sumExpenses,
+  upcomingReceivables,
+  overdueReceivables,
+  type ExpenseRow,
+  type ReceivableRow,
   type PaymentRow,
   type WorkFinance,
 } from "@/lib/finance";
@@ -28,12 +35,17 @@ export function useFinanceOverview() {
   const query = useQuery({
     queryKey: ["finance-overview"],
     queryFn: async () => {
-      const [projects, budgets, payments, clients] = await Promise.all([
+      const [projects, budgets, payments, clients, expenses, receivables] = await Promise.all([
         supabase.from("projects").select("id,name,client_id,status,service_type,created_at"),
-        supabase.from("budgets").select("id,project_id,client_id,status,grand_total,created_at"),
+        supabase.from("budgets").select("id,project_id,client_id,status,grand_total,materials_total,created_at"),
         supabase.from("work_payments").select("*").order("paid_at", { ascending: false }),
         supabase.from("clients").select("id,name"),
+        supabase.from("work_expenses").select("*").order("spent_at", { ascending: false }),
+        supabase.from("work_receivables").select("*").order("due_date"),
       ]);
+
+      const expenseRows = ((expenses.data ?? []) as unknown as ExpenseRow[]);
+      const receivableRows = ((receivables.data ?? []) as unknown as ReceivableRow[]);
 
       const clientName = new Map((clients.data ?? []).map((c: any) => [c.id as string, c.name as string]));
       const paymentRows = (payments.data ?? []) as PaymentRow[];
@@ -75,6 +87,16 @@ export function useFinanceOverview() {
       });
 
       const withValue = works.filter((w) => w.contracted > 0 || w.received > 0);
+      const materialsTotal = (budgets.data ?? []).reduce(
+        (sum: number, b: any) => sum + Number(b.materials_total ?? 0),
+        0,
+      );
+      const cashFlow = buildCashFlow(paymentRows, expenseRows);
+      const profitability = buildProfitability(
+        withValue.reduce((s, w) => s + w.contracted, 0),
+        materialsTotal,
+        sumExpenses(expenseRows),
+      );
 
       return {
         works,
@@ -83,6 +105,12 @@ export function useFinanceOverview() {
         monthly: paymentsByMonth(paymentRows, 6),
         byClient: paymentsByClient(paymentRows, (id) => clientName.get(id ?? "") ?? "Sem cliente"),
         payments: paymentRows,
+        expenses: expenseRows,
+        receivables: receivableRows,
+        upcoming: upcomingReceivables(receivableRows, 30),
+        overdue: overdueReceivables(receivableRows),
+        cashFlow,
+        profitability,
         alerts: withValue
           .filter((w) => w.pending > 0)
           .sort((a, b) => b.daysPending - a.daysPending)
