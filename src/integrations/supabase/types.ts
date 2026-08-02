@@ -439,6 +439,59 @@ export type Database = {
           },
         ]
       }
+      finance_audit_log: {
+        Row: {
+          action: string
+          actor_name: string | null
+          created_at: string
+          entity: string
+          entity_id: string | null
+          field: string | null
+          id: string
+          metadata: Json
+          new_value: string | null
+          old_value: string | null
+          project_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          actor_name?: string | null
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          field?: string | null
+          id?: string
+          metadata?: Json
+          new_value?: string | null
+          old_value?: string | null
+          project_id?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          actor_name?: string | null
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          field?: string | null
+          id?: string
+          metadata?: Json
+          new_value?: string | null
+          old_value?: string | null
+          project_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_audit_log_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       materials: {
         Row: {
           active: boolean
@@ -1074,6 +1127,93 @@ export type Database = {
         }
         Relationships: []
       }
+      work_expenses: {
+        Row: {
+          amount: number
+          budget_id: string | null
+          category: string
+          client_id: string | null
+          created_at: string
+          description: string
+          id: string
+          notes: string | null
+          project_id: string | null
+          service_order_id: string | null
+          spent_at: string
+          updated_at: string
+          user_id: string
+          work_id: string | null
+        }
+        Insert: {
+          amount?: number
+          budget_id?: string | null
+          category?: string
+          client_id?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          notes?: string | null
+          project_id?: string | null
+          service_order_id?: string | null
+          spent_at?: string
+          updated_at?: string
+          user_id: string
+          work_id?: string | null
+        }
+        Update: {
+          amount?: number
+          budget_id?: string | null
+          category?: string
+          client_id?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          notes?: string | null
+          project_id?: string | null
+          service_order_id?: string | null
+          spent_at?: string
+          updated_at?: string
+          user_id?: string
+          work_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_expenses_budget_id_fkey"
+            columns: ["budget_id"]
+            isOneToOne: false
+            referencedRelation: "budgets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_expenses_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_expenses_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_expenses_service_order_id_fkey"
+            columns: ["service_order_id"]
+            isOneToOne: false
+            referencedRelation: "service_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_expenses_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: false
+            referencedRelation: "work_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       work_occurrences: {
         Row: {
           budget_id: string | null
@@ -1231,6 +1371,80 @@ export type Database = {
             columns: ["work_id"]
             isOneToOne: false
             referencedRelation: "work_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_receivables: {
+        Row: {
+          amount: number
+          budget_id: string | null
+          client_id: string | null
+          created_at: string
+          due_date: string
+          id: string
+          notes: string | null
+          payment_id: string | null
+          project_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          budget_id?: string | null
+          client_id?: string | null
+          created_at?: string
+          due_date: string
+          id?: string
+          notes?: string | null
+          payment_id?: string | null
+          project_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          budget_id?: string | null
+          client_id?: string | null
+          created_at?: string
+          due_date?: string
+          id?: string
+          notes?: string | null
+          payment_id?: string | null
+          project_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_receivables_budget_id_fkey"
+            columns: ["budget_id"]
+            isOneToOne: false
+            referencedRelation: "budgets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_receivables_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_receivables_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "work_payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_receivables_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
