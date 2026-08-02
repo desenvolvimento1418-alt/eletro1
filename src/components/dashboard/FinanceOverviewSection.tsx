@@ -2,8 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { brl } from "@/lib/format";
-import { brlDateOnly } from "@/lib/finance-format";
+import { brl, dateBR } from "@/lib/format";
 import type { CashFlow, FinanceTotals, Profitability, ReceivableRow } from "@/lib/finance";
 import type { ProjectFinance } from "@/hooks/useFinanceOverview";
 
@@ -104,7 +103,7 @@ export function FinanceOverviewSection({ totals, monthly, byClient, alerts, cash
             {[...overdue, ...upcoming].slice(0, 6).map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-2 rounded-lg border p-3">
                 <p className="truncate text-xs text-muted-foreground">
-                  {brlDateOnly(r.due_date)}
+                  {dateBR(r.due_date)}
                   {r.notes ? ` • ${r.notes}` : ""}
                 </p>
                 <span className="shrink-0 text-sm font-bold">{brl(r.amount)}</span>
