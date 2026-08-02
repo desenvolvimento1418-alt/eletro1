@@ -385,12 +385,29 @@ function WorkHubPage() {
           />
         </TabsContent>
 
+        <TabsContent value="garantia" className="mt-4">
+          <DocumentsTab
+            ctx={docCtx as any}
+            section="warranty"
+            onSaveWarranty={hub.order ? (v) => hub.patchOrder.mutate(v) : undefined}
+          />
+          {!hub.order && (
+            <Card className="mt-3">
+              <CardContent className="p-6 text-sm text-muted-foreground">
+                Gere uma Ordem de Serviço para definir prazo e condições de garantia desta obra.
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
+
         <TabsContent value="documentos" className="mt-4">
           <DocumentsTab
             ctx={docCtx as any}
+            section="docs"
             onSaveWarranty={hub.order ? (v) => hub.patchOrder.mutate(v) : undefined}
           />
         </TabsContent>
+
       </Tabs>
     </div>
   );
