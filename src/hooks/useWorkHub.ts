@@ -205,6 +205,7 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
     qc.invalidateQueries({ queryKey: ["hub-timer-events"] });
     qc.invalidateQueries({ queryKey: ["hub-os-events"] });
     qc.invalidateQueries({ queryKey: ["budgets"] });
+    qc.invalidateQueries({ queryKey: ["finance-overview"] });
   };
 
   /* ------------------------------ mutations ------------------------------ */
@@ -320,13 +321,14 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
   });
 
   const savePayment = useMutation({
-    mutationFn: async (values: { id?: string; amount: number; method: string; paid_at: string; notes?: string | null }) => {
+    mutationFn: async (values: { id?: string; amount: number; method: string; paid_at: string; paid_time?: string | null; notes?: string | null }) => {
       const { data: auth } = await supabase.auth.getUser();
       const uid = auth.user?.id;
       const payload = {
         amount: Number(values.amount) || 0,
         method: values.method,
         paid_at: values.paid_at,
+        paid_time: values.paid_time || null,
         notes: values.notes ?? null,
       };
       if (values.id) {
