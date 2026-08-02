@@ -11,10 +11,15 @@ import { Plus, Pencil, Trash2, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { brl, dateBR } from "@/lib/format";
 import { PAYMENT_METHODS, paymentMethodLabel, type FinanceSummary } from "@/lib/work-hub";
-import { buildWorkFinance, financeAlerts } from "@/lib/finance";
+import { buildWorkFinance, buildCashFlow, buildProfitability, buildFinanceTimeline, financeAlerts } from "@/lib/finance";
 import { FinanceStatusBadge } from "@/components/finance/FinanceMiniSummary";
 import { generatePdfDocument, pdfFileNames } from "@/lib/pdf/pdf-service";
 import { buildFinanceReportHTML } from "@/lib/work-hub-pdf";
+import { useWorkFinanceExtras } from "@/hooks/useWorkFinanceExtras";
+import { WorkExpensesCard } from "@/components/finance/WorkExpensesCard";
+import { ReceivablesCard } from "@/components/finance/ReceivablesCard";
+import { CashFlowCard, ProfitabilityCard } from "@/components/finance/CashFlowCards";
+import { FinanceTimelineCard, FinanceAuditCard } from "@/components/finance/FinanceTimelineCard";
 
 type Props = {
   finance: FinanceSummary;
@@ -25,6 +30,10 @@ type Props = {
   onChangeMethod?: (method: string) => void;
   /** Contexto usado para gerar o relatório financeiro em PDF. */
   reportContext?: { profile: any; client: any; project: any; budget: any } | null;
+  /** Vínculos usados para despesas, previsões e auditoria. */
+  scope?: { projectId?: string | null; clientId?: string | null; budgetId?: string | null; workId?: string | null; orderId?: string | null };
+  /** Custo de materiais do orçamento, usado no cálculo de rentabilidade. */
+  materialCost?: number;
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
