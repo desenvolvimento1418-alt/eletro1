@@ -25,6 +25,10 @@ export function WorkHubHeader({ client, project, order, work, progress, timer }:
   const prio = work?.priority ? priorityMeta(work.priority) : order?.priority ? priorityMeta(order.priority) : null;
   const address = project?.address || work?.address || client?.address;
   const assignee = work?.assignee || order?.electrician || order?.technical_manager;
+  const digits = (v: any) => String(v ?? "").replace(/\D/g, "");
+  const phone = digits(client?.phone) || digits(client?.whatsapp);
+  const whatsapp = digits(client?.whatsapp) || digits(client?.phone);
+
 
   return (
     <Card className="border-primary/20">
