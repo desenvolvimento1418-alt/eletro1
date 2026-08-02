@@ -11,7 +11,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Plus, Search, ChevronRight, FolderKanban, Pencil, Trash2, Copy } from "lucide-react";
 import { toast } from "sonner";
-import { PROPERTY_TYPES, STATUS_LABELS, dateBR } from "@/lib/format";
+import { PROPERTY_TYPES, STATUS_LABELS, dateBR, brl } from "@/lib/format";
+
+const PROGRESS_BY_STATUS: Record<string, number> = {
+  rascunho: 10,
+  levantamento: 25,
+  dimensionamento: 45,
+  orcamento: 60,
+  aprovado: 70,
+  em_execucao: 85,
+  finalizado: 100,
+  concluido: 100,
+  cancelado: 0,
+};
+
+const AWAITING_BUDGET_STATUS = ["enviado", "visualizado", "pendente", "em_negociacao", "revisao_solicitada"];
+
 
 export const Route = createFileRoute("/_authenticated/projects/")({
   head: () => ({ meta: [{ title: "Projetos — Ajuda Eletricista Pro" }, { name: "description", content: "Seus projetos elétricos." }] }),
@@ -82,6 +97,20 @@ function ProjectsPage() {
     queryKey: ["clients-lite"],
     queryFn: async () => (await supabase.from("clients").select("id,name").order("name")).data ?? [],
   });
+
+  const { data: budgets } = useQuery({
+    queryKey: ["budgets-lite-projects"],
+    queryFn: async () =>
+      (await supabase.from("budgets").select("id,project_id,status,grand_total")).data ?? [],
+  });
+
+  const { data: works } = useQuery({
+    queryKey: ["works-lite-projects"],
+    queryFn: async () =>
+      (await supabase.from("work_schedules").select("id,project_id,status,scheduled_date")).data ?? [],
+  });
+
+
 
   const saveProject = useMutation({
     mutationFn: async (payload: ProjectForm) => {
@@ -231,149 +260,203 @@ function ProjectsPage() {
 
   const list = projects ?? [];
 
-  const filtered = list.filter((p) => {
-    const matchesQ = p.name.toLowerCase().includes(q.toLowerCase()) || (p.clients?.name && p.clients.name.toLowerCase().includes(q.toLowerCase()));
-    const matchesStatus = statusFilter === "todos" || p.status === statusFilter;
-    return matchesQ && matchesStatus;
+  const budgetByProject = new Map<string, number>();
+  for (const b of budgets ?? []) {
+    if (!b.project_id) continue;
+    budgetByProject.set(b.project_id, Math.max(budgetByProject.get(b.project_id) ?? 0, Number(b.grand_total || 0)));
+  }
+  const awaitingProjects = new Set(
+    (budgets ?? [])
+      .filter((b: any) => AWAITING_BUDGET_STATUS.includes(b.status) && b.project_id)
+      .map((b: any) => b.project_id as string),
+  );
+  const scheduledProjects = new Set(
+    (works ?? []).filter((w: any) => w.project_id && w.status === "agendada").map((w: any) => w.project_id as string),
+  );
+
+  const matchesTab = (p: any, tab: string) => {
+    switch (tab) {
+      case "em_andamento":
+        return p.status === "em_execucao";
+      case "agendados":
+        return scheduledProjects.has(p.id);
+      case "aguardando":
+        return awaitingProjects.has(p.id) || ["orcamento", "enviado", "pendente"].includes(p.status);
+      case "concluidos":
+        return ["finalizado", "concluido"].includes(p.status);
+      case "arquivados":
+        return ["cancelado", "arquivado"].includes(p.status);
+      default:
+        return true;
+    }
+  };
+
+  const term = q.trim().toLowerCase();
+  const searched = list.filter((p) => {
+    if (!term) return true;
+    return [p.name, p.clients?.name, p.address, p.service_type, STATUS_LABELS[p.status] ?? p.status]
+      .filter(Boolean)
+      .some((v: string) => String(v).toLowerCase().includes(term));
   });
+
+  const TABS = [
+    { id: "todos", label: "Todos" },
+    { id: "em_andamento", label: "Em andamento" },
+    { id: "agendados", label: "Agendados" },
+    { id: "aguardando", label: "Aguardando aprovação" },
+    { id: "concluidos", label: "Concluídos" },
+    { id: "arquivados", label: "Arquivados" },
+  ];
+
+  const filtered = searched.filter((p) => matchesTab(p, statusFilter));
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <FolderKanban className="h-6 w-6 text-primary" /> Projetos
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
+            <FolderKanban className="h-5 w-5 shrink-0 text-primary" /> Projetos
           </h1>
-          <p className="text-sm text-muted-foreground">Acompanhe seus levantamentos elétricos e obras em andamento.</p>
+          <p className="truncate text-xs text-muted-foreground sm:text-sm">Acompanhe seus levantamentos e obras.</p>
         </div>
-        <Button onClick={openNewProject}><Plus className="h-4 w-4" />Novo projeto</Button>
+        <Button onClick={openNewProject} className="shrink-0">
+          <Plus className="h-4 w-4" />
+          <span className="hidden sm:inline">Novo projeto</span>
+        </Button>
       </div>
 
       <div className="space-y-2">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Buscar por nome do projeto ou cliente…" className="pl-9" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Buscar cliente, projeto, endereço…"
+            className="pl-9"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
         </div>
 
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {[
-            { id: "todos", label: "Todos", count: list.length },
-            { id: "levantamento", label: "Levantamento", count: list.filter((x) => x.status === "levantamento" || x.status === "rascunho").length },
-            { id: "dimensionamento", label: "Dimensionamento", count: list.filter((x) => x.status === "dimensionamento").length },
-            { id: "orcamento", label: "Orçamento", count: list.filter((x) => x.status === "orcamento" || x.status === "enviado").length },
-            { id: "em_execucao", label: "Em Execução", count: list.filter((x) => x.status === "em_execucao" || x.status === "aprovado").length },
-            { id: "finalizado", label: "Finalizados", count: list.filter((x) => x.status === "finalizado").length },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setStatusFilter(tab.id)}
-              className={`text-xs px-3 py-1 rounded-full transition-colors ${
-                statusFilter === tab.id
-                  ? "bg-primary text-primary-foreground font-medium"
-                  : "bg-secondary text-secondary-foreground hover:bg-muted"
-              }`}
-            >
-              {tab.label} ({tab.count})
-            </button>
-          ))}
+        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          {TABS.map((tab) => {
+            const count = searched.filter((p) => matchesTab(p, tab.id)).length;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setStatusFilter(tab.id)}
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition-colors ${
+                  statusFilter === tab.id
+                    ? "bg-primary font-medium text-primary-foreground"
+                    : "bg-secondary text-secondary-foreground hover:bg-muted"
+                }`}
+              >
+                {tab.label} ({count})
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {filtered.length === 0 && (
-          <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Nenhum projeto encontrado para estes filtros.</CardContent></Card>
+          <Card className="sm:col-span-2 xl:col-span-3">
+            <CardContent className="p-8 text-center text-sm text-muted-foreground">
+              Nenhum projeto encontrado para estes filtros.
+            </CardContent>
+          </Card>
         )}
-        {filtered.map((p) => (
-          <Card key={p.id} className="hover:border-primary transition-colors">
-            <CardContent className="p-4 flex items-center justify-between gap-3">
-              <div
-                className="min-w-0 flex-1 cursor-pointer"
-                onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}
-              >
-                <div className="font-semibold truncate hover:underline">{p.name}</div>
-                <div className="text-xs text-muted-foreground truncate">
-                  {p.clients?.name ?? "Sem cliente"} · {PROPERTY_TYPES.find((t) => t.value === p.property_type)?.label} · {dateBR(p.created_at)}
+        {filtered.map((p) => {
+          const progress = PROGRESS_BY_STATUS[p.status] ?? 20;
+          const value = budgetByProject.get(p.id) ?? 0;
+          const pics = photosByProject[p.id] ?? [];
+          return (
+            <Card key={p.id} className="overflow-hidden transition-colors hover:border-primary">
+              <CardContent className="space-y-3 p-4">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{p.clients?.name ?? "Sem cliente"}</p>
+                    <p className="truncate text-xs text-muted-foreground">{p.name}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-secondary px-2 py-1 text-[10px] font-medium text-secondary-foreground">
+                    {STATUS_LABELS[p.status] ?? p.status}
+                  </span>
                 </div>
 
-                {(photosByProject[p.id]?.length ?? 0) > 0 && (
-                  <div className="flex items-center gap-1.5 mt-2">
-                    {photosByProject[p.id].slice(0, 4).map((ph: any) => (
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                  <span className="rounded-md bg-muted px-1.5 py-0.5">
+                    {PROPERTY_TYPES.find((t) => t.value === p.property_type)?.label ?? p.property_type}
+                  </span>
+                  {p.service_type && <span className="rounded-md bg-muted px-1.5 py-0.5">{p.service_type}</span>}
+                  <span>{dateBR(p.created_at)}</span>
+                </div>
+
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+                  <div className="min-w-0 space-y-1">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">{progress}% concluído</p>
+                  </div>
+                  <p className="shrink-0 text-sm font-bold text-primary">{brl(value)}</p>
+                </div>
+
+                {pics.length > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    {pics.slice(0, 4).map((ph: any) => (
                       <img
                         key={ph.id}
                         src={ph.photo_url}
                         alt={ph.caption || `Foto da obra ${p.name}`}
                         loading="lazy"
-                        className="h-10 w-10 rounded-md object-cover border bg-muted"
+                        className="h-9 w-9 rounded-md border bg-muted object-cover"
                       />
                     ))}
-                    <span className="text-[10px] font-semibold text-muted-foreground">
-                      📷 {photosByProject[p.id].length} foto{photosByProject[p.id].length > 1 ? "s" : ""}
-                    </span>
+                    <span className="text-[10px] font-semibold text-muted-foreground">📷 {pics.length}</span>
                   </div>
                 )}
-              </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-xs px-2.5 py-1 rounded-full bg-secondary font-medium mr-1">
-                  {STATUS_LABELS[p.status] ?? p.status}
-                </span>
-
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  title="Duplicar / Clonar projeto"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    cloneProject.mutate(p);
-                  }}
-                  disabled={cloneProject.isPending}
-                >
-                  <Copy className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                </Button>
-
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  title="Editar projeto"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openEditProject(p);
-                  }}
-                >
-                  <Pencil className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                </Button>
-
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  title="Excluir projeto"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (confirm(`Excluir o projeto "${p.name}"? Todos os ambientes, pontos e orçamentos vinculados podem ser afetados.`)) {
-                      deleteProject.mutate(p.id);
-                    }
-                  }}
-                >
-                  <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigate({ to: "/work-hub/$id", params: { id: p.id }, search: { kind: "project" as const } })}
-                >
-                  🏗 Central
-                </Button>
-
-                <ChevronRight
-                  className="h-4 w-4 text-muted-foreground cursor-pointer"
-                  onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pt-1">
+                  <Button
+                    size="sm"
+                    className="w-full"
+                    onClick={() => navigate({ to: "/projects/$id", params: { id: p.id } })}
+                  >
+                    Abrir projeto <ChevronRight className="h-4 w-4" />
+                  </Button>
+                  <div className="flex shrink-0 items-center">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      title="Central da Obra"
+                      onClick={() => navigate({ to: "/work-hub/$id", params: { id: p.id }, search: { kind: "project" as const } })}
+                    >
+                      🏗
+                    </Button>
+                    <Button size="icon" variant="ghost" title="Duplicar projeto" disabled={cloneProject.isPending} onClick={() => cloneProject.mutate(p)}>
+                      <Copy className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+                    <Button size="icon" variant="ghost" title="Editar projeto" onClick={() => openEditProject(p)}>
+                      <Pencil className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      title="Excluir projeto"
+                      onClick={() => {
+                        if (confirm(`Excluir o projeto "${p.name}"? Todos os ambientes, pontos e orçamentos vinculados podem ser afetados.`)) {
+                          deleteProject.mutate(p.id);
+                        }
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
+
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
