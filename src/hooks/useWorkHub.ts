@@ -398,6 +398,10 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
       const uid = auth.user?.id;
       const now = new Date().toISOString();
 
+      const alreadyFinished =
+        ((osEventsQuery.data ?? []) as any[]).some((e) => e.event_type === "finished") ||
+        ctx?.project?.status === "concluido";
+
       const doneIds = Object.entries(payload.serviceResults)
         .filter(([, r]) => r.state === "concluido")
         .map(([sid]) => sid);
@@ -439,7 +443,6 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
           await logOSEvent(orderId, "signed_client", `Cliente ${payload.signatures.clientName} assinou o encerramento.`);
         if (payload.signatures.workerData)
           await logOSEvent(orderId, "signed_worker", `Responsável ${payload.signatures.workerName} assinou o encerramento.`);
-        const alreadyFinished = ((osEventsQuery.data ?? []) as any[]).some((e) => e.event_type === "finished");
         await logOSEvent(
           orderId,
           "finished",
@@ -556,8 +559,10 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
         await supabase.from("project_history").insert({
           user_id: uid,
           project_id: projectId,
-          action: "Obra encerrada",
-          details: `Encerramento padronizado concluído em ${now}.`,
+          action: alreadyFinished ? "Encerramento atualizado" : "Obra encerrada",
+          details: alreadyFinished
+            ? `Dados do encerramento revisados em ${now} (sem novo lançamento financeiro).`
+            : `Encerramento padronizado concluído em ${now}.`,
         });
       }
       if (budgetId) await supabase.from("budgets").update({ status: "concluido" }).eq("id", budgetId);
@@ -567,7 +572,7 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
       qc.invalidateQueries({ queryKey: ["work-schedules"] });
       qc.invalidateQueries({ queryKey: ["work-time-events"] });
       qc.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("Obra encerrada e documentada ✔");
+      toast.success("Encerramento salvo ✔ (registros atualizados, sem duplicidade)");
     },
     onError: (e: unknown) => toast.error((e as Error).message),
   });
