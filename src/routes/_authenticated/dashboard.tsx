@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Plus, Play, CalendarDays, FolderKanban, Camera, Search,
-  Hammer, FileClock, Wallet, ShieldCheck, ChevronRight, Zap,
+  Hammer, FileClock, Wallet, ShieldCheck, ChevronRight, Zap, HardHat,
 } from "lucide-react";
 import { brl, STATUS_LABELS } from "@/lib/format";
 import { DashboardCharts } from "@/components/dashboard/DashboardCharts";
