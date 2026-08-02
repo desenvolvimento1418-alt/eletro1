@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { DashboardSkeleton } from "@/components/ui/skeletons";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -116,6 +117,10 @@ function Dashboard() {
     { name: "Pendente / Em Aberto", amount: s?.pendingTotal ?? 0, fill: "oklch(0.55 0.14 258)" },
     { name: "Aprovado / Vendas", amount: s?.approvedTotal ?? 0, fill: "oklch(0.62 0.16 150)" },
   ];
+
+  if (home.isLoading) {
+    return <DashboardSkeleton />;
+  }
 
   return (
     <div className="w-full max-w-full space-y-6 overflow-x-hidden">

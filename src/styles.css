@@ -191,3 +191,87 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+
+/* ============ UI Premium: animações e microinterações ============ */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in-soft {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes scale-in-soft {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes slide-up-soft {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop-check {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+@utility animate-page-in { animation: page-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-fade-in { animation: fade-in-soft 220ms ease-out both; }
+@utility animate-scale-in { animation: scale-in-soft 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-slide-up { animation: slide-up-soft 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-pop-check { animation: pop-check 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Entrada escalonada de listas (até 10 itens) */
+@utility stagger-list {
+  & > * { animation: slide-up-soft 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  & > *:nth-child(1) { animation-delay: 0ms; }
+  & > *:nth-child(2) { animation-delay: 30ms; }
+  & > *:nth-child(3) { animation-delay: 60ms; }
+  & > *:nth-child(4) { animation-delay: 90ms; }
+  & > *:nth-child(5) { animation-delay: 120ms; }
+  & > *:nth-child(6) { animation-delay: 150ms; }
+  & > *:nth-child(7) { animation-delay: 180ms; }
+  & > *:nth-child(8) { animation-delay: 210ms; }
+  & > *:nth-child(n + 9) { animation-delay: 240ms; }
+}
+
+/* Efeito de toque em botões e cards */
+@utility press-effect {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  &:active { transform: scale(0.97); }
+}
+
+@layer base {
+  button, [role="button"], a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Foco visível consistente (navegação por teclado) */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  /* Alvos mínimos de toque no celular */
+  @media (max-width: 640px) and (pointer: coarse) {
+    button, [role="button"], a[role="button"] {
+      min-height: 44px;
+    }
+    nav button, nav a { min-height: 44px; }
+  }
+  /* Tamanho de fonte ajustável pelo usuário */
+  html { font-size: calc(1rem * var(--font-scale, 1)); }
+}
+
+/* Respeita "reduzir movimento" do sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

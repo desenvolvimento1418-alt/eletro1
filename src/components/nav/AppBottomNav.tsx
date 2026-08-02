@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { AppearanceControls } from "@/components/nav/AppearanceControls";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const TABS = [
   { to: "/dashboard", label: "Início", icon: Home },
@@ -66,8 +68,10 @@ export function AppTopBar({
         )}
       </div>
 
+      <div className="flex shrink-0 items-center gap-2">
+        <ThemeToggle className="hidden sm:inline-flex" />
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger className="flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm hover:bg-sidebar-accent">
+        <SheetTrigger className="press-effect flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm hover:bg-sidebar-accent">
           <MoreHorizontal className="h-5 w-5" />
           <span className="hidden sm:inline">Mais</span>
         </SheetTrigger>
@@ -76,6 +80,9 @@ export function AppTopBar({
             <SheetTitle>Mais opções</SheetTitle>
           </SheetHeader>
           <div className="mt-4 space-y-1 pb-8">
+            <div className="mb-3">
+              <AppearanceControls />
+            </div>
             {MORE_ITEMS.map((it) => {
               const Icon = it.icon;
               return (
@@ -109,6 +116,7 @@ export function AppTopBar({
           </div>
         </SheetContent>
       </Sheet>
+      </div>
     </header>
   );
 }
@@ -126,19 +134,19 @@ export function AppBottomNav() {
   return (
     <>
       {createOpen && (
-        <div className="fixed inset-0 z-40 bg-black/50" onClick={() => setCreateOpen(false)}>
+        <div className="fixed inset-0 z-40 bg-black/50 animate-fade-in" onClick={() => setCreateOpen(false)}>
           <div
             className="absolute inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] mx-auto w-full max-w-md px-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
+            <div className="animate-slide-up overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
               {CREATE_ACTIONS.map((a) => {
                 const Icon = a.icon;
                 return (
                   <button
                     key={a.label}
                     onClick={() => go(a.to)}
-                    className="flex w-full items-center gap-3 border-b border-border px-4 py-3.5 text-left text-sm last:border-b-0 hover:bg-muted"
+                    className="press-effect flex w-full items-center gap-3 border-b border-border px-4 py-3.5 text-left text-sm last:border-b-0 hover:bg-muted"
                   >
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                       <Icon className="h-4 w-4" />
@@ -163,7 +171,7 @@ export function AppBottomNav() {
               aria-label="Criar novo"
               onClick={() => setCreateOpen((v) => !v)}
               className={cn(
-                "-mt-6 grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-foreground shadow-lg transition-transform",
+                "press-effect -mt-6 grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-foreground shadow-lg transition-transform duration-200",
                 createOpen && "rotate-45",
               )}
             >
@@ -195,7 +203,7 @@ function NavTab({
     <Link
       to={to}
       className={cn(
-        "flex flex-col items-center gap-0.5 px-1 py-2.5 text-[11px] transition-colors",
+        "press-effect flex flex-col items-center gap-0.5 px-1 py-2.5 text-[11px] transition-colors",
         active ? "text-accent font-semibold" : "text-sidebar-foreground/70 hover:text-sidebar-foreground",
       )}
     >

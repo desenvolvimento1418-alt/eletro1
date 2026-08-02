@@ -10,6 +10,11 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Plus, Pencil, Trash2, Search, Download, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { brl } from "@/lib/format";
+import { feedback } from "@/lib/feedback";
+import { RowListSkeleton } from "@/components/ui/skeletons";
+import { EmptyState } from "@/components/ui/state-view";
+import { Fab } from "@/components/ui/fab";
+
 import { seedDefaultMaterials } from "@/lib/catalog-defaults";
 import { BatchPriceAdjustDialog } from "@/components/catalog/BatchPriceAdjustDialog";
 
@@ -50,14 +55,14 @@ function MaterialsPage() {
       if (m.id) { const { error } = await supabase.from("materials").update(payload).eq("id", m.id); if (error) throw error; }
       else { const { id, ...rest } = payload; void id; const { error } = await supabase.from("materials").insert(rest); if (error) throw error; }
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["materials"] }); setOpen(false); toast.success("Material salvo"); },
-    onError: (e: any) => toast.error(e.message),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["materials"] }); setOpen(false); feedback.saved("Material"); },
+    onError: (e: any) => feedback.error(e),
   });
 
   const del = useMutation({
     mutationFn: async (id: string) => { const { error } = await supabase.from("materials").delete().eq("id", id); if (error) throw error; },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["materials"] }); toast.success("Material excluído"); },
-    onError: (e: any) => toast.error(e.message),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["materials"] }); feedback.deleted("Material"); },
+    onError: (e: any) => feedback.error(e),
   });
 
   const seed = useMutation({
@@ -66,7 +71,7 @@ function MaterialsPage() {
       return await seedDefaultMaterials(user.id);
     },
     onSuccess: (count) => { qc.invalidateQueries({ queryKey: ["materials"] }); toast.success(`${count} materiais padrões adicionados!`); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => feedback.error(e),
   });
 
   const handleBatchAdjust = async ({ category, type, amount }: { category: string; type: "percentual" | "valor"; amount: number }) => {
@@ -150,22 +155,24 @@ function MaterialsPage() {
       </div>
 
       <Card><CardContent className="p-0">
-        {isLoading && (
-          <div className="p-8 text-center text-sm text-muted-foreground">Carregando catálogo de materiais...</div>
-        )}
+        {isLoading && <RowListSkeleton count={6} className="p-3" />}
         {!isLoading && filtered.length === 0 && (
-          <div className="p-8 text-center text-sm text-muted-foreground space-y-3">
-            <p>Nenhum material encontrado.</p>
-            {data.length === 0 && (
-              <Button variant="secondary" onClick={() => seed.mutate()} disabled={seed.isPending}>
-                <Download className="h-4 w-4" />
-                Carregar lista inicial com cabos, disjuntores e tomadas
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            className="border-0 bg-transparent"
+            title="Nenhum material encontrado"
+            description={q ? "Ajuste a busca ou a categoria selecionada." : "Cadastre materiais ou carregue a lista inicial."}
+            secondary={
+              data.length === 0 ? (
+                <Button variant="secondary" onClick={() => seed.mutate()} disabled={seed.isPending}>
+                  <Download className="h-4 w-4" />
+                  Carregar lista inicial com cabos, disjuntores e tomadas
+                </Button>
+              ) : undefined
+            }
+          />
         )}
         {!isLoading && filtered.length > 0 && (
-          <ul className="divide-y">
+          <ul className="stagger-list divide-y">
             {filtered.map((m) => (
               <li key={m.id} className="p-3 flex justify-between items-center gap-2">
                 <div className="min-w-0">
@@ -187,6 +194,8 @@ function MaterialsPage() {
           </ul>
         )}
       </CardContent></Card>
+
+      <Fab label="Adicionar Material" onClick={() => { setEditing(EMPTY); setOpen(true); }} />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

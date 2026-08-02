@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { BudgetRealtimeNotifier } from "@/components/BudgetRealtimeNotifier";
 import { useAppMode, clearAppMode } from "@/lib/app-mode";
 import { AppBottomNav, AppTopBar } from "@/components/nav/AppBottomNav";
+import { PageTransition } from "@/components/ui/page-transition";
 
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async () => {
@@ -51,12 +52,14 @@ function Shell() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
       <BudgetRealtimeNotifier />
       <AppTopBar mode={mode} onSwitchMode={switchMode} onSignOut={signOut} />
 
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-[calc(6rem+env(safe-area-inset-bottom))]">
-        <Outlet />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </main>
 
       <AppBottomNav />

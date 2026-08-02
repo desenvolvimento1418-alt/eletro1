@@ -12,6 +12,11 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Plus, Search, Pencil, Trash2, Phone, Mail, User, MessageCircle, Eye, FolderKanban, FileText, FolderPlus, FilePlus } from "lucide-react";
 import { toast } from "sonner";
 import { brl, dateBR } from "@/lib/format";
+import { feedback } from "@/lib/feedback";
+import { CardListSkeleton } from "@/components/ui/skeletons";
+import { EmptyState } from "@/components/ui/state-view";
+import { Fab } from "@/components/ui/fab";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 
 export const Route = createFileRoute("/_authenticated/clients")({
   head: () => ({ meta: [{ title: "Clientes — Ajuda Eletricista Pro" }, { name: "description", content: "Gerencie seus clientes." }] }),
@@ -34,7 +39,7 @@ function ClientsPage() {
   const [editing, setEditing] = useState<Client>(EMPTY);
   const [selectedClientHistory, setSelectedClientHistory] = useState<Client | null>(null);
 
-  const { data } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ["clients"],
     queryFn: async () => {
       const { data, error } = await supabase.from("clients").select("*").order("name");
@@ -73,7 +78,7 @@ function ClientsPage() {
         if (error) throw error;
       }
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["clients"] }); setOpen(false); toast.success("Cliente salvo"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["clients"] }); setOpen(false); feedback.saved("Cliente"); },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -82,7 +87,7 @@ function ClientsPage() {
       const { error } = await supabase.from("clients").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["clients"] }); toast.success("Cliente excluído"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["clients"] }); feedback.deleted("Cliente"); },
   });
 
   const createProjectForClient = useMutation({
@@ -106,7 +111,7 @@ function ClientsPage() {
     },
     onSuccess: (projectId) => {
       qc.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("Projeto criado para o cliente!");
+      feedback.success("Projeto criado para o cliente");
       navigate({ to: "/projects/$id", params: { id: projectId } });
     },
     onError: (e: any) => toast.error(e.message),
@@ -176,12 +181,21 @@ function ClientsPage() {
         <Input placeholder="Buscar por nome, telefone, cidade ou CPF/CNPJ…" className="pl-9" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.length === 0 && (
-          <Card className="col-span-full"><CardContent className="p-6 text-center text-sm text-muted-foreground">Nenhum cliente cadastrado.</CardContent></Card>
-        )}
+      {isLoading ? (
+        <CardListSkeleton count={6} />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          title="Nenhum cliente encontrado"
+          description={q ? "Tente buscar por outro nome, telefone ou cidade." : "Cadastre seu primeiro cliente para agilizar orçamentos e obras."}
+          actionLabel="Novo cliente"
+          onAction={() => { setEditing(EMPTY); setOpen(true); }}
+          icon={User}
+        />
+      ) : (
+      <PullToRefresh onRefresh={() => refetch()}>
+      <div className="stagger-list grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((c) => (
-          <Card key={c.id} className="hover:border-primary/50 transition">
+          <Card key={c.id} className="press-effect hover:border-primary/50 hover:shadow-md transition">
             <CardContent className="p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
@@ -234,6 +248,10 @@ function ClientsPage() {
           </Card>
         ))}
       </div>
+      </PullToRefresh>
+      )}
+
+      <Fab label="Novo Cliente" onClick={() => { setEditing(EMPTY); setOpen(true); }} />
 
       {/* Modal Cadastro/Edição */}
       <Dialog open={open} onOpenChange={setOpen}>

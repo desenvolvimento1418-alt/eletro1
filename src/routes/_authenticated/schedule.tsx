@@ -6,6 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Plus, User, Filter, X } from "lucide-react";
+import { CalendarSkeleton } from "@/components/ui/skeletons";
+import { Fab } from "@/components/ui/fab";
 import { useWorkSchedules, statusPatch, type WorkScheduleRow } from "@/hooks/useWorkSchedules";
 import { ScheduleWorkDialog } from "@/components/schedule/ScheduleWorkDialog";
 import { WorkDetailDialog } from "@/components/schedule/WorkDetailDialog";
@@ -275,7 +277,7 @@ function SchedulePage() {
       )}
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Carregando agenda…</p>
+        <CalendarSkeleton />
       ) : view === "dia" ? (
         <DayView date={toISODate(cursor)} byDate={byDate} onSelect={setSelected} />
       ) : view === "semana" ? (
@@ -283,6 +285,8 @@ function SchedulePage() {
       ) : (
         <MonthView cursor={cursor} byDate={byDate} onSelect={setSelected} onPickDay={(d) => { setCursor(parseISODate(d)); setView("dia"); }} />
       )}
+
+      <Fab label="Novo Agendamento" onClick={() => setCreateOpen(true)} />
 
       <ScheduleWorkDialog open={createOpen} onOpenChange={setCreateOpen} />
       <ScheduleWorkDialog
