@@ -53,7 +53,7 @@ function FinancePage() {
     if (!data) return null;
     const payments = data.payments.filter((p) => inRange(p.paid_at, range));
     const expenses = data.expenses.filter((e) => inRange(e.spent_at, range));
-    const kpis = buildBusinessKpis(data.works, payments, expenses, data.clientsCount);
+    const kpis = buildBusinessKpis(data.works, payments, expenses, data.clientsCount, data.budgetsCount);
     const monthly = buildMonthlySeries(data.payments, data.expenses, data.works, 6);
     return {
       payments,
@@ -86,7 +86,9 @@ function FinancePage() {
     <div className="mx-auto w-full max-w-5xl space-y-4 p-3 pb-24 sm:p-4">
       <header className="space-y-1">
         <h1 className="text-xl font-bold">💰 Financeiro</h1>
-        <p className="text-sm text-muted-foreground">Visão geral do negócio — {range.label.toLowerCase()}</p>
+        <p className="text-sm text-muted-foreground">
+          Visão geral do negócio — {range.label.toLowerCase()} · somente projetos e orçamentos ativos
+        </p>
       </header>
 
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -207,6 +209,7 @@ function FinancePage() {
             <Metric label="Margem" value={`${view.kpis.margin}%`} />
             <Metric label="Obras com valor" value={String(view.kpis.worksCount)} />
             <Metric label="Clientes ativos" value={String(view.kpis.clientsCount)} />
+            <Metric label="Orçamentos ativos" value={String(view.kpis.budgetsCount)} />
             <Metric label="Serviço mais rentável" value={view.kpis.topService?.name ?? "—"} />
             <Metric label="Cliente que mais gera receita" value={view.kpis.topClient?.name ?? "—"} />
             <Metric
