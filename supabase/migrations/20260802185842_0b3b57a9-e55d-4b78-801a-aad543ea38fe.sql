@@ -1,0 +1,1 @@
+ALTER TABLE public.work_payments ADD COLUMN IF NOT EXISTS paid_time time;
