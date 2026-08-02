@@ -25,6 +25,12 @@ export type ProjectFinance = WorkFinance & {
   clientId: string | null;
   budgetId: string | null;
   status: WorkFinance["status"];
+  serviceType: string | null;
+  projectStatus: string | null;
+  createdAt: string | null;
+  materialsCost: number;
+  expensesCost: number;
+  profit: number;
 };
 
 /**
@@ -76,8 +82,16 @@ export function useFinanceOverview() {
         );
         const contracted = Number(best?.grand_total ?? 0);
         const finance = buildWorkFinance(contracted, paymentsByProject.get(p.id) ?? [], p.created_at);
+        const materialsCost = Number(best?.materials_total ?? 0);
+        const expensesCost = sumExpenses(expenseRows.filter((e) => e.project_id === p.id));
         return {
           ...finance,
+          serviceType: p.service_type ?? null,
+          projectStatus: p.status ?? null,
+          createdAt: p.created_at ?? null,
+          materialsCost,
+          expensesCost,
+          profit: contracted - materialsCost - expensesCost,
           projectId: p.id,
           projectName: p.name,
           clientId: p.client_id ?? null,
@@ -105,6 +119,8 @@ export function useFinanceOverview() {
         monthly: paymentsByMonth(paymentRows, 6),
         byClient: paymentsByClient(paymentRows, (id) => clientName.get(id ?? "") ?? "Sem cliente"),
         payments: paymentRows,
+        clientsCount: (clients.data ?? []).length,
+        clientNames: clientName,
         expenses: expenseRows,
         receivables: receivableRows,
         upcoming: upcomingReceivables(receivableRows, 30),
