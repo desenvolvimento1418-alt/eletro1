@@ -40,7 +40,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const now = () => new Date().toTimeString().slice(0, 5);
 
 /** Controle financeiro da obra: contratado, recebido, pendente e histórico. */
-export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelete, onChangeMethod, reportContext }: Props) {
+export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelete, onChangeMethod, reportContext, scope, materialCost = 0 }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [amount, setAmount] = useState(0);
@@ -50,8 +50,18 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const extras = useWorkFinanceExtras(scope ?? {});
   const detailed = buildWorkFinance(finance.contracted, payments);
   const alerts = financeAlerts(detailed);
+  const cash = buildCashFlow(payments as any, extras.expenses as any);
+  const profit = buildProfitability(finance.contracted, materialCost, cash.outflow);
+  const timeline = buildFinanceTimeline({
+    contracted: finance.contracted,
+    budget: reportContext?.budget ?? null,
+    payments: payments as any,
+    expenses: extras.expenses as any,
+    audit: extras.audit as any,
+  });
 
   const start = (p?: any) => {
     setEditing(p ?? null);
