@@ -173,9 +173,11 @@ function WorkHubPage() {
             <TabsTrigger value="servicos">🔧 Serviços</TabsTrigger>
             <TabsTrigger value="ocorrencias">📝 Ocorrências</TabsTrigger>
             <TabsTrigger value="observacoes">💬 Observações</TabsTrigger>
-            <TabsTrigger value="timeline">📍 Linha do Tempo</TabsTrigger>
+            <TabsTrigger value="timeline">📍 Histórico</TabsTrigger>
             <TabsTrigger value="financeiro">💰 Financeiro</TabsTrigger>
+            <TabsTrigger value="garantia">🛡 Garantia</TabsTrigger>
             <TabsTrigger value="documentos">📄 Documentos</TabsTrigger>
+
           </TabsList>
         </div>
 
