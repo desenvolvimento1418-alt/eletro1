@@ -50,6 +50,10 @@ function WorkHubPage() {
   const { id } = Route.useParams();
   const { kind } = Route.useSearch();
   const navigate = useNavigate();
+  const profileQuery = useQuery({
+    queryKey: ["profile"],
+    queryFn: async () => (await supabase.from("profiles").select("*").maybeSingle()).data,
+  });
   const hub = useWorkHub(kind, id);
   const [notes, setNotes] = useState<string | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -382,7 +386,7 @@ function WorkHubPage() {
             onSave={(v) => hub.savePayment.mutate(v)}
             onDelete={(pid) => hub.deletePayment.mutate(pid)}
             onChangeMethod={hub.order ? (m) => hub.patchOrder.mutate({ payment_method: m }) : undefined}
-            reportContext={{ profile: hub.profile, client: hub.client, project: hub.project, budget: hub.budget }}
+            reportContext={{ profile: profileQuery.data, client: hub.client, project: hub.project, budget: hub.budget }}
           />
 
         </TabsContent>
