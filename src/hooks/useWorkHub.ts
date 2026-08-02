@@ -438,38 +438,88 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
         await logOSEvent(orderId, "finished", "Obra encerrada pelo Assistente de Encerramento.");
       }
 
-      // 2. Justificativas viram ocorrências rastreáveis
+      // 2. Justificativas viram ocorrências rastreáveis (atualiza a existente, nunca duplica)
+      const existingOccurrences = (occurrencesQuery.data ?? []) as any[];
       for (const [sid, r] of Object.entries(payload.serviceResults)) {
-        if (r.state === "concluido") continue;
         const label = itemsQuery.data?.find((i) => i.id === sid)?.description ?? "Serviço";
-        await supabase.from("work_occurrences").insert({
-          user_id: uid,
-          project_id: projectId,
-          work_id: workId,
-          service_order_id: orderId,
-          budget_id: budgetId,
-          kind: r.state === "parcial" ? "problema_tecnico" : "geral",
-          description: `${r.state === "parcial" ? "⚠ Parcialmente concluído" : "✖ Não executado"} — ${label}: ${r.reason}`,
-          responsible: ctx?.work?.assignee ?? ctx?.order?.electrician ?? null,
-        });
+        const tag = `${CLOSURE_TAG}${sid}`;
+        const existing = existingOccurrences.find((o) => String(o.description ?? "").includes(tag));
+        if (r.state === "concluido") {
+          if (existing) await supabase.from("work_occurrences").delete().eq("id", existing.id);
+          continue;
+        }
+        const description = `${r.state === "parcial" ? "⚠ Parcialmente concluído" : "✖ Não executado"} — ${label}: ${r.reason} ${tag}`;
+        const kind = r.state === "parcial" ? "problema_tecnico" : "geral";
+        const responsible = ctx?.work?.assignee ?? ctx?.order?.electrician ?? null;
+        if (existing) {
+          await supabase.from("work_occurrences").update({ description, kind, responsible }).eq("id", existing.id);
+        } else {
+          await supabase.from("work_occurrences").insert({
+            user_id: uid,
+            project_id: projectId,
+            work_id: workId,
+            service_order_id: orderId,
+            budget_id: budgetId,
+            kind,
+            description,
+            responsible,
+          });
+        }
       }
 
-      // 3. Pagamento informado no encerramento
-      if (payload.payment && payload.payment.amount > 0) {
-        const { error } = await supabase.from("work_payments").insert({
-          user_id: uid,
-          project_id: projectId,
-          client_id: ctx?.client?.id ?? null,
-          budget_id: budgetId,
-          service_order_id: orderId,
-          work_id: workId,
-          amount: payload.payment.amount,
-          method: payload.payment.method,
-          paid_at: now.slice(0, 10),
-          notes: payload.payment.notes ?? "Recebimento no encerramento da obra",
-        });
-        if (error) throw error;
+      // 3. Pagamento do encerramento: um único registro por obra (cria ou atualiza)
+      const closurePayment = findClosurePayment(paymentsQuery.data as any[]);
+      const closureAmount = payload.payment?.amount ?? 0;
+      const closureNotes = payload.payment?.notes || CLOSURE_PAYMENT_NOTE;
+      if (closureAmount > 0) {
+        const values = {
+          amount: closureAmount,
+          method: payload.payment!.method,
+          notes: closureNotes.includes(CLOSURE_TAG) ? closureNotes : `${closureNotes} ${CLOSURE_TAG}`,
+        };
+        if (closurePayment) {
+          const { error } = await supabase.from("work_payments").update(values).eq("id", closurePayment.id);
+          if (error) throw error;
+          if (Number(closurePayment.amount) !== closureAmount) {
+            await logFinanceChange({
+              projectId,
+              entity: "payment",
+              entityId: closurePayment.id,
+              action: "update",
+              field: "amount",
+              oldValue: Number(closurePayment.amount) || 0,
+              newValue: closureAmount,
+              metadata: { origem: "encerramento da obra" },
+            });
+          }
+        } else {
+          const { data: created, error } = await supabase
+            .from("work_payments")
+            .insert({
+              ...values,
+              user_id: uid,
+              project_id: projectId,
+              client_id: ctx?.client?.id ?? null,
+              budget_id: budgetId,
+              service_order_id: orderId,
+              work_id: workId,
+              paid_at: now.slice(0, 10),
+            })
+            .select("id")
+            .maybeSingle();
+          if (error) throw error;
+          await logFinanceChange({
+            projectId,
+            entity: "payment",
+            entityId: created?.id ?? null,
+            action: "create",
+            field: "amount",
+            newValue: closureAmount,
+            metadata: { origem: "encerramento da obra" },
+          });
+        }
       }
+
 
       // 4. Cronômetro e agenda
       if (workId) {
