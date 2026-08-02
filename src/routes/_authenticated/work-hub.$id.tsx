@@ -383,7 +383,6 @@ function WorkHubPage() {
         <TabsContent value="financeiro" className="mt-4">
           <FinancialTab
             finance={finance}
-        closurePayment={findClosurePayment(hub.payments as any[])}
             payments={hub.payments}
             paymentMethod={hub.order?.payment_method}
             onSave={(v) => hub.savePayment.mutate(v)}
