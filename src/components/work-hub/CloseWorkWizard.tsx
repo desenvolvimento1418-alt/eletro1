@@ -527,6 +527,11 @@ export function CloseWorkWizard(props: Props) {
                 <div>
                   <Label>Valor recebido no encerramento</Label>
                   <Input value={payAmount} onChange={(e) => setPayAmount(e.target.value)} placeholder="0,00" inputMode="decimal" />
+                  {alreadyClosed && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Esta obra já foi encerrada: o recebimento existente será atualizado, sem criar um novo lançamento.
+                    </p>
+                  )}
                 </div>
                 <div>
                   <Label>Forma de pagamento</Label>
