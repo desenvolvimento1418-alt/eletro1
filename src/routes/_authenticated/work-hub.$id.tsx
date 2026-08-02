@@ -382,7 +382,9 @@ function WorkHubPage() {
             onSave={(v) => hub.savePayment.mutate(v)}
             onDelete={(pid) => hub.deletePayment.mutate(pid)}
             onChangeMethod={hub.order ? (m) => hub.patchOrder.mutate({ payment_method: m }) : undefined}
+            reportContext={{ profile: hub.profile, client: hub.client, project: hub.project, budget: hub.budget }}
           />
+
         </TabsContent>
 
         <TabsContent value="garantia" className="mt-4">
