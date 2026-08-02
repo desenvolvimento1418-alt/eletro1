@@ -254,6 +254,7 @@ function Dashboard() {
           profitability={fin.profitability}
           upcoming={fin.upcoming}
           overdue={fin.overdue}
+          works={fin.works}
         />
       )}
 
