@@ -171,3 +171,18 @@ export function buildHubTimeline(sources: {
 /** hh:mm de um timestamp ISO. */
 export const hhmm = (iso: string) =>
   new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+/* ------------ Encerramento da obra: identificação única ------------ */
+
+/** Marca única usada para vincular registros gerados pelo encerramento a uma obra. */
+export const CLOSURE_TAG = "#encerramento";
+export const CLOSURE_PAYMENT_NOTE = "Recebimento no encerramento da obra";
+
+/** Localiza o pagamento gerado pelo encerramento (se já existir). */
+export function findClosurePayment<T extends { notes?: string | null }>(payments: T[] | undefined): T | null {
+  return (payments ?? []).find((p) => String(p?.notes ?? "").includes(CLOSURE_TAG)) ?? null;
+}
+
+/** Remove a marca interna do encerramento antes de exibir textos ao usuário. */
+export const stripClosureTag = (text?: string | null) =>
+  String(text ?? "").replace(new RegExp(`\\s*${CLOSURE_TAG}\\S*`, "g"), "").trim();
