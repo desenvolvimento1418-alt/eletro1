@@ -107,6 +107,7 @@ function BudgetsPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["budgets"] });
+      qc.invalidateQueries({ queryKey: ["finance-overview"] });
       toast.success("Orçamento excluído!");
     },
     onError: (e: any) => toast.error(e.message),

@@ -27,6 +27,20 @@ export function financeStatus(contracted: number, received: number): FinanceStat
   return FINANCE_STATUS.nao_recebido;
 }
 
+/* --------- Registros ativos: exclusões, cancelamentos e arquivamentos --------- */
+
+/** Status de projeto que NÃO entram em nenhum cálculo financeiro. */
+export const INACTIVE_PROJECT_STATUSES = ["cancelado", "arquivado", "excluido", "deletado"];
+
+/** Status de orçamento que NÃO entram em nenhum cálculo financeiro. */
+export const INACTIVE_BUDGET_STATUSES = ["recusado", "cancelado", "arquivado", "excluido", "deletado"];
+
+export const isActiveProject = (status?: string | null) =>
+  !INACTIVE_PROJECT_STATUSES.includes(String(status ?? "").toLowerCase());
+
+export const isActiveBudget = (status?: string | null) =>
+  !INACTIVE_BUDGET_STATUSES.includes(String(status ?? "").toLowerCase());
+
 export type PaymentRow = {
   id?: string;
   amount: number | string;

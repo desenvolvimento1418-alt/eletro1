@@ -19,7 +19,7 @@ function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?
 export function BusinessKpiCards({ kpis }: { kpis: BusinessKpis }) {
   return (
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-      <Kpi label="Faturamento" value={brl(kpis.revenue)} hint={`${kpis.worksCount} obras`} />
+      <Kpi label="Faturamento" value={brl(kpis.revenue)} hint={`${kpis.worksCount} obras · ${kpis.budgetsCount} orçamentos`} />
       <Kpi label="Recebido" value={brl(kpis.received)} tone="text-success" />
       <Kpi label="Pendente" value={brl(kpis.pending)} tone="text-destructive" />
       <Kpi label="Despesas" value={brl(kpis.expenses)} />

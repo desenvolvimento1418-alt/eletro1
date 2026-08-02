@@ -56,6 +56,7 @@ export type BusinessKpis = {
   margin: number;
   worksCount: number;
   clientsCount: number;
+  budgetsCount: number;
   averageTicket: number;
   averageProfit: number;
   topClient: { name: string; amount: number } | null;
@@ -72,6 +73,7 @@ export function buildBusinessKpis(
   payments: PaymentRow[],
   expenses: ExpenseRow[],
   clientsCount: number,
+  budgetsCount = 0,
 ): BusinessKpis {
   const active = works.filter((w) => w.contracted > 0 || w.received > 0);
   const revenue = active.reduce((s, w) => s + w.contracted, 0);
@@ -101,6 +103,7 @@ export function buildBusinessKpis(
     margin: revenue > 0 ? Math.round((profit / revenue) * 100) : 0,
     worksCount: active.length,
     clientsCount,
+    budgetsCount,
     averageTicket: active.length ? revenue / active.length : 0,
     averageProfit: active.length ? profit / active.length : 0,
     topClient: topClientEntry ? { name: topClientEntry[0], amount: topClientEntry[1] } : null,

@@ -178,6 +178,7 @@ export function useBudgetDetail(id: string) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["budgets"] });
+      qc.invalidateQueries({ queryKey: ["finance-overview"] });
       toast.success("Orçamento excluído!");
       navigate({ to: "/budgets" });
     },
