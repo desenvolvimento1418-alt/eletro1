@@ -11,6 +11,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Plus, Search, ChevronRight, FolderKanban, Pencil, Trash2, Copy } from "lucide-react";
 import { toast } from "sonner";
+import { feedback } from "@/lib/feedback";
+import { CardListSkeleton } from "@/components/ui/skeletons";
+import { EmptyState } from "@/components/ui/state-view";
+import { Fab } from "@/components/ui/fab";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+import { InteractiveCard } from "@/components/ui/interactive-card";
 import { PROPERTY_TYPES, STATUS_LABELS, dateBR, brl } from "@/lib/format";
 
 const PROGRESS_BY_STATUS: Record<string, number> = {
@@ -62,7 +68,7 @@ function ProjectsPage() {
   const [open, setOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectForm | null>(null);
 
-  const { data: projects } = useQuery({
+  const { data: projects, isLoading: loadingProjects, refetch: refetchProjects } = useQuery({
     queryKey: ["projects"],
     queryFn: async () => {
       const { data, error } = await supabase.from("projects").select("*, clients(name)").order("created_at", { ascending: false });
@@ -143,7 +149,7 @@ function ProjectsPage() {
       setEditingProject(null);
       toast.success(editingProject?.id ? "Projeto atualizado" : "Projeto criado");
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => feedback.error(e),
   });
 
   const cloneProject = useMutation({
@@ -221,10 +227,10 @@ function ProjectsPage() {
     },
     onSuccess: (newId) => {
       qc.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("Projeto duplicado com sucesso!");
+      feedback.success("Projeto duplicado");
       navigate({ to: "/projects/$id", params: { id: newId } });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => feedback.error(e),
   });
 
   const deleteProject = useMutation({
@@ -234,9 +240,9 @@ function ProjectsPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("Projeto excluído");
+      feedback.deleted("Projeto");
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => feedback.error(e),
   });
 
   const openNewProject = () => {
@@ -356,20 +362,36 @@ function ProjectsPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {filtered.length === 0 && (
-          <Card className="sm:col-span-2 xl:col-span-3">
-            <CardContent className="p-8 text-center text-sm text-muted-foreground">
-              Nenhum projeto encontrado para estes filtros.
-            </CardContent>
-          </Card>
-        )}
+      {loadingProjects ? (
+        <CardListSkeleton count={6} />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          title="Nenhum projeto encontrado"
+          description={term ? "Tente ajustar a busca ou os filtros aplicados." : "Crie seu primeiro projeto para começar a organizar suas obras."}
+          actionLabel="Novo projeto"
+          onAction={openNewProject}
+          icon={FolderKanban}
+        />
+      ) : (
+      <PullToRefresh onRefresh={() => refetchProjects()}>
+      <div className="stagger-list grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {filtered.map((p) => {
           const progress = PROGRESS_BY_STATUS[p.status] ?? 20;
           const value = budgetByProject.get(p.id) ?? 0;
           const pics = photosByProject[p.id] ?? [];
           return (
-            <Card key={p.id} className="overflow-hidden transition-colors hover:border-primary">
+            <InteractiveCard
+              key={p.id}
+              className="overflow-hidden hover:border-primary"
+              ariaLabel={`Projeto ${p.name}`}
+              actions={[
+                { label: "Abrir projeto", onSelect: () => navigate({ to: "/projects/$id", params: { id: p.id } }) },
+                { label: "Central da Obra", onSelect: () => navigate({ to: "/work-hub/$id", params: { id: p.id }, search: { kind: "project" as const } }) },
+                { label: "Editar", onSelect: () => openEditProject(p) },
+                { label: "Duplicar", onSelect: () => cloneProject.mutate(p) },
+                { label: "Excluir", destructive: true, onSelect: () => { if (confirm("Excluir este projeto?")) deleteProject.mutate(p.id); } },
+              ]}
+            >
               <CardContent className="space-y-3 p-4">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                   <div className="min-w-0">
