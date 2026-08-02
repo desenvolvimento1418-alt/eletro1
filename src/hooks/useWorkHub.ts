@@ -446,7 +446,15 @@ export function useWorkHub(kind: HubScopeKind, id: string) {
           await logOSEvent(orderId, "signed_client", `Cliente ${payload.signatures.clientName} assinou o encerramento.`);
         if (payload.signatures.workerData)
           await logOSEvent(orderId, "signed_worker", `Responsável ${payload.signatures.workerName} assinou o encerramento.`);
-        await logOSEvent(orderId, "finished", "Obra encerrada pelo Assistente de Encerramento.");
+        const alreadyFinished = ((osEventsQuery.data ?? []) as any[]).some((e) => e.event_type === "finished");
+        await logOSEvent(
+          orderId,
+          "finished",
+          alreadyFinished
+            ? "Encerramento da obra atualizado (dados revisados, sem novo lançamento financeiro)."
+            : "Obra encerrada pelo Assistente de Encerramento."
+        );
+
       }
 
       // 2. Justificativas viram ocorrências rastreáveis (atualiza a existente, nunca duplica)
