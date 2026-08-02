@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, CalendarDays, Clock, MapPin, User, Timer } from "lucide-react";
+import { ArrowLeft, CalendarDays, Clock, MapPin, User, Timer, Phone, MessageCircle, Navigation } from "lucide-react";
 import { dateBR } from "@/lib/format";
 import { workStatusMeta, priorityMeta } from "@/lib/work-schedule";
 import { osStatusMeta } from "@/lib/service-order";
