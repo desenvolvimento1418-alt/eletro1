@@ -52,7 +52,11 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
 
   const extras = useWorkFinanceExtras(scope ?? {});
   const detailed = buildWorkFinance(finance.contracted, payments);
-  const alerts = financeAlerts(detailed);
+  const overdue = extras.receivables.filter((r) => (r.status ?? "previsto") === "previsto" && String(r.due_date) < today());
+  const alerts = [
+    ...financeAlerts(detailed),
+    ...(overdue.length ? [`${overdue.length} recebimento(s) previsto(s) em atraso.`] : []),
+  ];
   const cash = buildCashFlow(payments as any, extras.expenses as any);
   const profit = buildProfitability(finance.contracted, materialCost, cash.outflow);
   const timeline = buildFinanceTimeline({
