@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { dateTimeBR } from "@/lib/format";
-import { OCCURRENCE_KINDS, occurrenceMeta } from "@/lib/work-hub";
+import { OCCURRENCE_KINDS, occurrenceMeta, stripClosureTag } from "@/lib/work-hub";
 
 type Props = {
   occurrences: any[];
@@ -66,7 +66,7 @@ export function OccurrencesTab({ occurrences, defaultResponsible, onSave, onDele
                   <span className="text-xs text-muted-foreground">{dateTimeBR(o.occurred_at)}</span>
                   {o.responsible && <span className="text-xs text-muted-foreground">• {o.responsible}</span>}
                 </div>
-                <p className="whitespace-pre-wrap text-sm">{o.description}</p>
+                <p className="whitespace-pre-wrap text-sm">{stripClosureTag(o.description)}</p>
               </div>
               <div className="flex gap-1">
                 <Button size="icon" variant="ghost" onClick={() => start(o)}>
