@@ -1,214 +1,279 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, FolderKanban, FileText, CheckCircle2, Zap, Plus, Package, Wrench, Calculator, ArrowUpRight, Smartphone } from "lucide-react";
-import { brl, dateBR } from "@/lib/format";
+import {
+  Plus, Play, CalendarDays, FolderKanban, Camera, Search,
+  Hammer, FileClock, Wallet, ShieldCheck, ChevronRight, Zap,
+} from "lucide-react";
+import { brl, STATUS_LABELS } from "@/lib/format";
 import { DashboardCharts } from "@/components/dashboard/DashboardCharts";
 import { SalesGoalWidget } from "@/components/dashboard/SalesGoalWidget";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Painel — Ajuda Eletricista Pro" }, { name: "description", content: "Visão geral dos seus projetos e orçamentos." }] }),
+  head: () => ({
+    meta: [
+      { title: "Início — Ajuda Eletricista Pro" },
+      { name: "description", content: "Resumo do dia, obras, orçamentos e últimos projetos do eletricista." },
+      { property: "og:title", content: "Início — Ajuda Eletricista Pro" },
+      { property: "og:description", content: "Resumo do dia, obras, orçamentos e últimos projetos." },
+    ],
+  }),
   component: Dashboard,
 });
 
+const PROGRESS_BY_STATUS: Record<string, number> = {
+  rascunho: 10,
+  levantamento: 25,
+  dimensionamento: 45,
+  orcamento: 60,
+  aprovado: 70,
+  em_execucao: 85,
+  finalizado: 100,
+  concluido: 100,
+  cancelado: 0,
+};
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Bom dia";
+  if (h < 18) return "Boa tarde";
+  return "Boa noite";
+}
+
 function Dashboard() {
-  const stats = useQuery({
-    queryKey: ["dashboard-stats"],
+  const today = new Date().toISOString().slice(0, 10);
+
+  const home = useQuery({
+    queryKey: ["home-summary", today],
     queryFn: async () => {
-      const [projects, clients, budgets, recentProjects, recentBudgets] = await Promise.all([
-        supabase.from("projects").select("id,status", { count: "exact" }),
-        supabase.from("clients").select("id", { count: "exact", head: true }),
-        supabase.from("budgets").select("id,status,grand_total"),
-        supabase.from("projects").select("id,name,status,created_at,client_id, clients(name)").order("created_at", { ascending: false }).limit(5),
-        supabase.from("budgets").select("id,title,status,grand_total,created_at").order("created_at", { ascending: false }).limit(5),
+      const [profile, schedulesToday, running, budgets, orders, recentProjects] = await Promise.all([
+        supabase.from("profiles").select("full_name,company_name").maybeSingle(),
+        supabase.from("work_schedules").select("id,title,status,scheduled_date,start_time,project_id").eq("scheduled_date", today),
+        supabase.from("work_schedules").select("id,title,status,project_id").in("status", ["em_andamento", "pausada"]).limit(10),
+        supabase.from("budgets").select("id,status,grand_total,project_id"),
+        supabase.from("service_orders").select("id,os_number,warranty_months,issued_at,status"),
+        supabase
+          .from("projects")
+          .select("id,name,status,service_type,created_at,client_id, clients(name)")
+          .order("created_at", { ascending: false })
+          .limit(6),
       ]);
-      const p = projects.data ?? [];
+
       const b = budgets.data ?? [];
+      const now = Date.now();
+      const warrantiesSoon = (orders.data ?? []).filter((o) => {
+        if (!o.issued_at || !o.warranty_months) return false;
+        const end = new Date(o.issued_at);
+        end.setMonth(end.getMonth() + Number(o.warranty_months));
+        const diff = end.getTime() - now;
+        return diff > 0 && diff < 60 * 24 * 3600 * 1000;
+      }).length;
+
+      const budgetByProject = new Map<string, number>();
+      for (const x of b) {
+        if (x.project_id) budgetByProject.set(x.project_id, Math.max(budgetByProject.get(x.project_id) ?? 0, Number(x.grand_total || 0)));
+      }
+
       return {
-        totalProjects: projects.count ?? 0,
-        totalClients: clients.count ?? 0,
-        levantamento: p.filter((x) => x.status === "levantamento" || x.status === "rascunho").length,
-        orcElab: b.filter((x) => x.status === "rascunho").length,
-        orcEnv: b.filter((x) => x.status === "enviado" || x.status === "visualizado").length,
-        orcApr: b.filter((x) => x.status === "aprovado").length,
-        orcRec: b.filter((x) => x.status === "recusado" || x.status === "cancelado").length,
-        obrasExec: p.filter((x) => x.status === "em_execucao").length,
-        obrasFin: p.filter((x) => x.status === "finalizado").length,
-        totalAprovado: b.filter((x) => x.status === "aprovado").reduce((s, x) => s + Number(x.grand_total || 0), 0),
-        totalPendente: b.filter((x) => x.status === "enviado" || x.status === "visualizado" || x.status === "rascunho").reduce((s, x) => s + Number(x.grand_total || 0), 0),
-        recentProjects: recentProjects.data ?? [],
-        recentBudgets: recentBudgets.data ?? [],
+        name: profile.data?.full_name || profile.data?.company_name || "Eletricista",
+        todayWorks: schedulesToday.data ?? [],
+        running: running.data ?? [],
+        waitingBudgets: b.filter((x) => ["enviado", "visualizado", "pendente", "em_negociacao"].includes(x.status)),
+        receivable: b
+          .filter((x) => ["aprovado", "assinado"].includes(x.status))
+          .reduce((s, x) => s + Number(x.grand_total || 0), 0),
+        approvedTotal: b.filter((x) => ["aprovado", "assinado"].includes(x.status)).reduce((s, x) => s + Number(x.grand_total || 0), 0),
+        pendingTotal: b
+          .filter((x) => ["enviado", "visualizado", "rascunho"].includes(x.status))
+          .reduce((s, x) => s + Number(x.grand_total || 0), 0),
+        counts: {
+          orcElab: b.filter((x) => x.status === "rascunho").length,
+          orcEnv: b.filter((x) => x.status === "enviado" || x.status === "visualizado").length,
+          orcApr: b.filter((x) => x.status === "aprovado" || x.status === "assinado").length,
+          orcRec: b.filter((x) => x.status === "recusado" || x.status === "cancelado").length,
+        },
+        warrantiesSoon,
+        recentProjects: (recentProjects.data ?? []).map((p: any) => ({
+          ...p,
+          value: budgetByProject.get(p.id) ?? 0,
+        })),
       };
     },
   });
 
-  const s = stats.data;
+  const s = home.data;
+  const continueWork = s?.running?.[0];
 
   const statusData = [
-    { name: "Rascunho", value: s?.orcElab ?? 0, color: "oklch(0.65 0.05 250)" },
-    { name: "Enviado", value: s?.orcEnv ?? 0, color: "oklch(0.55 0.14 258)" },
-    { name: "Aprovado", value: s?.orcApr ?? 0, color: "oklch(0.62 0.16 150)" },
-    { name: "Recusado", value: s?.orcRec ?? 0, color: "oklch(0.58 0.22 27)" },
+    { name: "Rascunho", value: s?.counts.orcElab ?? 0, color: "oklch(0.65 0.05 250)" },
+    { name: "Enviado", value: s?.counts.orcEnv ?? 0, color: "oklch(0.55 0.14 258)" },
+    { name: "Aprovado", value: s?.counts.orcApr ?? 0, color: "oklch(0.62 0.16 150)" },
+    { name: "Recusado", value: s?.counts.orcRec ?? 0, color: "oklch(0.58 0.22 27)" },
   ];
-
   const financialData = [
-    { name: "Pendente / Em Aberto", amount: s?.totalPendente ?? 0, fill: "oklch(0.55 0.14 258)" },
-    { name: "Aprovado / Vendas", amount: s?.totalAprovado ?? 0, fill: "oklch(0.62 0.16 150)" },
+    { name: "Pendente / Em Aberto", amount: s?.pendingTotal ?? 0, fill: "oklch(0.55 0.14 258)" },
+    { name: "Aprovado / Vendas", amount: s?.approvedTotal ?? 0, fill: "oklch(0.62 0.16 150)" },
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Zap className="h-6 w-6 fill-accent text-accent" /> Painel
-          </h1>
-          <p className="text-sm text-muted-foreground">Bem-vindo de volta. Visão geral do seu trabalho e métricas.</p>
+    <div className="w-full max-w-full space-y-6 overflow-x-hidden">
+      {/* Saudação */}
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="min-w-0">
+          <p className="text-sm text-muted-foreground">{greeting()},</p>
+          <h1 className="truncate text-2xl font-bold sm:text-3xl">{s?.name ?? "..."}</h1>
         </div>
-        <div className="flex gap-2 flex-wrap">
-          <Button asChild variant="default" className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold shadow-md">
-            <Link to="/field-mode"><Smartphone className="h-4 w-4" />Modo Campo</Link>
-          </Button>
-          <Button asChild><Link to="/projects"><Plus className="h-4 w-4" />Novo projeto</Link></Button>
-          <Button asChild variant="outline"><Link to="/clients"><Plus className="h-4 w-4" />Novo cliente</Link></Button>
+        <Zap className="h-8 w-8 shrink-0 fill-accent text-accent" />
+      </header>
+
+      {/* Resumo do dia */}
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold text-muted-foreground">Resumo do dia</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <SummaryCard to="/schedule" icon={CalendarDays} label="Obras de hoje" value={s?.todayWorks.length ?? 0} />
+          <SummaryCard to="/schedule" icon={Hammer} label="Em andamento" value={s?.running.length ?? 0} />
+          <SummaryCard to="/budgets" icon={FileClock} label="Orç. aguardando" value={s?.waitingBudgets.length ?? 0} />
+          <SummaryCard to="/budgets" icon={Wallet} label="A receber" value={brl(s?.receivable ?? 0)} small />
+          <SummaryCard to="/service-orders" icon={ShieldCheck} label="Garantias próximas" value={s?.warrantiesSoon ?? 0} />
         </div>
-      </div>
+      </section>
 
-      {/* Banner de Lançamento Rápido Modo Campo */}
-      <Card className="bg-gradient-to-r from-slate-900 to-blue-950 text-white rounded-2xl border-none shadow-xl overflow-hidden relative">
-        <CardContent className="p-5 flex items-center justify-between flex-wrap gap-4 relative z-10">
-          <div className="space-y-1 max-w-lg">
-            <div className="flex items-center gap-2">
-              <span className="bg-amber-400 text-slate-950 font-black text-[10px] uppercase px-2 py-0.5 rounded-full">
-                Novo Recurso
-              </span>
-              <span className="text-xs font-bold text-sky-300">Otimizado para Celular & Visita em Obra</span>
-            </div>
-            <h2 className="text-xl font-black text-white">📱 Modo Campo: Levantamento & Orçamento na Visita</h2>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Realize levantamentos por toque, tire fotos da obra, faça checklist e entregue orçamentos em minutos diretamente pelo celular.
-            </p>
-          </div>
+      {/* Ações rápidas */}
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold text-muted-foreground">Ações rápidas</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <BigAction to="/projects" icon={Plus} label="Novo Projeto" primary />
+          {continueWork ? (
+            <BigAction to="/work-hub/$id" params={{ id: continueWork.id }} icon={Play} label="Continuar Obra" />
+          ) : (
+            <BigAction to="/schedule" icon={Play} label="Continuar Obra" />
+          )}
+          <BigAction to="/schedule" icon={CalendarDays} label="Agenda" />
+          <BigAction to="/projects" icon={FolderKanban} label="Projetos" />
+          <BigAction to="/field-mode" icon={Camera} label="Registrar Foto" />
+          <BigAction to="/clients" icon={Search} label="Buscar Cliente" />
+        </div>
+      </section>
 
-          <Button asChild className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black h-11 px-6 rounded-xl shadow-lg cursor-pointer">
-            <Link to="/field-mode">
-              <Zap className="h-4 w-4 fill-slate-950 mr-1" /> ABRIR MODO CAMPO
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
+      {/* Últimos projetos */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-muted-foreground">Últimos projetos</h2>
+          <Link to="/projects" className="shrink-0 text-xs font-medium text-primary hover:underline">
+            Ver todos
+          </Link>
+        </div>
 
-      <SalesGoalWidget currentSales={s?.totalAprovado ?? 0} />
+        {s && s.recentProjects.length === 0 && (
+          <Card>
+            <CardContent className="p-6 text-center text-sm text-muted-foreground">
+              Nenhum projeto ainda. Comece criando um novo projeto.
+            </CardContent>
+          </Card>
+        )}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Link to="/projects">
-          <StatCard icon={FolderKanban} label="Projetos ativos" value={s?.totalProjects ?? 0} />
-        </Link>
-        <Link to="/clients">
-          <StatCard icon={Users} label="Clientes" value={s?.totalClients ?? 0} />
-        </Link>
-        <Link to="/budgets">
-          <StatCard icon={FileText} label="Orçamentos enviados" value={s?.orcEnv ?? 0} />
-        </Link>
-        <Link to="/budgets">
-          <StatCard icon={CheckCircle2} label="Aprovados" value={s?.orcApr ?? 0} accent />
-        </Link>
-      </div>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {s?.recentProjects.map((p: any) => {
+            const progress = PROGRESS_BY_STATUS[p.status] ?? 20;
+            return (
+              <Card key={p.id} className="overflow-hidden">
+                <CardContent className="space-y-3 p-4">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{p.clients?.name ?? "Sem cliente"}</p>
+                      <p className="truncate text-xs text-muted-foreground">{p.name}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-secondary px-2 py-1 text-[10px] font-medium text-secondary-foreground">
+                      {STATUS_LABELS[p.status] ?? p.status}
+                    </span>
+                  </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Link to="/projects">
-          <MiniStat label="Em levantamento" value={s?.levantamento ?? 0} />
-        </Link>
-        <Link to="/budgets">
-          <MiniStat label="Orç. em elaboração" value={s?.orcElab ?? 0} />
-        </Link>
-        <Link to="/budgets">
-          <MiniStat label="Propostas em aberto" value={brl(s?.totalPendente ?? 0)} isText />
-        </Link>
-        <Link to="/budgets">
-          <MiniStat label="Total Aprovado / Vendas" value={brl(s?.totalAprovado ?? 0)} isText />
-        </Link>
-      </div>
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+                    <p className="truncate text-xs text-muted-foreground">
+                      {p.service_type ? String(p.service_type).replace(/_/g, " ") : "Serviço não informado"}
+                    </p>
+                    <p className="shrink-0 text-sm font-bold">{brl(p.value)}</p>
+                  </div>
 
+                  <div className="space-y-1">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">{progress}% concluído</p>
+                  </div>
+
+                  <Button asChild size="sm" className="w-full">
+                    <Link to="/projects/$id" params={{ id: p.id }}>
+                      Abrir <ChevronRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+
+      <SalesGoalWidget currentSales={s?.approvedTotal ?? 0} />
       <DashboardCharts statusData={statusData} financialData={financialData} />
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader><CardTitle className="text-base">Projetos recentes</CardTitle></CardHeader>
-          <CardContent>
-            {s?.recentProjects.length === 0 && <p className="text-sm text-muted-foreground">Nenhum projeto ainda.</p>}
-            <ul className="divide-y">
-              {s?.recentProjects.map((p: any) => (
-                <li key={p.id} className="py-2 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <Link to="/projects/$id" params={{ id: p.id }} className="font-medium hover:underline block truncate">{p.name}</Link>
-                    <div className="text-xs text-muted-foreground truncate">{p.clients?.name ?? "sem cliente"} · {dateBR(p.created_at)}</div>
-                  </div>
-                  <span className="text-xs px-2 py-1 rounded-full bg-secondary">{p.status}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle className="text-base">Orçamentos recentes</CardTitle></CardHeader>
-          <CardContent>
-            {s?.recentBudgets.length === 0 && <p className="text-sm text-muted-foreground">Nenhum orçamento ainda.</p>}
-            <ul className="divide-y">
-              {s?.recentBudgets.map((b: any) => (
-                <li key={b.id} className="py-2 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <Link to="/budgets/$id" params={{ id: b.id }} className="font-medium hover:underline block truncate">{b.title}</Link>
-                    <div className="text-xs text-muted-foreground">{dateBR(b.created_at)}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-semibold text-sm">{brl(b.grand_total)}</div>
-                    <div className="text-xs text-muted-foreground">{b.status}</div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader><CardTitle className="text-base flex items-center gap-2"><Package className="h-4 w-4" />Ferramentas & Ações rápidas</CardTitle></CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="secondary" size="sm"><Link to="/field-mode"><Smartphone className="h-4 w-4 text-primary" />Modo Campo Mobile</Link></Button>
-          <Button asChild variant="secondary" size="sm"><Link to="/calculator"><Calculator className="h-4 w-4 text-primary" />Calculadora NBR 5410 <ArrowUpRight className="h-3 w-3" /></Link></Button>
-          <Button asChild variant="outline" size="sm"><Link to="/materials"><Package className="h-4 w-4" />Materiais</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link to="/services"><Wrench className="h-4 w-4" />Serviços</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link to="/compositions">Regras de composição</Link></Button>
-        </CardContent>
-      </Card>
     </div>
   );
 }
 
-function StatCard({ icon: Icon, label, value, accent }: { icon: any; label: string; value: number | string; accent?: boolean }) {
+function SummaryCard({
+  to,
+  icon: Icon,
+  label,
+  value,
+  small,
+}: {
+  to: string;
+  icon: typeof Wallet;
+  label: string;
+  value: string | number;
+  small?: boolean;
+}) {
   return (
-    <Card className={`hover:border-primary transition cursor-pointer ${accent ? "border-accent bg-accent/10" : ""}`}>
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs uppercase tracking-wider text-muted-foreground">{label}</span>
+    <Link to={to} className="min-w-0">
+      <Card className="h-full transition-colors hover:border-primary/40">
+        <CardContent className="space-y-1 p-3">
           <Icon className="h-4 w-4 text-primary" />
-        </div>
-        <div className="mt-1 text-2xl font-bold">{value}</div>
-      </CardContent>
-    </Card>
+          <p className={small ? "truncate text-base font-bold" : "text-2xl font-bold"}>{value}</p>
+          <p className="truncate text-[11px] text-muted-foreground">{label}</p>
+        </CardContent>
+      </Card>
+    </Link>
   );
 }
 
-function MiniStat({ label, value, isText }: { label: string; value: any; isText?: boolean }) {
+function BigAction({
+  to,
+  params,
+  icon: Icon,
+  label,
+  primary,
+}: {
+  to: string;
+  params?: Record<string, string>;
+  icon: typeof Plus;
+  label: string;
+  primary?: boolean;
+}) {
   return (
-    <Card className="hover:border-primary transition cursor-pointer">
-      <CardContent className="p-4">
-        <div className="text-xs text-muted-foreground">{label}</div>
-        <div className={isText ? "mt-1 text-lg font-semibold text-primary" : "mt-1 text-2xl font-bold"}>{value}</div>
-      </CardContent>
-    </Card>
+    <Link
+      to={to}
+      params={params as never}
+      className={
+        "flex min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border p-4 text-center transition-colors " +
+        (primary
+          ? "border-transparent bg-primary text-primary-foreground hover:opacity-90"
+          : "border-border bg-card hover:bg-muted")
+      }
+    >
+      <Icon className="h-6 w-6 shrink-0" />
+      <span className="w-full truncate text-xs font-semibold">{label}</span>
+    </Link>
   );
 }
