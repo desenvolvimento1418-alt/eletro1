@@ -21,6 +21,7 @@ import { Route as AuthenticatedScheduleRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedPriceTablesRouteImport } from './routes/_authenticated/price-tables'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedMaterialsRouteImport } from './routes/_authenticated/materials'
+import { Route as AuthenticatedFinanceRouteImport } from './routes/_authenticated/finance'
 import { Route as AuthenticatedFieldModeRouteImport } from './routes/_authenticated/field-mode'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompositionsRouteImport } from './routes/_authenticated/compositions'
@@ -95,6 +96,11 @@ const AuthenticatedNotificationsRoute =
 const AuthenticatedMaterialsRoute = AuthenticatedMaterialsRouteImport.update({
   id: '/materials',
   path: '/materials',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFinanceRoute = AuthenticatedFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedFieldModeRoute = AuthenticatedFieldModeRouteImport.update({
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/compositions': typeof AuthenticatedCompositionsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/field-mode': typeof AuthenticatedFieldModeRoute
+  '/finance': typeof AuthenticatedFinanceRoute
   '/materials': typeof AuthenticatedMaterialsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/price-tables': typeof AuthenticatedPriceTablesRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/compositions': typeof AuthenticatedCompositionsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/field-mode': typeof AuthenticatedFieldModeRoute
+  '/finance': typeof AuthenticatedFinanceRoute
   '/materials': typeof AuthenticatedMaterialsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/price-tables': typeof AuthenticatedPriceTablesRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/_authenticated/compositions': typeof AuthenticatedCompositionsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/field-mode': typeof AuthenticatedFieldModeRoute
+  '/_authenticated/finance': typeof AuthenticatedFinanceRoute
   '/_authenticated/materials': typeof AuthenticatedMaterialsRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/price-tables': typeof AuthenticatedPriceTablesRoute
@@ -268,6 +277,7 @@ export interface FileRouteTypes {
     | '/compositions'
     | '/dashboard'
     | '/field-mode'
+    | '/finance'
     | '/materials'
     | '/notifications'
     | '/price-tables'
@@ -295,6 +305,7 @@ export interface FileRouteTypes {
     | '/compositions'
     | '/dashboard'
     | '/field-mode'
+    | '/finance'
     | '/materials'
     | '/notifications'
     | '/price-tables'
@@ -323,6 +334,7 @@ export interface FileRouteTypes {
     | '/_authenticated/compositions'
     | '/_authenticated/dashboard'
     | '/_authenticated/field-mode'
+    | '/_authenticated/finance'
     | '/_authenticated/materials'
     | '/_authenticated/notifications'
     | '/_authenticated/price-tables'
@@ -438,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMaterialsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/finance': {
+      id: '/_authenticated/finance'
+      path: '/finance'
+      fullPath: '/finance'
+      preLoaderRoute: typeof AuthenticatedFinanceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/field-mode': {
       id: '/_authenticated/field-mode'
       path: '/field-mode'
@@ -545,6 +564,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCompositionsRoute: typeof AuthenticatedCompositionsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFieldModeRoute: typeof AuthenticatedFieldModeRoute
+  AuthenticatedFinanceRoute: typeof AuthenticatedFinanceRoute
   AuthenticatedMaterialsRoute: typeof AuthenticatedMaterialsRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedPriceTablesRoute: typeof AuthenticatedPriceTablesRoute
@@ -566,6 +586,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCompositionsRoute: AuthenticatedCompositionsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFieldModeRoute: AuthenticatedFieldModeRoute,
+  AuthenticatedFinanceRoute: AuthenticatedFinanceRoute,
   AuthenticatedMaterialsRoute: AuthenticatedMaterialsRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedPriceTablesRoute: AuthenticatedPriceTablesRoute,

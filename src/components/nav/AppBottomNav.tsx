@@ -4,6 +4,7 @@ import {
   Home, FolderKanban, Plus, CalendarDays, User, MoreHorizontal,
   Calculator, Tag, Users, Layers3, Package, Wrench, FileText,
   ClipboardList, Bell, Smartphone, Repeat, LogOut, Settings, Zap,
+  CircleDollarSign,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ const CREATE_ACTIONS = [
 ] as const;
 
 const MORE_ITEMS = [
+  { to: "/finance", label: "Financeiro", icon: CircleDollarSign },
   { to: "/calculator", label: "Calculadora NBR", icon: Calculator },
   { to: "/price-tables", label: "Tabela de Preços", icon: Tag },
   { to: "/services", label: "Tabela de Serviços", icon: Wrench },
