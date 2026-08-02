@@ -63,6 +63,7 @@ const EMPTY_FORM: ProjectForm = {
 function ProjectsPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const financeOverview = useFinanceOverview();
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [open, setOpen] = useState(false);
