@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { BudgetRealtimeNotifier } from "@/components/BudgetRealtimeNotifier";
 import { useAppMode, clearAppMode } from "@/lib/app-mode";
 import { AppBottomNav, AppTopBar } from "@/components/nav/AppBottomNav";
+import { PageTransition } from "@/components/ui/page-transition";
 
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async () => {
