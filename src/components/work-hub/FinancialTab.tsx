@@ -11,10 +11,15 @@ import { Plus, Pencil, Trash2, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { brl, dateBR } from "@/lib/format";
 import { PAYMENT_METHODS, paymentMethodLabel, type FinanceSummary } from "@/lib/work-hub";
-import { buildWorkFinance, financeAlerts } from "@/lib/finance";
+import { buildWorkFinance, buildCashFlow, buildProfitability, buildFinanceTimeline, financeAlerts } from "@/lib/finance";
 import { FinanceStatusBadge } from "@/components/finance/FinanceMiniSummary";
 import { generatePdfDocument, pdfFileNames } from "@/lib/pdf/pdf-service";
 import { buildFinanceReportHTML } from "@/lib/work-hub-pdf";
+import { useWorkFinanceExtras } from "@/hooks/useWorkFinanceExtras";
+import { WorkExpensesCard } from "@/components/finance/WorkExpensesCard";
+import { ReceivablesCard } from "@/components/finance/ReceivablesCard";
+import { CashFlowCard, ProfitabilityCard } from "@/components/finance/CashFlowCards";
+import { FinanceTimelineCard, FinanceAuditCard } from "@/components/finance/FinanceTimelineCard";
 
 type Props = {
   finance: FinanceSummary;
@@ -25,13 +30,17 @@ type Props = {
   onChangeMethod?: (method: string) => void;
   /** Contexto usado para gerar o relatório financeiro em PDF. */
   reportContext?: { profile: any; client: any; project: any; budget: any } | null;
+  /** Vínculos usados para despesas, previsões e auditoria. */
+  scope?: { projectId?: string | null; clientId?: string | null; budgetId?: string | null; workId?: string | null; orderId?: string | null };
+  /** Custo de materiais do orçamento, usado no cálculo de rentabilidade. */
+  materialCost?: number;
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
 const now = () => new Date().toTimeString().slice(0, 5);
 
 /** Controle financeiro da obra: contratado, recebido, pendente e histórico. */
-export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelete, onChangeMethod, reportContext }: Props) {
+export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelete, onChangeMethod, reportContext, scope, materialCost = 0 }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [amount, setAmount] = useState(0);
@@ -41,8 +50,22 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const extras = useWorkFinanceExtras(scope ?? {});
   const detailed = buildWorkFinance(finance.contracted, payments);
-  const alerts = financeAlerts(detailed);
+  const overdue = extras.receivables.filter((r) => (r.status ?? "previsto") === "previsto" && String(r.due_date) < today());
+  const alerts = [
+    ...financeAlerts(detailed),
+    ...(overdue.length ? [`${overdue.length} recebimento(s) previsto(s) em atraso.`] : []),
+  ];
+  const cash = buildCashFlow(payments as any, extras.expenses as any);
+  const profit = buildProfitability(finance.contracted, materialCost, cash.outflow);
+  const timeline = buildFinanceTimeline({
+    contracted: finance.contracted,
+    budget: reportContext?.budget ?? null,
+    payments: payments as any,
+    expenses: extras.expenses as any,
+    audit: extras.audit as any,
+  });
 
   const start = (p?: any) => {
     setEditing(p ?? null);
@@ -175,6 +198,30 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
           ))}
         </CardContent>
       </Card>
+
+      {scope && (
+        <>
+          <ReceivablesCard
+            receivables={extras.receivables}
+            onSave={(v) => extras.saveReceivable.mutate(v)}
+            onDelete={(id) => extras.deleteReceivable.mutate(id)}
+            onConfirm={(row) => extras.confirmReceivable.mutate(row)}
+          />
+          <WorkExpensesCard
+            expenses={extras.expenses}
+            onSave={(v) => extras.saveExpense.mutate(v)}
+            onDelete={(id) => extras.deleteExpense.mutate(id)}
+          />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <CashFlowCard cash={cash} />
+            <ProfitabilityCard profit={profit} />
+          </div>
+          <FinanceTimelineCard items={timeline} />
+          <FinanceAuditCard rows={extras.audit} />
+        </>
+      )}
+
+
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

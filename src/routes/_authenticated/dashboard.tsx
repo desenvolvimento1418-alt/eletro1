@@ -250,6 +250,11 @@ function Dashboard() {
           monthly={fin.monthly}
           byClient={fin.byClient}
           alerts={fin.alerts}
+          cashFlow={fin.cashFlow}
+          profitability={fin.profitability}
+          upcoming={fin.upcoming}
+          overdue={fin.overdue}
+          works={fin.works}
         />
       )}
 

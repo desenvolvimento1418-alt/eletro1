@@ -387,6 +387,14 @@ function WorkHubPage() {
             onDelete={(pid) => hub.deletePayment.mutate(pid)}
             onChangeMethod={hub.order ? (m) => hub.patchOrder.mutate({ payment_method: m }) : undefined}
             reportContext={{ profile: profileQuery.data, client: hub.client, project: hub.project, budget: hub.budget }}
+            scope={{
+              projectId: hub.project?.id ?? null,
+              clientId: hub.client?.id ?? null,
+              budgetId: hub.budget?.id ?? null,
+              workId: hub.work?.id ?? null,
+              orderId: hub.order?.id ?? null,
+            }}
+            materialCost={Number(hub.budget?.materials_total ?? 0)}
           />
 
         </TabsContent>
