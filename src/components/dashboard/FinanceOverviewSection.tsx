@@ -3,7 +3,8 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { brl } from "@/lib/format";
-import type { FinanceTotals } from "@/lib/finance";
+import { brlDateOnly } from "@/lib/finance-format";
+import type { CashFlow, FinanceTotals, Profitability, ReceivableRow } from "@/lib/finance";
 import type { ProjectFinance } from "@/hooks/useFinanceOverview";
 
 type Props = {
@@ -11,10 +12,14 @@ type Props = {
   monthly: { name: string; amount: number }[];
   byClient: { name: string; amount: number }[];
   alerts: ProjectFinance[];
+  cashFlow?: CashFlow;
+  profitability?: Profitability;
+  upcoming?: ReceivableRow[];
+  overdue?: ReceivableRow[];
 };
 
 /** Indicadores e gráficos de recebimento exibidos na Home. */
-export function FinanceOverviewSection({ totals, monthly, byClient, alerts }: Props) {
+export function FinanceOverviewSection({ totals, monthly, byClient, alerts, cashFlow, profitability, upcoming = [], overdue = [] }: Props) {
   const percent = totals.sold > 0 ? Math.min(100, Math.round((totals.received / totals.sold) * 100)) : 0;
 
   return (
@@ -66,6 +71,44 @@ export function FinanceOverviewSection({ totals, monthly, byClient, alerts }: Pr
                 </div>
                 <span className="shrink-0 text-sm font-bold text-destructive">{brl(a.pending)}</span>
               </Link>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {(cashFlow || profitability) && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {cashFlow && <Metric label="Entradas" value={brl(cashFlow.inflow)} className="text-success" />}
+          {cashFlow && <Metric label="Saídas / despesas" value={brl(cashFlow.outflow)} className="text-destructive" />}
+          {cashFlow && (
+            <Metric
+              label="Saldo em caixa"
+              value={brl(cashFlow.balance)}
+              className={cashFlow.balance >= 0 ? "text-success" : "text-destructive"}
+            />
+          )}
+          {profitability && <Metric label={`Lucro (margem ${profitability.margin}%)`} value={brl(profitability.profit)} />}
+        </div>
+      )}
+
+      {(upcoming.length > 0 || overdue.length > 0) && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">📅 Recebimentos previstos</CardTitle>
+            <CardDescription>
+              {overdue.length > 0 ? `${overdue.length} em atraso · ` : ""}
+              {upcoming.length} nos próximos 30 dias.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {[...overdue, ...upcoming].slice(0, 6).map((r) => (
+              <div key={r.id} className="flex items-center justify-between gap-2 rounded-lg border p-3">
+                <p className="truncate text-xs text-muted-foreground">
+                  {brlDateOnly(r.due_date)}
+                  {r.notes ? ` • ${r.notes}` : ""}
+                </p>
+                <span className="shrink-0 text-sm font-bold">{brl(r.amount)}</span>
+              </div>
             ))}
           </CardContent>
         </Card>
