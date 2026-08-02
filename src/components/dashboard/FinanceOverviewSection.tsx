@@ -106,7 +106,7 @@ export function FinanceOverviewSection({ totals, monthly, byClient, alerts, cash
                   {dateBR(r.due_date)}
                   {r.notes ? ` • ${r.notes}` : ""}
                 </p>
-                <span className="shrink-0 text-sm font-bold">{brl(r.amount)}</span>
+                <span className="shrink-0 text-sm font-bold">{brl(Number(r.amount))}</span>
               </div>
             ))}
           </CardContent>
