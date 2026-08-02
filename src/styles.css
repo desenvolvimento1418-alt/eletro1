@@ -140,3 +140,53 @@
     break-inside: avoid;
   }
 }
+/* ---------- Mobile-first overflow guards ---------- */
+@layer base {
+  html,
+  body,
+  #root {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  body {
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+  }
+  /* Nada pode ultrapassar a largura da tela */
+  img,
+  svg,
+  video,
+  canvas,
+  iframe,
+  table,
+  pre {
+    max-width: 100%;
+  }
+  /* Quebra de palavras longas (URLs, e-mails, códigos) */
+  h1, h2, h3, h4, h5, h6, p, span, a, li, td, th, label, div {
+    overflow-wrap: anywhere;
+  }
+  /* Evita zoom automático no iOS ao focar campos */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Rolagem horizontal segura para tabelas/steppers */
+@utility scroll-x-safe {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
