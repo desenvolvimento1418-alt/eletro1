@@ -146,7 +146,8 @@
   body,
   #root {
     max-width: 100%;
-    overflow-x: hidden;
+    /* clip (não hidden) preserva position: sticky */
+    overflow-x: clip;
   }
   body {
     -webkit-text-size-adjust: 100%;
