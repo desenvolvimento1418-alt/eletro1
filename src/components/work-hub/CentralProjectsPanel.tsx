@@ -109,7 +109,7 @@ export function CentralProjectsPanel({ projects, budgets, payments, onOpenHistor
                   <span className="text-[11px] text-muted-foreground">{dateBR(p.created_at)}</span>
                   <div className="flex-1" />
                   <Button asChild size="sm" className="gap-1">
-                    <Link to="/work-hub/$id" params={{ id: p.id }} search={{ kind: "project" } as any}>
+                    <Link to="/work-hub/$id" params={{ id: p.id }} search={{ kind: "project" as const }}>
                       <HardHat className="h-3.5 w-3.5" /> Central <ChevronRight className="h-3.5 w-3.5" />
                     </Link>
                   </Button>
