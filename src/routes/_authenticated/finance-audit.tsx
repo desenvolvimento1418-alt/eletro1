@@ -111,10 +111,11 @@ function FinanceAuditPage() {
     );
   }
 
-  const label = (row: MovementRow) =>
-    `${row.project_id ? projectName.get(row.project_id) ?? "Obra" : "Sem obra"} · ${
-      clientName.get(row.client_id ?? (row.project_id ? projectClient.get(row.project_id) ?? "" : "") ?? "") ?? "Sem cliente"
-    }`;
+  const label = (row: MovementRow) => {
+    const cid = row.client_id ?? (row.project_id ? projectClient.get(row.project_id) ?? null : null);
+    const proj = row.project_id ? projectName.get(row.project_id) ?? "Obra" : "Sem obra";
+    return `${proj} · ${(cid && clientName.get(cid)) || "Sem cliente"}`;
+  };
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4 p-3 pb-24 sm:p-4">
