@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -89,6 +89,9 @@ function FinancePage() {
         <p className="text-sm text-muted-foreground">
           Visão geral do negócio — {range.label.toLowerCase()} · somente projetos e orçamentos ativos
         </p>
+        <Button asChild size="sm" variant="outline" className="mt-1">
+          <Link to="/finance-audit">🔎 Auditoria Financeira</Link>
+        </Button>
       </header>
 
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
