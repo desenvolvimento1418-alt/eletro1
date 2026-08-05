@@ -17,7 +17,7 @@ type Props = {
 /** Edição de um recebimento existente: sempre atualiza, nunca cria novo. */
 export function EditPaymentDialog({ payment, onClose, onSave }: Props) {
   const [amount, setAmount] = useState(0);
-  const [method, setMethod] = useState(PAYMENT_METHODS[0].value);
+  const [method, setMethod] = useState<string>(PAYMENT_METHODS[0].value);
   const [paidAt, setPaidAt] = useState("");
   const [paidTime, setPaidTime] = useState("");
   const [notes, setNotes] = useState("");
