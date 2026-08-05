@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -54,11 +53,3 @@ export function DeleteMovementDialog({ open, title, description, onCancel, onCon
     </AlertDialog>
   );
 }
-
-/** Botão simples reutilizável para abrir o diálogo. */
-export function useDeleteReasonDialog() {
-  const [target, setTarget] = useState<any>(null);
-  return { target, setTarget, close: () => setTarget(null) } as const;
-}
-
-export { Button as _Button };
