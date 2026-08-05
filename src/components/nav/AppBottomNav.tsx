@@ -30,6 +30,7 @@ const CREATE_ACTIONS = [
 const MORE_ITEMS = [
   { to: "/work-hub", label: "Central da Obra", icon: Zap },
   { to: "/finance", label: "Financeiro", icon: CircleDollarSign },
+  { to: "/finance-audit", label: "Auditoria Financeira", icon: Search },
   { to: "/calculator", label: "Calculadora NBR", icon: Calculator },
   { to: "/price-tables", label: "Tabela de Preços", icon: Tag },
   { to: "/services", label: "Tabela de Serviços", icon: Wrench },
