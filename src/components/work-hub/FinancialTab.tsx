@@ -298,6 +298,31 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!similar} onOpenChange={(o) => !o && setSimilar(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Recebimento semelhante encontrado</AlertDialogTitle>
+            <AlertDialogDescription>
+              Existe um recebimento semelhante para esta obra. Deseja atualizar o existente ou criar um novo?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-1 rounded-md border p-3 text-sm">
+            {(similar ?? []).map((s: any) => (
+              <p key={s.id} className="truncate text-muted-foreground">
+                {dateBR(s.paid_at)} · {paymentMethodLabel(s.method)} · <strong>{brl(Number(s.amount) || 0)}</strong>
+              </p>
+            ))}
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <Button variant="outline" onClick={() => persist(similar?.[0]?.id)}>
+              Atualizar existente
+            </Button>
+            <AlertDialogAction onClick={() => persist()}>Criar novo</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
