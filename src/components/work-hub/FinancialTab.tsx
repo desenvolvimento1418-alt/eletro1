@@ -20,6 +20,17 @@ import { WorkExpensesCard } from "@/components/finance/WorkExpensesCard";
 import { ReceivablesCard } from "@/components/finance/ReceivablesCard";
 import { CashFlowCard, ProfitabilityCard } from "@/components/finance/CashFlowCards";
 import { FinanceTimelineCard, FinanceAuditCard } from "@/components/finance/FinanceTimelineCard";
+import { findSimilarPayments } from "@/lib/finance-duplicates";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type Props = {
   finance: FinanceSummary;
@@ -49,6 +60,7 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
   const [paidTime, setPaidTime] = useState(now());
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
+  const [similar, setSimilar] = useState<any[] | null>(null);
 
   const extras = useWorkFinanceExtras(scope ?? {});
   const detailed = buildWorkFinance(finance.contracted, payments);
@@ -77,10 +89,23 @@ export function FinancialTab({ finance, payments, paymentMethod, onSave, onDelet
     setOpen(true);
   };
 
+  const persist = (id?: string) => {
+    onSave({ id, amount, method, paid_at: paidAt, paid_time: paidTime || null, notes: notes.trim() || null });
+    setOpen(false);
+    setSimilar(null);
+  };
+
   const submit = () => {
     if (!amount) return;
-    onSave({ id: editing?.id, amount, method, paid_at: paidAt, paid_time: paidTime || null, notes: notes.trim() || null });
-    setOpen(false);
+    if (!editing?.id) {
+      // Proteção contra duplicidades: avisa quando já existe lançamento semelhante.
+      const found = findSimilarPayments(payments as any, { amount, method, paid_at: paidAt, notes });
+      if (found.length) {
+        setSimilar(found);
+        return;
+      }
+    }
+    persist(editing?.id);
   };
 
   const exportReport = async () => {
