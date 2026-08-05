@@ -4,7 +4,7 @@ import {
   Home, FolderKanban, Plus, CalendarDays, User, MoreHorizontal,
   Calculator, Tag, Users, Layers3, Package, Wrench, FileText,
   ClipboardList, Bell, Smartphone, Repeat, LogOut, Settings, Zap,
-  CircleDollarSign,
+  CircleDollarSign, Search,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
