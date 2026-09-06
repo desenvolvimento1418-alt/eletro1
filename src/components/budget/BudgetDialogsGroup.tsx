@@ -26,6 +26,8 @@ interface BudgetDialogsGroupProps {
   shoppingListOpen: boolean;
   setShoppingListOpen: (v: boolean) => void;
   shoppingListText: string;
+  shoppingListMaterialCount: number;
+  shoppingListClientName?: string | null;
   receiptOpen: boolean;
   setReceiptOpen: (v: boolean) => void;
   warrantyOpen: boolean;
@@ -54,6 +56,8 @@ export function BudgetDialogsGroup({
   shoppingListOpen,
   setShoppingListOpen,
   shoppingListText,
+  shoppingListMaterialCount,
+  shoppingListClientName,
   receiptOpen,
   setReceiptOpen,
   warrantyOpen,
@@ -89,12 +93,18 @@ export function BudgetDialogsGroup({
         open={shoppingListOpen}
         onOpenChange={setShoppingListOpen}
         shoppingListText={shoppingListText}
+        materialCount={shoppingListMaterialCount}
+        clientName={shoppingListClientName}
         onCopy={() => {
           navigator.clipboard.writeText(shoppingListText);
-          toast.success("Copiado!");
+          toast.success("Lista de materiais copiada!");
         }}
         onSendWhatsapp={() => {
-          window.open(`https://wa.me/?text=${encodeURIComponent(shoppingListText)}`, "_blank");
+          const phone = budget.clients?.whatsapp?.replace(/\D/g, "") || budget.clients?.phone?.replace(/\D/g, "") || "";
+          const url = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(shoppingListText)}`
+            : `https://wa.me/?text=${encodeURIComponent(shoppingListText)}`;
+          window.open(url, "_blank");
         }}
       />
 
