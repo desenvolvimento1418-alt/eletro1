@@ -24,7 +24,6 @@ import { ScheduleWorkDialog } from "@/components/schedule/ScheduleWorkDialog";
 import { WorkPhotosSection } from "@/components/photos/WorkPhotosSection";
 import { useCreateServiceOrder } from "@/hooks/useServiceOrders";
 
-
 export const Route = createFileRoute("/_authenticated/budgets/$id")({
   head: () => ({ meta: [{ title: "Orçamento — Ajuda Eletricista Pro" }] }),
   component: BudgetDetail,
@@ -40,8 +39,6 @@ function BudgetDetail() {
   const createOS = useCreateServiceOrder();
   const navigate = useNavigate();
 
-
-  // Realtime: refresh when budget row changes (client actions)
   useEffect(() => {
     const ch = supabase
       .channel(`budget-${id}`)
@@ -71,7 +68,7 @@ function BudgetDetail() {
         onToggleCalculationMemory={() => bData.setShowCalculationMemory(!bData.showCalculationMemory)}
         onOpenEdit={bData.openEditHeader}
         onDelete={() => {
-          if (confirm(`Excluir permanentemente o orçamento "${b.title}"?`)) {
+          if (confirm(`Excluir permanentemente o orçamento \"${b.title}\"?`)) {
             bData.deleteBudget.mutate();
           }
         }}
@@ -102,13 +99,10 @@ function BudgetDetail() {
       />
 
       <BudgetShareDialog open={shareOpen} onOpenChange={setShareOpen} budget={b} />
-
       <BudgetVersionsPanel budgetId={id} />
-
       <BudgetHistoryPanel budgetId={id} />
 
       {bData.showCalculationMemory && <BudgetCalculationMemory items={bData.items} />}
-
 
       <div className="print-area space-y-4">
         <BudgetHeaderInfo
@@ -177,37 +171,36 @@ function BudgetDetail() {
         />
       </div>
 
-      {/* 📷 Fotos da vistoria / 📅 Agendar obra */}
       <div className="no-print space-y-2">
         <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" className="gap-2 text-xs" onClick={() => setPhotosOpen((v) => !v)}>
-          <Camera className="h-4 w-4" /> 📷 {photosOpen ? "Ocultar fotos da vistoria" : "Ver fotos da vistoria"}
-        </Button>
-        {["aprovado", "assinado"].includes(String(b.status)) && (
-          <Button size="sm" className="gap-2 text-xs" onClick={() => setScheduleOpen(true)}>
-            <CalendarDays className="h-4 w-4" /> Agendar Obra
+          <Button variant="outline" size="sm" className="gap-2 text-xs" onClick={() => setPhotosOpen((v) => !v)}>
+            <Camera className="h-4 w-4" /> 📷 {photosOpen ? "Ocultar fotos da vistoria" : "Ver fotos da vistoria"}
           </Button>
-        )}
-        {["aprovado", "assinado"].includes(String(b.status)) && (
-          <Button
-            size="sm"
-            variant="secondary"
-            className="gap-2 text-xs"
-            disabled={createOS.isPending}
-            onClick={() =>
-              createOS.mutate(
-                {
-                  budgetId: b.id,
-                  projectId: (b as any).project_id ?? null,
-                  clientId: (b as any).client_id ?? null,
-                },
-                { onSuccess: (os: { id: string }) => navigate({ to: "/service-orders/$id", params: { id: os.id } }) }
-              )
-            }
-          >
-            <ClipboardList className="h-4 w-4" /> Gerar Ordem de Serviço
-          </Button>
-        )}
+          {["aprovado", "assinado"].includes(String(b.status)) && (
+            <Button size="sm" className="gap-2 text-xs" onClick={() => setScheduleOpen(true)}>
+              <CalendarDays className="h-4 w-4" /> Agendar Obra
+            </Button>
+          )}
+          {["aprovado", "assinado"].includes(String(b.status)) && (
+            <Button
+              size="sm"
+              variant="secondary"
+              className="gap-2 text-xs"
+              disabled={createOS.isPending}
+              onClick={() =>
+                createOS.mutate(
+                  {
+                    budgetId: b.id,
+                    projectId: (b as any).project_id ?? null,
+                    clientId: (b as any).client_id ?? null,
+                  },
+                  { onSuccess: (os: { id: string }) => navigate({ to: "/service-orders/$id", params: { id: os.id } }) }
+                )
+              }
+            >
+              <ClipboardList className="h-4 w-4" /> Gerar Ordem de Serviço
+            </Button>
+          )}
         </div>
 
         <ScheduleWorkDialog
@@ -234,7 +227,6 @@ function BudgetDetail() {
           />
         )}
       </div>
-
 
       <BudgetDialogsGroup
         budget={b}
@@ -264,10 +256,12 @@ function BudgetDetail() {
         shoppingListOpen={bData.shoppingListOpen}
         setShoppingListOpen={bData.setShoppingListOpen}
         shoppingListText={bData.buildShoppingListText()}
+        shoppingListMaterialCount={bData.materials.length}
+        shoppingListClientName={b.clients?.name}
         receiptOpen={bData.receiptOpen}
         setReceiptOpen={bData.setReceiptOpen}
         warrantyOpen={bData.warrantyOpen}
-        setWarrantyOpen={bData.setWarrantyOpen}
+        setWarrantyOpen={bData.warrantyOpen}
         contractOpen={bData.contractOpen}
         setContractOpen={bData.setContractOpen}
       />
