@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { brl } from "@/lib/format";
 import { recalcBudgetTotals } from "@/lib/budget-engine";
 import { createBudgetVersion } from "@/lib/budget-lifecycle";
+import { generateProjectTakeoff } from "@/lib/project-takeoff";
 
 const ALLOWED_BUDGET_COLUMNS = [
   "title",
@@ -92,6 +93,43 @@ export function useBudgetDetail(id: string) {
           .select("*")
           .eq("budget_id", id)
           .order("sort_order")
+      ).data ?? [],
+  });
+
+  const project = useQuery({
+    queryKey: ["budget-project", budget.data?.project_id],
+    enabled: !!budget.data?.project_id,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("projects")
+          .select("*")
+          .eq("id", budget.data!.project_id)
+          .single()
+      ).data,
+  });
+
+  const projectRooms = useQuery({
+    queryKey: ["budget-project-rooms", budget.data?.project_id],
+    enabled: !!budget.data?.project_id,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("rooms")
+          .select("*")
+          .eq("project_id", budget.data!.project_id)
+      ).data ?? [],
+  });
+
+  const projectPoints = useQuery({
+    queryKey: ["budget-project-points", budget.data?.project_id],
+    enabled: !!budget.data?.project_id,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("electrical_points")
+          .select("*")
+          .eq("project_id", budget.data!.project_id)
       ).data ?? [],
   });
 
@@ -371,9 +409,38 @@ export function useBudgetDetail(id: string) {
     window.open(url, "_blank");
   };
 
-  const materials = (items.data ?? []).filter((it) => it.item_kind === "material");
-  const electricianMaterials = materials.filter((it) => (it.supplied_by ?? "electrician") === "electrician");
-  const clientMaterials = materials.filter((it) => it.supplied_by === "client");
+  const budgetMaterials = (items.data ?? []).filter((it) => it.item_kind === "material");
+  const electricianMaterials = budgetMaterials.filter((it) => (it.supplied_by ?? "electrician") === "electrician");
+  const clientMaterials = budgetMaterials.filter((it) => it.supplied_by === "client");
+
+  // A lista de compra é técnica e independente da cobrança do orçamento.
+  // Quando o orçamento não possui material persistido, reconstruímos o takeoff
+  // diretamente do levantamento/projeto para não perder a lista calculada.
+  const technicalTakeoff =
+    project.data && projectRooms.data && projectPoints.data
+      ? generateProjectTakeoff(
+          project.data,
+          projectRooms.data,
+          projectPoints.data,
+          mats.data ?? [],
+          svcs.data ?? [],
+          {
+            defaultMode: "electrician",
+            serviceType: project.data.service_type,
+            checklist: project.data.checklist ?? {},
+            manual: (project.data.checklist as any)?.manual,
+          }
+        )
+      : null;
+
+  const technicalMaterials = (technicalTakeoff?.items ?? []).filter((it) => it.kind === "material");
+
+  const shoppingListMaterials =
+    technicalMaterials.length > 0
+      ? technicalMaterials
+      : budgetMaterials;
+
+  const materials = budgetMaterials;
 
   const services = (items.data ?? []).filter((it) => it.item_kind === "service");
   const customs = (items.data ?? []).filter((it) => it.item_kind === "custom");
@@ -382,10 +449,10 @@ export function useBudgetDetail(id: string) {
     let text = `📦 *LISTA DE MATERIAIS PARA COMPRA / COTAÇÃO*\n`;
     text += `Obra: ${b?.projects?.name || b?.title}\n`;
     text += `Cliente: ${b?.clients?.name || "—"}\n\n`;
-    if (materials.length === 0) {
+    if (shoppingListMaterials.length === 0) {
       text += `Nenhum material na lista.`;
     } else {
-      materials.forEach((m, idx) => {
+      shoppingListMaterials.forEach((m, idx) => {
         text += `${idx + 1}. ${m.quantity} ${m.unit} — ${m.description}\n`;
       });
     }
