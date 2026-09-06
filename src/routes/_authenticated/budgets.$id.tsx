@@ -256,12 +256,12 @@ function BudgetDetail() {
         shoppingListOpen={bData.shoppingListOpen}
         setShoppingListOpen={bData.setShoppingListOpen}
         shoppingListText={bData.buildShoppingListText()}
-        shoppingListMaterialCount={bData.materials.length}
+        shoppingListMaterialCount={bData.technicalMaterialCount}
         shoppingListClientName={b.clients?.name}
         receiptOpen={bData.receiptOpen}
         setReceiptOpen={bData.setReceiptOpen}
         warrantyOpen={bData.warrantyOpen}
-        setWarrantyOpen={bData.warrantyOpen}
+        setWarrantyOpen={bData.setWarrantyOpen}
         contractOpen={bData.contractOpen}
         setContractOpen={bData.setContractOpen}
       />
