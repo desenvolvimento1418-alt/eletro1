@@ -66,7 +66,6 @@ export function useBudgetDetail(id: string) {
   const [contractOpen, setContractOpen] = useState(false);
   const [showCalculationMemory, setShowCalculationMemory] = useState(false);
 
-  // Queries
   const budget = useQuery({
     queryKey: ["budget", id],
     queryFn: async () =>
@@ -173,7 +172,6 @@ export function useBudgetDetail(id: string) {
       "concluido",
     ].includes(b.status);
 
-  // Mutations
   const updateBudget = useMutation({
     mutationFn: async (patch: any) => {
       const cleanPatch: Record<string, any> = {};
@@ -181,17 +179,14 @@ export function useBudgetDetail(id: string) {
         if (!ALLOWED_BUDGET_COLUMNS.includes(k)) continue;
         let val = patch[k];
         if (val === undefined) continue;
-
         if (UUID_COLUMNS.includes(k)) {
           val = val && String(val).trim() !== "" ? val : null;
         } else if (NUMERIC_COLUMNS.includes(k)) {
           val = Number(val);
           if (isNaN(val)) val = 0;
         }
-
         cleanPatch[k] = val;
       }
-
       if (Object.keys(cleanPatch).length > 0) {
         const { error } = await supabase.from("budgets").update(cleanPatch as any).eq("id", id);
         if (error) throw error;
@@ -250,9 +245,7 @@ export function useBudgetDetail(id: string) {
         })
         .select("id")
         .single();
-
       if (bErr || !newB) throw bErr ?? new Error("Erro ao duplicar orçamento.");
-
       if (items.data && items.data.length > 0) {
         const itemCopies = items.data.map((it) => ({
           user_id: user.id,
@@ -270,7 +263,6 @@ export function useBudgetDetail(id: string) {
         }));
         await supabase.from("budget_items").insert(itemCopies);
       }
-
       return newB.id;
     },
     onSuccess: (newId) => {
@@ -297,16 +289,11 @@ export function useBudgetDetail(id: string) {
 
   const updItem = useMutation({
     mutationFn: async ({ itemId, patch }: any) => {
-      const { data: cur } = await supabase
-        .from("budget_items")
-        .select("*")
-        .eq("id", itemId)
-        .single();
+      const { data: cur } = await supabase.from("budget_items").select("*").eq("id", itemId).single();
       const q = Number(patch.quantity ?? cur?.quantity ?? 0);
       const p = Number(patch.unit_price ?? cur?.unit_price ?? 0);
       const safeQ = isNaN(q) ? 0 : q;
       const safeP = isNaN(p) ? 0 : p;
-
       const { error } = await supabase
         .from("budget_items")
         .update({ ...patch, quantity: safeQ, unit_price: safeP, total: safeQ * safeP })
@@ -339,7 +326,6 @@ export function useBudgetDetail(id: string) {
         unit = addForm.unit,
         price = Number(addForm.unit_price);
       let ref: string | null = null;
-
       if (addOpen === "material" && addForm.ref_id) {
         const m = mats.data?.find((x: any) => x.id === addForm.ref_id);
         if (m) {
@@ -357,12 +343,10 @@ export function useBudgetDetail(id: string) {
           ref = s.id;
         }
       }
-
       if (!desc) throw new Error("Descrição é obrigatória");
       const q = Number(addForm.quantity || 1);
       const safeQ = isNaN(q) ? 1 : q;
       const safePrice = isNaN(price) ? 0 : price;
-
       const { error } = await supabase.from("budget_items").insert({
         user_id: user.id,
         budget_id: id,
@@ -400,8 +384,7 @@ export function useBudgetDetail(id: string) {
 
   const sendWhatsapp = () => {
     if (!b) return;
-    const phone =
-      b.clients?.whatsapp?.replace(/\D/g, "") || b.clients?.phone?.replace(/\D/g, "") || "";
+    const phone = b.clients?.whatsapp?.replace(/\D/g, "") || b.clients?.phone?.replace(/\D/g, "") || "";
     const msg = `Olá, ${b.clients?.name ?? ""}. Segue o orçamento *${b.title}*. Valor total: *${brl(b.grand_total)}*.`;
     const url = phone
       ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
@@ -413,9 +396,9 @@ export function useBudgetDetail(id: string) {
   const electricianMaterials = budgetMaterials.filter((it) => (it.supplied_by ?? "electrician") === "electrician");
   const clientMaterials = budgetMaterials.filter((it) => it.supplied_by === "client");
 
-  // A lista de compra é técnica e independente da cobrança do orçamento.
-  // Quando o orçamento não possui material persistido, reconstruímos o takeoff
-  // diretamente do levantamento/projeto para não perder a lista calculada.
+  // A lista de materiais da obra é técnica e independente da cobrança do orçamento.
+  // Se o orçamento não tiver materiais persistidos (ex.: materiais por conta do cliente),
+  // reconstruímos o resultado diretamente do levantamento/projeto.
   const technicalTakeoff =
     project.data && projectRooms.data && projectPoints.data
       ? generateProjectTakeoff(
@@ -434,12 +417,8 @@ export function useBudgetDetail(id: string) {
       : null;
 
   const technicalMaterials = (technicalTakeoff?.items ?? []).filter((it) => it.kind === "material");
-
-  const shoppingListMaterials =
-    technicalMaterials.length > 0
-      ? technicalMaterials
-      : budgetMaterials;
-
+  const shoppingListMaterials = technicalMaterials.length > 0 ? technicalMaterials : budgetMaterials;
+  const technicalMaterialCount = shoppingListMaterials.length;
   const materials = budgetMaterials;
 
   const services = (items.data ?? []).filter((it) => it.item_kind === "service");
@@ -488,6 +467,7 @@ export function useBudgetDetail(id: string) {
     materials,
     electricianMaterials,
     clientMaterials,
+    technicalMaterialCount,
     services,
     customs,
     updateBudget,
