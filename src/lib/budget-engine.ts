@@ -74,6 +74,37 @@ export async function generateBudgetFromProject(
     mergedConfig
   );
 
+  // A Lista de Compra é um resultado técnico do levantamento e NÃO depende de
+  // os materiais serem cobrados. Persistimos um snapshot no projeto para que
+  // ele continue disponível no orçamento mesmo quando o cliente fornece tudo.
+  const purchaseList = takeoff.items
+    .filter((it) => it.kind === "material")
+    .map((it) => ({
+      ref_id: it.ref_id || null,
+      description: it.description,
+      unit: it.unit,
+      quantity: it.quantity,
+      category: it.category || "Geral",
+      supplied_by: it.supplied_by || mergedConfig.itemOverrides?.[it.description] || mergedConfig.defaultMode,
+    }));
+
+  const currentChecklist = ((project as any).checklist ?? {}) as Record<string, any>;
+  const { error: purchaseListSaveError } = await supabase
+    .from("projects")
+    .update({
+      checklist: {
+        ...currentChecklist,
+        purchase_list: purchaseList,
+      },
+    } as any)
+    .eq("id", projectId);
+
+  if (purchaseListSaveError) {
+    // Não bloqueia a geração do orçamento; os budget_items continuam sendo a
+    // fonte financeira. A lista técnica é um recurso complementar persistido.
+    console.warn("Não foi possível persistir o snapshot da lista de compra:", purchaseListSaveError);
+  }
+
   const modeDescription =
     supplyConfig?.defaultMode === "client"
       ? "Materiais fornecidos pelo cliente."
