@@ -115,10 +115,16 @@ export function useBudgetDetail(id: string) {
     : null;
   const technicalMaterials = (technicalTakeoff?.items ?? []).filter((it) => it.kind === "material");
 
-  // A Lista de Compra deve conter tudo que foi levantado/calculado, inclusive o que é fornecido pelo cliente.
-  // Preferimos os itens persistidos no orçamento quando existirem, pois eles representam exatamente o que foi gerado.
-  // Se o orçamento antigo não tiver esses itens, usamos o resultado técnico do levantamento como recuperação.
-  const shoppingListMaterials = budgetMaterials.length > 0 ? budgetMaterials : technicalMaterials;
+  // Fonte prioritária da Lista de Compra: snapshot técnico salvo no projeto no momento da geração do orçamento.
+  // Isso desacopla a lista de compra da cobrança e preserva a lista mesmo com materiais fornecidos pelo cliente.
+  const savedPurchaseList = Array.isArray((project.data?.checklist as any)?.purchase_list)
+    ? (project.data?.checklist as any).purchase_list
+    : [];
+  const shoppingListMaterials = savedPurchaseList.length > 0
+    ? savedPurchaseList
+    : budgetMaterials.length > 0
+      ? budgetMaterials
+      : technicalMaterials;
   const technicalMaterialCount = shoppingListMaterials.length;
   const materials = budgetMaterials;
   const services = (items.data ?? []).filter((it) => it.item_kind === "service");
@@ -129,7 +135,7 @@ export function useBudgetDetail(id: string) {
     text += `Obra: ${b?.projects?.name || b?.title}\n`;
     text += `Cliente: ${b?.clients?.name || "—"}\n\n`;
     if (shoppingListMaterials.length === 0) text += `Nenhum material na lista de compra.`;
-    else shoppingListMaterials.forEach((m, idx) => { text += `${idx + 1}. ${m.quantity} ${m.unit} — ${m.description}\n`; });
+    else shoppingListMaterials.forEach((m: any, idx: number) => { text += `${idx + 1}. ${m.quantity} ${m.unit} — ${m.description}\n`; });
     return text;
   };
 
