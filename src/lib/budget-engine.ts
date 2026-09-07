@@ -17,6 +17,9 @@ export async function generateBudgetFromProject(
   if (!user) throw new Error("Sessão expirada.");
 
   // 1. Buscar estado atual do projeto, cômodos e pontos do banco de dados
+  // IMPORTANTE: materiais e serviços usam o mesmo catálogo compartilhado
+  // carregado na tela do projeto. Não filtrar por user_id aqui, pois isso
+  // pode eliminar os itens padrão do catálogo e gerar um levantamento vazio.
   const [
     { data: project },
     { data: rooms },
@@ -27,8 +30,8 @@ export async function generateBudgetFromProject(
     supabase.from("projects").select("*, clients(*)").eq("id", projectId).single(),
     supabase.from("rooms").select("*").eq("project_id", projectId),
     supabase.from("electrical_points").select("*").eq("project_id", projectId),
-    supabase.from("materials").select("*").eq("user_id", user.id),
-    supabase.from("services").select("*").eq("user_id", user.id),
+    supabase.from("materials").select("*"),
+    supabase.from("services").select("*"),
   ]);
 
   if (!project) throw new Error("Projeto não encontrado.");
